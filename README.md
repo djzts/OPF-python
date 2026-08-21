@@ -48,3 +48,30 @@ tool caches, virtual environments, and notebook checkpoints are ignored by Git.
 - Keep historical code in `old_LALM_scipts/`; do not import it from active code.
 - Store generated results in the appropriate log directory instead of adding
   new result files to the repository root.
+
+## Resuming long-running jobs
+
+Standard `Sympy_OPF_LALM_mu_final_*bus.py` experiments save a crash-safe
+checkpoint after every completed outer iteration. The Slurm launchers resume
+from it automatically and stop Python after 22.5 hours, leaving time before the
+24-hour scheduler limit to finish the current solver call and exit cleanly.
+
+Submit normally:
+
+```bash
+sbatch run_test_14bus.sh
+```
+
+If the job ends with exit code `75`, submit the same command again. It resumes
+from `checkpoints/14bus-standard/latest.pkl`, including the primal solution,
+Lagrange multipliers, adaptive `alpha`/`rho`, beam points, bounds, counters, and
+history. To intentionally discard progress and start over without deleting the
+checkpoint, run:
+
+```bash
+python Sympy_OPF_LALM_mu_final_14bus.py --resume never
+```
+
+Checkpoint files are runtime state and are ignored by Git. A partial beam
+generation is discarded on timeout; at most that incomplete generation is
+recomputed by the next job.
