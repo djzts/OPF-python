@@ -75,3 +75,13 @@ python Sympy_OPF_LALM_mu_final_14bus.py --resume never
 Checkpoint files are runtime state and are ignored by Git. A partial beam
 generation is discarded on timeout; at most that incomplete generation is
 recomputed by the next job.
+
+The 14-bus multi-state beam launcher is also resumable:
+
+```bash
+sbatch run_MBtest_14bus.sh
+```
+
+It uses the separate checkpoint
+`checkpoints/14bus-multi-state-beam/latest.pkl`, including the individual
+Lagrange multiplier vector carried by every active beam state.

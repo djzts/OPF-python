@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 
+import argparse
 import json
 import time
 from dataclasses import dataclass
@@ -20,6 +21,15 @@ from Sympy_OPF_LALM_class import (
     extract_qhd_solution_vector,
     initialize_qhd_acopf_log,
     solve_with_gurobi_from_sympy,
+)
+from opf_checkpoint import (
+    RESTART_EXIT_CODE,
+    StopController,
+    add_checkpoint_arguments,
+    default_checkpoint_path,
+    load_checkpoint,
+    resolve_resume_path,
+    save_checkpoint,
 )
 
 
@@ -881,7 +891,13 @@ def save_objective_plot(
     plt.close(fig)
 
 
-def run_coarse_beam_search_alm(model: SympyACOPFModel, config: SolverConfig):
+def run_coarse_beam_search_alm(
+    model: SympyACOPFModel,
+    config: SolverConfig,
+    checkpoint_path: Path | None = None,
+    resume_state: dict | None = None,
+    stop_controller: StopController | None = None,
+):
     """Run multi-state beam search with one lambda vector per active beam point."""
     validate_config(config)
 
@@ -901,11 +917,15 @@ def run_coarse_beam_search_alm(model: SympyACOPFModel, config: SolverConfig):
     alpha = config.alpha
     rho = config.rho
     alpha_max_current = config.alpha_max
-    log_file = initialize_qhd_acopf_log(
-        model,
-        folder=config.log_folder,
-        option=config.option,
-        qhd_solver=config.qhd_solver,
+    log_file = (
+        resume_state["log_file"]
+        if resume_state is not None
+        else initialize_qhd_acopf_log(
+            model,
+            folder=config.log_folder,
+            option=config.option,
+            qhd_solver=config.qhd_solver,
+        )
     )
 
     def log_step(message: str) -> None:
@@ -984,14 +1004,74 @@ def run_coarse_beam_search_alm(model: SympyACOPFModel, config: SolverConfig):
         "alpha": None,
     }
 
-    for k in range(config.max_outer):
+    start_iteration = 0
+    if resume_state is not None:
+        start_iteration = int(resume_state["next_iteration"])
+        xk = np.asarray(resume_state["xk"], dtype=float)
+        beam_states = [
+            {"x": np.asarray(state["x"], dtype=float),
+             "lambda_vec": np.asarray(state["lambda_vec"], dtype=float)}
+            for state in resume_state["beam_states"]
+        ]
+        previous_evaluation_x = np.asarray(resume_state["previous_evaluation_x"], dtype=float)
+        set_model_lambda_vec(model, np.asarray(resume_state["evaluation_lambda_vec"], dtype=float))
+        alpha = float(resume_state["alpha"])
+        rho = float(resume_state["rho"])
+        alpha_max_current = float(resume_state["alpha_max_current"])
+        objective_history = resume_state["objective_history"]
+        metric_history = resume_state["metric_history"]
+        candidate_history = resume_state["candidate_history"]
+        plateau_count = int(resume_state["plateau_count"])
+        worsen_count = int(resume_state["worsen_count"])
+        stable_count = int(resume_state["stable_count"])
+        prev_norm_h = resume_state["prev_norm_h"]
+        prev_lambda_inf = resume_state["prev_lambda_inf"]
+        best_residual_iter = resume_state["best_residual_iter"]
+        best_residual = float(resume_state["best_residual"])
+        qhd_var_bound_list = resume_state["qhd_var_bound_list"]
+        bounds_shrink_count = int(resume_state["bounds_shrink_count"])
+        best_record = resume_state["best_record"]
+        log_step(f"resume checkpoint={checkpoint_path}, next_iteration={start_iteration}")
+        print(f"Resuming multi-state beam from iteration {start_iteration}: {checkpoint_path}")
+
+    def write_checkpoint(next_iteration: int) -> None:
+        if checkpoint_path is None:
+            return
+        state = {
+            "next_iteration": next_iteration,
+            "xk": xk,
+            "beam_states": beam_states,
+            "previous_evaluation_x": previous_evaluation_x,
+            "evaluation_lambda_vec": np.asarray(model.lambda_vec, dtype=float),
+            "alpha": alpha,
+            "rho": rho,
+            "alpha_max_current": alpha_max_current,
+            "objective_history": objective_history,
+            "metric_history": metric_history,
+            "candidate_history": candidate_history,
+            "plateau_count": plateau_count,
+            "worsen_count": worsen_count,
+            "stable_count": stable_count,
+            "prev_norm_h": prev_norm_h,
+            "prev_lambda_inf": prev_lambda_inf,
+            "best_residual_iter": best_residual_iter,
+            "best_residual": best_residual,
+            "qhd_var_bound_list": qhd_var_bound_list,
+            "bounds_shrink_count": bounds_shrink_count,
+            "best_record": best_record,
+            "log_file": log_file,
+        }
+        save_checkpoint(checkpoint_path, state, n_bus=config.n_bus,
+                        mode="multi_state_beam", config=config)
+
+    for k in range(start_iteration, config.max_outer):
         elapsed_seconds = time.monotonic() - start_time
         if (
             config.max_runtime_seconds is not None
             and elapsed_seconds >= config.max_runtime_seconds
-        ):
+        ) or (stop_controller is not None and stop_controller.requested):
             runtime_timeout = True
-            print("\nRuntime limit reached before the next generation.")
+            print("\nRuntime limit or scheduler stop signal reached before the next generation.")
             log_step(
                 f"runtime_limit before_iteration={k}, "
                 f"elapsed_seconds={elapsed_seconds:.6f}"
@@ -1031,7 +1111,7 @@ def run_coarse_beam_search_alm(model: SympyACOPFModel, config: SolverConfig):
             if (
                 config.max_runtime_seconds is not None
                 and time.monotonic() - start_time >= config.max_runtime_seconds
-            ):
+            ) or (stop_controller is not None and stop_controller.requested):
                 runtime_timeout = True
                 print(
                     f"[runtime] stopped after {parent_index}/{len(parent_states)} "
@@ -1145,9 +1225,11 @@ def run_coarse_beam_search_alm(model: SympyACOPFModel, config: SolverConfig):
                     f"available={len(parent_selected)}"
                 )
 
+        if runtime_timeout:
+            # Discard a partial generation; every beam state must advance together.
+            break
+
         if not all_candidates:
-            if runtime_timeout:
-                break
             log_step(f"error iter={k}: no finite local candidates")
             raise RuntimeError("No finite coarse candidates were produced in this generation.")
 
@@ -1542,6 +1624,8 @@ def run_coarse_beam_search_alm(model: SympyACOPFModel, config: SolverConfig):
 
         xk = x_new.copy()
         previous_evaluation_x = x_new.copy()
+        write_checkpoint(k + 1)
+        log_step(f"checkpoint_written next_iteration={k + 1}, path={checkpoint_path}")
 
         if converged_active_candidates:
             converged = True
@@ -1641,6 +1725,7 @@ def run_coarse_beam_search_alm(model: SympyACOPFModel, config: SolverConfig):
         "final_alpha": alpha,
         "final_rho": rho,
         "converged": converged,
+        "restart_required": runtime_timeout,
     }
 
 
@@ -2033,13 +2118,33 @@ def run_single_point_linear_alm(model: SympyACOPFModel, config: SolverConfig):
 
 
 
-def run_linear_alm(model: SympyACOPFModel, config: SolverConfig):
+def run_linear_alm(model, config, checkpoint_path=None, resume_state=None, stop_controller=None):
     if config.coarse_beam_search:
-        return run_coarse_beam_search_alm(model, config)
+        return run_coarse_beam_search_alm(
+            model, config, checkpoint_path, resume_state, stop_controller
+        )
+    if resume_state is not None:
+        raise ValueError("Checkpoint resume currently requires coarse_beam_search=True")
     return run_single_point_linear_alm(model, config)
 
-def main():
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run resumable multi-state beam OPF experiment.")
+    add_checkpoint_arguments(parser)
+    args = parser.parse_args()
     config = SolverConfig()
+    if args.max_runtime_hours is not None:
+        if args.max_runtime_hours <= 0:
+            parser.error("--max-runtime-hours must be positive")
+        config.max_runtime_seconds = args.max_runtime_hours * 3600
+    checkpoint_path = args.checkpoint or default_checkpoint_path(config.n_bus, "multi-state-beam")
+    resume_path = resolve_resume_path(args.resume, checkpoint_path)
+    resume_state = (
+        load_checkpoint(resume_path, n_bus=config.n_bus, mode="multi_state_beam")
+        if resume_path is not None else None
+    )
+    stop_controller = StopController()
+    stop_controller.install()
     model = build_model(config.n_bus)
     ref_bus_id = apply_reference_voltage_bounds(model)
     print(
@@ -2056,8 +2161,11 @@ def main():
         f"V_R in [{REF_VR_BOUND[0]}, {REF_VR_BOUND[1]}], "
         f"V_I in [{REF_VI_BOUND[0]}, {REF_VI_BOUND[1]}]"
     )
-    run_linear_alm(model, config)
+    result = run_linear_alm(
+        model, config, checkpoint_path, resume_state, stop_controller
+    )
+    return RESTART_EXIT_CODE if result.get("restart_required") else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
