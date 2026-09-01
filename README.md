@@ -33,7 +33,7 @@ python Sympy_OPF_LALM_mu_final_2bus.py
 On a Slurm cluster, submit the matching job script:
 
 ```bash
-sbatch run_test_2bus.sh
+sbatch slurm/run_test_2bus.sh
 ```
 
 Experiment output is written under `logs/` or `QR_logs/`. Experiment logs,
@@ -59,7 +59,7 @@ from it automatically and stop Python after 22.5 hours, leaving time before the
 Submit normally:
 
 ```bash
-sbatch run_test_14bus.sh
+sbatch slurm/run_test_14bus.sh
 ```
 
 If the job ends with exit code `75`, submit the same command again. It resumes
@@ -79,7 +79,7 @@ recomputed by the next job.
 The 14-bus multi-state beam launcher is also resumable:
 
 ```bash
-sbatch run_MBtest_14bus.sh
+sbatch slurm/run_MBtest_14bus.sh
 ```
 
 It uses the separate checkpoint

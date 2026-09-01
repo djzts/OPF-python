@@ -1,0 +1,85 @@
+"""Shared feasibility-aware ranking and diversity helpers for OPF beam search."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable, Sequence
+from math import floor, isfinite
+
+import numpy as np
+
+
+def candidate_quality_key(
+    item: dict,
+    *,
+    feasibility_tol: float,
+    residual_band_width: float,
+    merit_penalty: float,
+) -> tuple[float, ...]:
+    """Rank feasibility first, then residual band, merit, and raw objective."""
+    residual = float(item["norm_h"])
+    objective = float(item["objective"])
+    if not isfinite(residual) or not isfinite(objective):
+        return (float("inf"),) * 5
+    feasible = bool(item.get("check_flag", False)) or residual <= feasibility_tol
+    band_width = max(float(residual_band_width), float(feasibility_tol), 1e-12)
+    residual_band = 0 if feasible else 1 + floor(residual / band_width)
+    merit = objective + float(merit_penalty) * residual * residual
+    return (0.0 if feasible else 1.0, float(residual_band), merit, residual, objective)
+
+
+def normalized_candidate_distance(
+    x_a: Sequence[float],
+    x_b: Sequence[float],
+    bounds: Sequence[Sequence[float]],
+    ignored_indices: Iterable[int] = (),
+) -> float:
+    """RMS distance after normalizing each non-fixed variable by its full range."""
+    a = np.asarray(x_a, dtype=float).reshape(-1)
+    b = np.asarray(x_b, dtype=float).reshape(-1)
+    widths = np.asarray([float(hi) - float(lo) for lo, hi in bounds], dtype=float)
+    if a.shape != b.shape or a.size != widths.size:
+        raise ValueError("Candidate vectors and bounds must have matching dimensions.")
+    mask = np.ones(a.size, dtype=bool)
+    ignored = list(ignored_indices)
+    if ignored:
+        mask[ignored] = False
+    mask &= widths > 1e-12
+    if not np.any(mask):
+        return 0.0
+    scaled_delta = (a[mask] - b[mask]) / widths[mask]
+    return float(np.sqrt(np.mean(scaled_delta * scaled_delta)))
+
+
+def select_ranked_diverse_candidates(
+    candidates: Sequence[dict],
+    *,
+    limit: int,
+    key: Callable[[dict], tuple],
+    bounds: Sequence[Sequence[float]],
+    min_distance: float,
+    ignored_indices: Iterable[int] = (),
+) -> list[dict]:
+    """Greedily keep high-quality separated candidates, then backfill by quality."""
+    ordered = sorted(candidates, key=key)
+    selected: list[dict] = []
+    deferred: list[dict] = []
+    for item in ordered:
+        sufficiently_distant = all(
+            normalized_candidate_distance(
+                item["x"], kept["x"], bounds, ignored_indices
+            ) >= min_distance
+            for kept in selected
+        )
+        if sufficiently_distant:
+            selected.append(item)
+            if len(selected) >= limit:
+                return selected
+        else:
+            deferred.append(item)
+
+    # Preserve requested beam width when the QHD pool itself lacks diversity.
+    for item in deferred:
+        selected.append(item)
+        if len(selected) >= limit:
+            break
+    return selected

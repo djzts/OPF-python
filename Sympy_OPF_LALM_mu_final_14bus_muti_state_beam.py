@@ -32,6 +32,7 @@ from opf_checkpoint import (
     save_checkpoint,
 )
 
+from opf_beam_selection import candidate_quality_key, select_ranked_diverse_candidates
 
 @dataclass
 class SolverConfig:
@@ -74,6 +75,10 @@ class SolverConfig:
     candidate_distinct_atol: float = 1e-9
     beam_refine_candidates: bool = True
     beam_refine_keep: int = 10
+    beam_refine_limit: int = 3
+    beam_merit_penalty: float = 100.0
+    beam_residual_band_width: float = 1e-2
+    beam_min_normalized_distance: float = 2e-2
     coarse_repeat_limit: int = 5
     bound_shrink_factor: float = 0.5
     bound_shrink_min_factor: float = 2.0 ** -10
@@ -122,7 +127,7 @@ def build_model(n_bus: int) -> SympyACOPFModel:
     if n_bus == 3:
         return SympyACOPFModel()
 
-    sbase, buses, lines, gens = load_matpower_json(f"case{n_bus}_custom.json")
+    sbase, buses, lines, gens = load_matpower_json(f"case_data/case{n_bus}_custom.json")
     return SympyACOPFModel(Sbase=sbase, buses=buses, lines=lines, gens=gens)
 
 
@@ -282,6 +287,14 @@ def validate_config(config: SolverConfig) -> None:
         raise ValueError("candidate_distinct_atol must be nonnegative.")
     if config.beam_refine_keep <= 0:
         raise ValueError("beam_refine_keep must be positive.")
+    if config.beam_refine_limit <= 0:
+        raise ValueError("beam_refine_limit must be positive.")
+    if config.beam_merit_penalty < 0.0:
+        raise ValueError("beam_merit_penalty must be nonnegative.")
+    if config.beam_residual_band_width <= 0.0:
+        raise ValueError("beam_residual_band_width must be positive.")
+    if config.beam_min_normalized_distance < 0.0:
+        raise ValueError("beam_min_normalized_distance must be nonnegative.")
     if config.coarse_repeat_limit <= 0:
         raise ValueError("coarse_repeat_limit must be positive.")
     if not 0.0 < config.bound_shrink_factor <= 1.0:
@@ -960,6 +973,10 @@ def run_coarse_beam_search_alm(
         f"beam_refine={config.beam_refine_candidates}, "
         f"refine_method={canonical_refine_method(config.refine_method)}, "
         f"beam_refine_keep={config.beam_refine_keep}, "
+        f"beam_refine_limit={config.beam_refine_limit}, "
+        f"beam_merit_penalty={config.beam_merit_penalty:.12g}, "
+        f"beam_residual_band_width={config.beam_residual_band_width:.12g}, "
+        f"beam_min_normalized_distance={config.beam_min_normalized_distance:.12g}, "
         f"alpha_mode={config.alpha_mode}, "
         f"alpha={alpha:.12g}, rho={rho:.12g}, rho_max={config.rho_max:.12g}, "
         f"bound_shrink_factor={config.bound_shrink_factor:.12g}, "
@@ -1256,18 +1273,35 @@ def run_coarse_beam_search_alm(
             item["coarse_x"] = item["x"].copy()
             item["coarse_lalm_energy"] = item["lalm_energy"]
             item["coarse_objective"] = objective_func(item["coarse_x"])
+            coarse_h = np.asarray(h_func(item["coarse_x"]), dtype=float).reshape(-1)
+            item["objective"] = item["coarse_objective"]
+            item["norm_h"] = float(np.linalg.norm(coarse_h))
+            _, coarse_check_flag = model.check_constraints(item["coarse_x"])
+            item["check_flag"] = bool(coarse_check_flag)
+            item["refined"] = False
+            item["refined_objective"] = None
+
+        quality_key = lambda item: candidate_quality_key(
+            item,
+            feasibility_tol=config.tol,
+            residual_band_width=config.beam_residual_band_width,
+            merit_penalty=config.beam_merit_penalty,
+        )
+        selected.sort(key=quality_key)
 
         if config.beam_refine_candidates:
             refine_method = canonical_refine_method(config.refine_method)
             print(
-                f"[beam refine] refining {len(selected)} selected candidates "
-                f"with {refine_method}"
+                f"[beam refine] refining "
+                f"{min(config.beam_refine_limit, len(selected))}/{len(selected)} "
+                f"coarse-ranked candidates with {refine_method}"
             )
             log_step(
-                f"beam_refine_start iter={k}, candidates={len(selected)}, "
-                f"method={refine_method}"
+                f"beam_refine_start iter={k}, "
+                f"candidates={min(config.beam_refine_limit, len(selected))}, "
+                f"pool={len(selected)}, method={refine_method}"
             )
-            for item in selected:
+            for item in selected[: min(config.beam_refine_limit, len(selected))]:
                 parent_state = parent_states[item["parent_index"]]
                 parent_center = parent_state["x"]
                 parent_lambda_vec = item["parent_lambda_vec"]
@@ -1319,10 +1353,14 @@ def run_coarse_beam_search_alm(
             item["lambda_inf"] = float(np.max(np.abs(item["lambda_vec"])))
 
         active_candidate_count = min(config.beam_refine_keep, len(selected))
-        active_candidates = sorted(
+        active_candidates = select_ranked_diverse_candidates(
             selected,
-            key=lambda item: item["objective"],
-        )[:active_candidate_count]
+            limit=active_candidate_count,
+            key=quality_key,
+            bounds=original_var_bound_list,
+            min_distance=config.beam_min_normalized_distance,
+            ignored_indices=fixed_bound_indices,
+        )
         active_ids = {id(item) for item in active_candidates}
         converged_active_candidates = [
             item
@@ -1356,7 +1394,7 @@ def run_coarse_beam_search_alm(
             f"[beam] solver samples={raw_solver_sample_count}, "
             f"candidate pool={len(all_candidates)}, "
             f"global distinct selected={len(selected)}, "
-            f"active objective top-M={len(active_candidates)}, "
+            f"active merit/diverse top-M={len(active_candidates)}, "
             f"converged active={len(converged_active_candidates)}, "
             f"evaluation energy rank={evaluation_rank + 1}"
         )
@@ -1566,12 +1604,15 @@ def run_coarse_beam_search_alm(
             }
         )
 
-        objective_is_better = objective_value < best_record["objective"] - 1e-12
-        objective_tied_with_better_residual = (
-            abs(objective_value - best_record["objective"]) <= 1e-12
-            and norm_h < best_record["metric"]
+        best_candidate = {
+            "objective": best_record["objective"],
+            "norm_h": best_record["metric"],
+            "check_flag": best_record["feasible"],
+        }
+        candidate_is_better = (
+            best_record["x"] is None or quality_key(evaluation) < quality_key(best_candidate)
         )
-        if objective_is_better or objective_tied_with_better_residual:
+        if candidate_is_better:
             best_record.update(
                 {
                     "iter": k,
@@ -2131,8 +2172,33 @@ def run_linear_alm(model, config, checkpoint_path=None, resume_state=None, stop_
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run resumable multi-state beam OPF experiment.")
     add_checkpoint_arguments(parser)
+    parser.add_argument("--n-bus", type=int, default=None)
+    parser.add_argument("--beam-width", type=int, default=None)
+    parser.add_argument("--beam-keep", type=int, default=None)
+    parser.add_argument("--beam-refine-limit", type=int, default=None)
+    parser.add_argument("--no-beam-refine", action="store_true")
+    parser.add_argument("--early-stop-patience", type=int, default=None)
+    parser.add_argument("--log-folder", default=None)
     args = parser.parse_args()
     config = SolverConfig()
+    if args.n_bus is not None:
+        if args.n_bus <= 0:
+            parser.error("--n-bus must be positive")
+        config.n_bus = args.n_bus
+    if args.beam_width is not None:
+        config.n_linearization_points = args.beam_width
+    if args.beam_keep is not None:
+        config.beam_refine_keep = args.beam_keep
+    if args.beam_refine_limit is not None:
+        config.beam_refine_limit = args.beam_refine_limit
+    if args.no_beam_refine:
+        config.beam_refine_candidates = False
+    if args.early_stop_patience is not None:
+        if args.early_stop_patience < 0:
+            parser.error("--early-stop-patience must be nonnegative")
+        config.early_stop_patience = args.early_stop_patience
+    if args.log_folder is not None:
+        config.log_folder = args.log_folder
     if args.max_runtime_hours is not None:
         if args.max_runtime_hours <= 0:
             parser.error("--max-runtime-hours must be positive")
