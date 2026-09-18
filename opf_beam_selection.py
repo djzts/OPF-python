@@ -14,8 +14,11 @@ def candidate_quality_key(
     feasibility_tol: float,
     residual_band_width: float,
     merit_penalty: float,
+    ranking_mode: str = "banded_merit",
+    feasibility_first_threshold: float = 1e-2,
+    feasibility_objective_weight: float = 1e-3,
 ) -> tuple[float, ...]:
-    """Rank feasibility first, then residual band, merit, and raw objective."""
+    """Return a candidate ranking key while preserving the legacy default."""
     residual = float(item["norm_h"])
     objective = float(item["objective"])
     if not isfinite(residual) or not isfinite(objective):
@@ -23,6 +26,16 @@ def candidate_quality_key(
     feasible = bool(item.get("check_flag", False)) or residual <= feasibility_tol
     band_width = max(float(residual_band_width), float(feasibility_tol), 1e-12)
     residual_band = 0 if feasible else 1 + floor(residual / band_width)
+    if ranking_mode == "feasibility_first":
+        threshold = max(float(feasibility_first_threshold), float(feasibility_tol))
+        if feasible or residual <= threshold:
+            merit = objective + float(merit_penalty) * residual * residual
+            return (0.0, merit, residual, objective)
+        score = residual * residual + float(feasibility_objective_weight) * objective
+        return (1.0, score, residual, objective)
+    if ranking_mode != "banded_merit":
+        raise ValueError(f"Unsupported candidate ranking mode: {ranking_mode!r}")
+
     merit = objective + float(merit_penalty) * residual * residual
     return (0.0 if feasible else 1.0, float(residual_band), merit, residual, objective)
 

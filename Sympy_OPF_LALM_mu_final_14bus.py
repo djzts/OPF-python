@@ -4,7 +4,7 @@
 import argparse
 import json
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import pi
 from pathlib import Path
 
@@ -50,6 +50,7 @@ class SolverConfig:
     alpha_max: float = 8.0
     rho_min: float = 1e-2
     rho_max: float = 512.0
+    rho_plateau_multiplier: float = 1.2
     plateau_window: int = 4
     worsen_window: int = 2
     stable_window: int = 4
@@ -60,6 +61,15 @@ class SolverConfig:
     simbi_shots: int = 128
     simbi_agents: int = 4096
     simbi_max_steps: int = 42000
+    qhd_verbose: bool = True
+    adaptive_qhd_stages: bool = False
+    qhd_high_residual_threshold: float = 1e-1
+    qhd_mid_residual_threshold: float = 1e-2
+    qhd_high_resolution: int = 15
+    qhd_high_agents: int = 1024
+    qhd_high_max_steps: int = 15000
+    qhd_mid_agents: int = 2048
+    qhd_mid_max_steps: int = 25000
     simbi_seed: int | None = 42
     simbi_best_only: bool = False
     simbi_ballistic: bool = False
@@ -78,6 +88,11 @@ class SolverConfig:
     beam_refine_limit: int = 3
     beam_merit_penalty: float = 100.0
     beam_residual_band_width: float = 1e-2
+    candidate_ranking_mode: str = "banded_merit"
+    feasibility_first_threshold: float = 1e-2
+    feasibility_objective_weight: float = 1e-3
+    feasibility_repair_above_threshold: bool = False
+    feasibility_repair_prox: float = 1e-4
     beam_min_normalized_distance: float = 2e-2
     coarse_repeat_limit: int = 5
     bound_shrink_factor: float = 0.5
@@ -87,6 +102,8 @@ class SolverConfig:
     coarse_repeat_atol: float = 1e-10
     return_best_solution: bool = True
     print_to_console: bool = True
+    compact_logging: bool = False
+    full_snapshot_interval: int = 25
     show_plot: bool = True
     log_folder: str = "logs"
     max_runtime_seconds: float | None = 23 * 60 * 60
@@ -238,11 +255,12 @@ def select_lowest_energy_distinct_candidates(
     limit: int,
     ignored_indices: set[int],
     atol: float,
+    key=None,
 ):
     """Return at most ``limit`` finite-energy, distinct candidates."""
     ordered = sorted(
         (item for item in candidates if np.isfinite(item["lalm_energy"])),
-        key=lambda item: item["lalm_energy"],
+        key=key or (lambda item: item["lalm_energy"]),
     )
     selected = []
     for item in ordered:
@@ -275,6 +293,27 @@ def validate_config(config: SolverConfig) -> None:
         raise ValueError("simbi_resolution must be positive.")
     if config.simbi_shots <= 0:
         raise ValueError("simbi_shots must be positive.")
+    if config.simbi_agents <= 0 or config.simbi_max_steps <= 0:
+        raise ValueError("simbi_agents and simbi_max_steps must be positive.")
+    if config.candidate_ranking_mode not in {"banded_merit", "feasibility_first"}:
+        raise ValueError(
+            "candidate_ranking_mode must be 'banded_merit' or 'feasibility_first'."
+        )
+    if config.feasibility_first_threshold <= 0.0:
+        raise ValueError("feasibility_first_threshold must be positive.")
+    if config.feasibility_objective_weight < 0.0:
+        raise ValueError("feasibility_objective_weight must be nonnegative.")
+    if config.feasibility_repair_prox < 0.0:
+        raise ValueError("feasibility_repair_prox must be nonnegative.")
+    if config.full_snapshot_interval <= 0:
+        raise ValueError("full_snapshot_interval must be positive.")
+    if config.rho_plateau_multiplier <= 1.0:
+        raise ValueError("rho_plateau_multiplier must be greater than 1.")
+    if not 0.0 < config.qhd_mid_residual_threshold < config.qhd_high_residual_threshold:
+        raise ValueError("adaptive QHD thresholds must satisfy 0 < mid < high.")
+    if min(config.qhd_high_resolution, config.qhd_high_agents,
+           config.qhd_high_max_steps, config.qhd_mid_agents, config.qhd_mid_max_steps) <= 0:
+        raise ValueError("adaptive QHD stage parameters must be positive.")
     if config.ipopt_max_iter <= 0:
         raise ValueError("ipopt_max_iter must be positive.")
     if config.tnc_maxfun is not None and config.tnc_maxfun <= 0:
@@ -309,6 +348,28 @@ def validate_config(config: SolverConfig) -> None:
         raise ValueError("rho_max must be greater than or equal to rho_min.")
     if config.alpha_max < config.alpha_min:
         raise ValueError("alpha_max must be greater than or equal to alpha_min.")
+
+
+def select_qhd_stage(config: SolverConfig, residual: float | None):
+    """Select effective QHD cost parameters without mutating the base config."""
+    if not config.adaptive_qhd_stages:
+        return "fixed", config
+    value = float("inf") if residual is None else float(residual)
+    if value > config.qhd_high_residual_threshold:
+        return "high_residual", replace(
+            config,
+            simbi_resolution=config.qhd_high_resolution,
+            simbi_agents=config.qhd_high_agents,
+            simbi_max_steps=config.qhd_high_max_steps,
+        )
+    if value > config.qhd_mid_residual_threshold:
+        return "mid_residual", replace(
+            config,
+            simbi_resolution=config.simbi_resolution,
+            simbi_agents=config.qhd_mid_agents,
+            simbi_max_steps=config.qhd_mid_max_steps,
+        )
+    return "low_residual", config
 
 
 def canonical_refine_method(method: str) -> str:
@@ -361,7 +422,7 @@ def solve_subproblem_qhd(
             seed=config.simbi_seed,
             ballistic=config.simbi_ballistic,
             heated=config.simbi_heated,
-            verbose=True,
+            verbose=config.qhd_verbose,
         )
     elif config.qhd_solver == "openjij":
         qhd_model.openjij_setup(
@@ -831,7 +892,7 @@ def adapt_alpha_rho(
             stable_count = 0
             worsen_count = 0
             if plateau_count >= config.plateau_window:
-                rho = min(rho * 1.2, config.rho_max)
+                rho = min(rho * config.rho_plateau_multiplier, config.rho_max)
                 alpha = max(alpha * 0.9, config.alpha_min)
                 plateau_count = 0
                 print(f"[adaptive] Plateau detected, rho -> {rho:.6e}, alpha -> {alpha:.6e}")
@@ -909,6 +970,17 @@ def run_coarse_beam_search_alm(
     def log_step(message: str) -> None:
         append_step_log(log_file, message)
 
+    def quality_key(item):
+        return candidate_quality_key(
+            item,
+            feasibility_tol=config.tol,
+            residual_band_width=config.beam_residual_band_width,
+            merit_penalty=config.beam_merit_penalty,
+            ranking_mode=config.candidate_ranking_mode,
+            feasibility_first_threshold=config.feasibility_first_threshold,
+            feasibility_objective_weight=config.feasibility_objective_weight,
+        )
+
     print("Log file:", log_file)
     print(f"Alpha mode: {config.alpha_mode}")
     if config.beam_refine_candidates:
@@ -939,6 +1011,11 @@ def run_coarse_beam_search_alm(
         f"refine_method={canonical_refine_method(config.refine_method)}, "
         f"beam_refine_keep={config.beam_refine_keep}, "
         f"beam_refine_limit={config.beam_refine_limit}, "
+        f"candidate_ranking_mode={config.candidate_ranking_mode}, "
+        f"feasibility_first_threshold={config.feasibility_first_threshold:.12g}, "
+        f"feasibility_objective_weight={config.feasibility_objective_weight:.12g}, "
+        f"adaptive_qhd_stages={config.adaptive_qhd_stages}, "
+        f"rho_plateau_multiplier={config.rho_plateau_multiplier:.12g}, "
         f"beam_merit_penalty={config.beam_merit_penalty:.12g}, "
         f"beam_residual_band_width={config.beam_residual_band_width:.12g}, "
         f"beam_min_normalized_distance={config.beam_min_normalized_distance:.12g}, "
@@ -965,6 +1042,7 @@ def run_coarse_beam_search_alm(
     prev_norm_h = None
     prev_lambda_inf = None
     best_residual_iter = None
+    early_stop_anchor_iter = None
     best_residual = float("inf")
 
     original_var_bound_list = [
@@ -1005,6 +1083,9 @@ def run_coarse_beam_search_alm(
         prev_norm_h = resume_state["prev_norm_h"]
         prev_lambda_inf = resume_state["prev_lambda_inf"]
         best_residual_iter = resume_state["best_residual_iter"]
+        early_stop_anchor_iter = resume_state.get(
+            "early_stop_anchor_iter", best_residual_iter
+        )
         best_residual = float(resume_state["best_residual"])
         qhd_var_bound_list = resume_state["qhd_var_bound_list"]
         bounds_shrink_count = int(resume_state["bounds_shrink_count"])
@@ -1033,6 +1114,7 @@ def run_coarse_beam_search_alm(
             "prev_norm_h": prev_norm_h,
             "prev_lambda_inf": prev_lambda_inf,
             "best_residual_iter": best_residual_iter,
+            "early_stop_anchor_iter": early_stop_anchor_iter,
             "best_residual": best_residual,
             "qhd_var_bound_list": qhd_var_bound_list,
             "bounds_shrink_count": bounds_shrink_count,
@@ -1060,6 +1142,15 @@ def run_coarse_beam_search_alm(
 
         alpha_used = alpha
         rho_used = rho
+        qhd_stage, qhd_config = select_qhd_stage(config, prev_norm_h)
+        if config.adaptive_qhd_stages:
+            print(
+                f"[QHD stage] {qhd_stage}: resolution={qhd_config.simbi_resolution}, "
+                f"agents={qhd_config.simbi_agents}, max_steps={qhd_config.simbi_max_steps}"
+            )
+            log_step(
+                f"qhd_stage iter={k}, stage={qhd_stage}, resolution={qhd_config.simbi_resolution}, agents={qhd_config.simbi_agents}, max_steps={qhd_config.simbi_max_steps}"
+            )
         parent_points = [np.asarray(x, dtype=float).copy() for x in linearization_points]
         all_candidates = []
         raw_solver_sample_count = 0
@@ -1118,7 +1209,7 @@ def run_coarse_beam_search_alm(
                         model=model,
                         x_center=x_center,
                         rho=rho_used,
-                        config=config,
+                        config=qhd_config,
                         refine_var_bound_list=model.Var_bound_list,
                         return_coarse_samples=True,
                     )
@@ -1146,21 +1237,28 @@ def run_coarse_beam_search_alm(
                     energy = energy_func(sample)
                 except (FloatingPointError, OverflowError, TypeError, ValueError):
                     continue
-                parent_candidates.append(
-                    {
-                        "x": sample.copy(),
-                        "lalm_energy": energy,
-                        "parent_index": parent_index,
-                    }
-                )
+                item = {
+                    "x": sample.copy(),
+                    "lalm_energy": energy,
+                    "parent_index": parent_index,
+                }
+                if config.candidate_ranking_mode == "feasibility_first":
+                    item["objective"] = objective_func(sample)
+                    sample_h = np.asarray(h_func(sample), dtype=float).reshape(-1)
+                    item["norm_h"] = float(np.linalg.norm(sample_h))
+                    _, sample_check_flag = model.check_constraints(sample)
+                    item["check_flag"] = bool(sample_check_flag)
+                parent_candidates.append(item)
 
-            # Stage 1: retain N distinct low-energy answers from this LALM.
+            # Stage 1 preserves legacy energy ranking unless explicitly configured.
             # With N parents, the global stage receives the requested N*N pool.
             parent_selected = select_lowest_energy_distinct_candidates(
                 parent_candidates,
                 limit=config.n_linearization_points,
                 ignored_indices=fixed_bound_indices,
                 atol=config.candidate_distinct_atol,
+                key=(quality_key if config.candidate_ranking_mode ==
+                     "feasibility_first" else None),
             )
             local_candidate_counts.append(len(parent_selected))
             all_candidates.extend(parent_selected)
@@ -1205,6 +1303,8 @@ def run_coarse_beam_search_alm(
             limit=config.n_linearization_points,
             ignored_indices=fixed_bound_indices,
             atol=config.candidate_distinct_atol,
+            key=(quality_key if config.candidate_ranking_mode ==
+                 "feasibility_first" else None),
         )
         if not selected:
             raise RuntimeError("No finite, distinct coarse candidates remained after filtering.")
@@ -1231,12 +1331,6 @@ def run_coarse_beam_search_alm(
             item["refined"] = False
             item["refined_objective"] = None
 
-        quality_key = lambda item: candidate_quality_key(
-            item,
-            feasibility_tol=config.tol,
-            residual_band_width=config.beam_residual_band_width,
-            merit_penalty=config.beam_merit_penalty,
-        )
         selected.sort(key=quality_key)
 
         if config.beam_refine_candidates:
@@ -1542,6 +1636,7 @@ def run_coarse_beam_search_alm(
         if norm_h < best_residual - 1e-12:
             best_residual = norm_h
             best_residual_iter = k
+            early_stop_anchor_iter = k
 
         result_note = (
             ("refined" if config.beam_refine_candidates else "coarse")
@@ -1582,8 +1677,8 @@ def run_coarse_beam_search_alm(
 
         if (
             config.early_stop_patience > 0
-            and best_residual_iter is not None
-            and k - best_residual_iter >= config.early_stop_patience
+            and early_stop_anchor_iter is not None
+            and k - early_stop_anchor_iter >= config.early_stop_patience
         ):
             print(
                 "\nEarly stop: no h(x) residual improvement for "
@@ -1592,6 +1687,7 @@ def run_coarse_beam_search_alm(
             log_step(
                 f"early_stop iter={k}, patience={config.early_stop_patience}, "
                 f"best_residual_iter={best_residual_iter}, "
+                f"early_stop_anchor_iter={early_stop_anchor_iter}, "
                 f"best_residual={best_residual:.15g}"
             )
             break
@@ -2077,6 +2173,18 @@ def main() -> int:
     parser.add_argument("--no-beam-refine", action="store_true")
     parser.add_argument("--early-stop-patience", type=int, default=None)
     parser.add_argument("--log-folder", default=None)
+    parser.add_argument("--candidate-ranking-mode", choices=("banded_merit", "feasibility_first"), default=None)
+    parser.add_argument("--feasibility-first-threshold", type=float, default=None)
+    parser.add_argument("--feasibility-objective-weight", type=float, default=None)
+    parser.add_argument("--rho-max", type=float, default=None)
+    parser.add_argument("--rho-plateau-multiplier", type=float, default=None)
+    parser.add_argument("--plateau-window", type=int, default=None)
+    parser.add_argument("--adaptive-qhd-stages", action="store_true")
+    parser.add_argument("--simbi-seed", type=int, default=None)
+    parser.add_argument("--alpha", type=float, default=None)
+    parser.add_argument("--rho", type=float, default=None)
+    parser.add_argument("--simbi-agents", type=int, default=None)
+    parser.add_argument("--simbi-max-steps", type=int, default=None)
     args = parser.parse_args()
     config = SolverConfig()
     if args.n_bus is not None:
@@ -2097,6 +2205,30 @@ def main() -> int:
         config.early_stop_patience = args.early_stop_patience
     if args.log_folder is not None:
         config.log_folder = args.log_folder
+    if args.candidate_ranking_mode is not None:
+        config.candidate_ranking_mode = args.candidate_ranking_mode
+    if args.feasibility_first_threshold is not None:
+        config.feasibility_first_threshold = args.feasibility_first_threshold
+    if args.feasibility_objective_weight is not None:
+        config.feasibility_objective_weight = args.feasibility_objective_weight
+    if args.rho_max is not None:
+        config.rho_max = args.rho_max
+    if args.rho_plateau_multiplier is not None:
+        config.rho_plateau_multiplier = args.rho_plateau_multiplier
+    if args.plateau_window is not None:
+        config.plateau_window = args.plateau_window
+    if args.adaptive_qhd_stages:
+        config.adaptive_qhd_stages = True
+    if args.simbi_seed is not None:
+        config.simbi_seed = args.simbi_seed
+    if args.alpha is not None:
+        config.alpha = args.alpha
+    if args.rho is not None:
+        config.rho = args.rho
+    if args.simbi_agents is not None:
+        config.simbi_agents = args.simbi_agents
+    if args.simbi_max_steps is not None:
+        config.simbi_max_steps = args.simbi_max_steps
     if args.max_runtime_hours is not None:
         if args.max_runtime_hours <= 0:
             parser.error("--max-runtime-hours must be positive")
