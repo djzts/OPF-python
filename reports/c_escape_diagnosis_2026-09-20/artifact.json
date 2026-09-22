@@ -1,0 +1,1567 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "Why Strategy C Did Not Escape the 30-Bus Residual Basin",
+    "description": "Checkpoint-based diagnosis of the 30-bus escape A/C experiments.",
+    "generatedAt": "2026-09-20T08:43:09-04:00",
+    "sources": [
+      {
+        "id": "checkpoint-analysis",
+        "label": "30-bus A/C checkpoints and Slurm experiment logs",
+        "query": {
+          "language": "python",
+          "description": "Reproducible extraction of post-escape metric_history, candidate_history, variable-family counts, and residual components.",
+          "executed_at": "2026-09-20T08:43:09-04:00",
+          "tables_used": [
+            "checkpoints/30bus-feasibility-escape-a/latest.pkl",
+            "checkpoints/30bus-feasibility-escape-a-v2/latest.pkl",
+            "checkpoints/30bus-feasibility-escape-c/latest.pkl",
+            "checkpoints/30bus-feasibility-escape-c-v2/latest.pkl",
+            "slurm/opf30_escape_runner.py"
+          ],
+          "filters": [
+            "30-bus case only",
+            "Rows from each source checkpoint next_iteration through the latest saved iteration",
+            "Top constraint overlap uses the 12 largest absolute residual components at each strategy's best-residual iterate"
+          ],
+          "metric_definitions": [
+            "Residual is the Euclidean norm ||h(x)||_2 of all 338 equality constraints.",
+            "No-improvement rounds equals latest completed iteration minus best-residual iteration.",
+            "Improvement percentages are relative reductions from the named baseline residual."
+          ]
+        }
+      },
+      {
+        "id": "residual-trace-sql",
+        "label": "SQLite snapshot of checkpoint residual trajectories",
+        "query": {
+          "engine": "sqlite",
+          "language": "sql",
+          "sql": "SELECT strategy, escape_step, iteration, residual, objective FROM residual_trace ORDER BY strategy, escape_step",
+          "description": "Residual trace extracted from checkpoint metric_history by build_report_data.py and materialized in diagnostic_snapshot.sqlite.",
+          "executed_at": "2026-09-20T08:43:09-04:00",
+          "tables_used": [
+            "residual_trace"
+          ],
+          "filters": [
+            "30-bus escape A and C v2 rows only"
+          ],
+          "metric_definitions": [
+            "residual = ||h(x)||_2 across 338 equality constraints"
+          ]
+        }
+      },
+      {
+        "id": "strategy-summary-sql",
+        "label": "SQLite snapshot of A/C checkpoint summary",
+        "query": {
+          "engine": "sqlite",
+          "language": "sql",
+          "sql": "SELECT * FROM strategy_summary ORDER BY best_residual ASC",
+          "description": "Strategy summary computed from source and v2 checkpoints by build_report_data.py and materialized in diagnostic_snapshot.sqlite.",
+          "executed_at": "2026-09-20T08:43:09-04:00",
+          "tables_used": [
+            "strategy_summary"
+          ],
+          "filters": [
+            "30-bus escape A and C only"
+          ],
+          "metric_definitions": [
+            "no_improvement_rounds = latest completed iteration - best residual iteration"
+          ]
+        }
+      }
+    ],
+    "charts": [
+      {
+        "id": "residual-trajectory",
+        "title": "Residual after entering the escape run",
+        "subtitle": "Saved A/C iterations; lower is better and the feasibility-first boundary is 0.01",
+        "type": "line",
+        "dataset": "residual_trace",
+        "sourceId": "residual-trace-sql",
+        "encodings": {
+          "x": {
+            "field": "escape_step",
+            "type": "quantitative",
+            "label": "Escape step"
+          },
+          "y": {
+            "field": "residual",
+            "type": "quantitative",
+            "label": "||h(x)||₂"
+          },
+          "color": {
+            "field": "strategy",
+            "type": "nominal",
+            "label": "Strategy"
+          },
+          "tooltip": [
+            {
+              "field": "iteration",
+              "type": "quantitative",
+              "label": "Outer iteration"
+            },
+            {
+              "field": "objective",
+              "type": "quantitative",
+              "label": "Objective"
+            }
+          ]
+        },
+        "layout": "full",
+        "maxRows": 250
+      }
+    ],
+    "tables": [
+      {
+        "id": "strategy-comparison",
+        "title": "Escape strategy checkpoint comparison",
+        "subtitle": "Source state through the latest saved v2 checkpoint",
+        "dataset": "strategy_summary",
+        "sourceId": "strategy-summary-sql",
+        "density": "spacious",
+        "defaultSort": {
+          "field": "best_residual",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "strategy",
+            "label": "Strategy",
+            "type": "text"
+          },
+          {
+            "field": "source_residual",
+            "label": "Source residual",
+            "format": "number"
+          },
+          {
+            "field": "initial_repair_residual",
+            "label": "After initial repair",
+            "format": "number"
+          },
+          {
+            "field": "best_residual",
+            "label": "Best residual",
+            "format": "number"
+          },
+          {
+            "field": "total_improvement_pct",
+            "label": "Total reduction (%)",
+            "format": "number"
+          },
+          {
+            "field": "escape_iterations",
+            "label": "Saved iterations",
+            "format": "number"
+          },
+          {
+            "field": "no_improvement_rounds",
+            "label": "Rounds since best",
+            "format": "number"
+          },
+          {
+            "field": "accepted_bound_shrinks",
+            "label": "Accepted shrinks",
+            "format": "number"
+          },
+          {
+            "field": "current_objective",
+            "label": "Current objective",
+            "format": "number"
+          }
+        ],
+        "layout": "full"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# Why Strategy C Did Not Escape the 30-Bus Residual Basin"
+      },
+      {
+        "id": "technical-summary",
+        "type": "markdown",
+        "sourceId": "checkpoint-analysis",
+        "body": "## Technical summary\n\nStrategy C did not truly leave its original local basin. Its initial feasibility repair reduced residual from **0.02554300** to **0.02370081**, but the following 84 saved iterations only reached **0.02301716**. The last 50 residuals have standard deviation **3.31e-05**, which is a plateau rather than continued exploration.\n\nThe mechanism is restrictive: only **148/348** variables receive the advertised escape width; **200** variables remain confined to 1/1024 of their original widths. Each round generates 4097 solver samples but retains only **one** candidate for local TNC repair. The repair repeatedly maps C back to approximately the same residual floor. A started from a better basin and crossed 0.01 during its initial repair, so the same local machinery could polish it further."
+      },
+      {
+        "id": "trajectory-finding",
+        "type": "markdown",
+        "sourceId": "checkpoint-analysis",
+        "body": "## C flattened near 0.023 while A crossed the feasibility threshold\n\nC makes a useful one-time repair, then oscillates in a very narrow band. A begins much closer to the feasible manifold and continues to set new residual minima. The operational threshold used by the ranking logic is `0.01`; objective comparisons below that boundary should not be interpreted as evidence that an infeasible point is superior.\n\n| Strategy | Source residual | After initial repair | Best residual | Last-50 std. dev. | Rounds since best |\n|---|---:|---:|---:|---:|---:|\n| A | 0.01021562 | 0.00949441 | 0.00880506 | 1.03e-04 | 2 |\n| C | 0.02554300 | 0.02370081 | 0.02301716 | 3.31e-05 | 32 |"
+      },
+      {
+        "id": "trajectory-chart-block",
+        "type": "chart",
+        "chartId": "residual-trajectory"
+      },
+      {
+        "id": "comparison-finding",
+        "type": "markdown",
+        "sourceId": "checkpoint-analysis",
+        "body": "## The starting basin mattered more than precision or nominal width\n\nA's source residual was **0.01021562**, versus **0.02554300** for C. Initial TNC repair put A at **0.00949441**, already below 0.01, while C remained at **0.02370081**. C had the wider targeted interval (1/64 versus A's 1/128), yet accepted **0** improving bound shrinks versus A's **4**. Wider nominal bounds therefore did not create an effective new basin when most coupled variables stayed tightly pinned and only one candidate survived."
+      },
+      {
+        "id": "comparison-table-block",
+        "type": "table",
+        "tableId": "strategy-comparison"
+      },
+      {
+        "id": "constraint-finding",
+        "type": "markdown",
+        "sourceId": "checkpoint-analysis",
+        "body": "## C is not blocked by one bad equation\n\nAt the best saved points, **8/12** largest residual components are shared by A and C. They are concentrated in the same active-power flow and balance equations near the network tail, while C's maximum component is **2.451e-03**, compared with **9.781e-04** for A. The top 12 components account for only about 13% of squared residual in both runs, so the error is distributed across a coupled manifold rather than dominated by a single constraint that one local correction could remove."
+      },
+      {
+        "id": "scope-definitions",
+        "type": "markdown",
+        "sourceId": "checkpoint-analysis",
+        "body": "## Scope and metric definitions\n\nThis diagnosis uses the saved 30-bus source and v2 checkpoints available on September 20, 2026. Residual means the Euclidean norm of all 338 equality-constraint errors. An escape iteration is any saved metric row beginning at the source checkpoint's `next_iteration`. The comparison is descriptive: A and C differ simultaneously in source point, seed, alpha, targeted width, and float precision."
+      },
+      {
+        "id": "methodology",
+        "type": "markdown",
+        "sourceId": "checkpoint-analysis",
+        "body": "## Methodology\n\nThe report reproduces each trajectory directly from `metric_history`, locates the selected vector at `best_residual_iter` in `candidate_history`, rebuilds the 30-bus constraint function, and ranks absolute constraint components. It also inspects the escape runner to count variable families assigned the targeted width versus the 1/1024 fallback width. No log-text estimate is substituted for checkpoint state."
+      },
+      {
+        "id": "limitations",
+        "type": "markdown",
+        "body": "## What the evidence does not establish\n\nThis is not a controlled ablation, so it does not prove that float64, seed 303, alpha 0.2, or the C source point alone caused the plateau. The strongest supported conclusion is structural: the combined C configuration repeatedly returns to the same local feasibility floor. A causal ranking among those settings requires reruns that change one factor at a time."
+      },
+      {
+        "id": "next-steps",
+        "type": "markdown",
+        "body": "## Recommended next step\n\nLet the current 50-round no-improvement rule stop C. If C is rerun, the next experiment should change the escape mechanism rather than merely add iterations:\n\n- expand `Q_G`, `Q_ij`, `V_sq`, and `S_tot_sq` together with the active-power and voltage variables;\n- retain 4–8 distance-separated coarse candidates and refine only the best 2–3;\n- recenter only after a candidate improves residual, and compare against a one-factor-at-a-time control using the same source checkpoint."
+      },
+      {
+        "id": "further-questions",
+        "type": "markdown",
+        "body": "## Further questions\n\nThe most useful follow-up is whether widening the 200 currently pinned variables changes the basin, or whether a different source point is required. A controlled C2 run can answer that before spending another full 24-hour allocation."
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-09-20T08:43:09-04:00",
+    "status": "ready",
+    "datasets": {
+      "residual_trace": [
+        {
+          "strategy": "A",
+          "escape_step": 0,
+          "iteration": 679,
+          "residual": 0.009494414832019349,
+          "objective": 26.31572203599052
+        },
+        {
+          "strategy": "A",
+          "escape_step": 1,
+          "iteration": 680,
+          "residual": 0.00925839005717637,
+          "objective": 26.379691637803415
+        },
+        {
+          "strategy": "A",
+          "escape_step": 2,
+          "iteration": 681,
+          "residual": 0.009233947084628685,
+          "objective": 26.374320837349817
+        },
+        {
+          "strategy": "A",
+          "escape_step": 3,
+          "iteration": 682,
+          "residual": 0.009271087078558124,
+          "objective": 26.373469097578006
+        },
+        {
+          "strategy": "A",
+          "escape_step": 4,
+          "iteration": 683,
+          "residual": 0.009248885853318692,
+          "objective": 26.374549328316423
+        },
+        {
+          "strategy": "A",
+          "escape_step": 5,
+          "iteration": 684,
+          "residual": 0.009135288759011657,
+          "objective": 26.378865028351587
+        },
+        {
+          "strategy": "A",
+          "escape_step": 6,
+          "iteration": 685,
+          "residual": 0.00910900346884983,
+          "objective": 26.377925966878944
+        },
+        {
+          "strategy": "A",
+          "escape_step": 7,
+          "iteration": 686,
+          "residual": 0.009104737344712068,
+          "objective": 26.37825266655374
+        },
+        {
+          "strategy": "A",
+          "escape_step": 8,
+          "iteration": 687,
+          "residual": 0.009190659959157374,
+          "objective": 26.377240460059628
+        },
+        {
+          "strategy": "A",
+          "escape_step": 9,
+          "iteration": 688,
+          "residual": 0.009195459150133006,
+          "objective": 26.377261186478737
+        },
+        {
+          "strategy": "A",
+          "escape_step": 10,
+          "iteration": 689,
+          "residual": 0.009254648653500718,
+          "objective": 26.377419003661448
+        },
+        {
+          "strategy": "A",
+          "escape_step": 11,
+          "iteration": 690,
+          "residual": 0.00925901644881613,
+          "objective": 26.377597631755453
+        },
+        {
+          "strategy": "A",
+          "escape_step": 12,
+          "iteration": 691,
+          "residual": 0.009100775713864506,
+          "objective": 26.378534504705396
+        },
+        {
+          "strategy": "A",
+          "escape_step": 13,
+          "iteration": 692,
+          "residual": 0.009120644437438229,
+          "objective": 26.37866519851534
+        },
+        {
+          "strategy": "A",
+          "escape_step": 14,
+          "iteration": 693,
+          "residual": 0.009126118910978412,
+          "objective": 26.378047656603503
+        },
+        {
+          "strategy": "A",
+          "escape_step": 15,
+          "iteration": 694,
+          "residual": 0.009098783335430996,
+          "objective": 26.37843884035804
+        },
+        {
+          "strategy": "A",
+          "escape_step": 16,
+          "iteration": 695,
+          "residual": 0.009103560951686861,
+          "objective": 26.37835991691777
+        },
+        {
+          "strategy": "A",
+          "escape_step": 17,
+          "iteration": 696,
+          "residual": 0.009110799424908266,
+          "objective": 26.378208012113543
+        },
+        {
+          "strategy": "A",
+          "escape_step": 18,
+          "iteration": 697,
+          "residual": 0.00911044660969034,
+          "objective": 26.378306574380037
+        },
+        {
+          "strategy": "A",
+          "escape_step": 19,
+          "iteration": 698,
+          "residual": 0.009112096131258105,
+          "objective": 26.37849809074876
+        },
+        {
+          "strategy": "A",
+          "escape_step": 20,
+          "iteration": 699,
+          "residual": 0.009104884595147158,
+          "objective": 26.378712522609096
+        },
+        {
+          "strategy": "A",
+          "escape_step": 21,
+          "iteration": 700,
+          "residual": 0.009127163791103093,
+          "objective": 26.37869324932524
+        },
+        {
+          "strategy": "A",
+          "escape_step": 22,
+          "iteration": 701,
+          "residual": 0.009098333066120403,
+          "objective": 26.378916187277287
+        },
+        {
+          "strategy": "A",
+          "escape_step": 23,
+          "iteration": 702,
+          "residual": 0.009110090358096824,
+          "objective": 26.378869752747352
+        },
+        {
+          "strategy": "A",
+          "escape_step": 24,
+          "iteration": 703,
+          "residual": 0.009108904089387932,
+          "objective": 26.378235330439697
+        },
+        {
+          "strategy": "A",
+          "escape_step": 25,
+          "iteration": 704,
+          "residual": 0.009100949375956522,
+          "objective": 26.37879808006812
+        },
+        {
+          "strategy": "A",
+          "escape_step": 26,
+          "iteration": 705,
+          "residual": 0.009104185082694541,
+          "objective": 26.378660282003015
+        },
+        {
+          "strategy": "A",
+          "escape_step": 27,
+          "iteration": 706,
+          "residual": 0.009102974702488621,
+          "objective": 26.379100974230607
+        },
+        {
+          "strategy": "A",
+          "escape_step": 28,
+          "iteration": 707,
+          "residual": 0.009101294993826572,
+          "objective": 26.37897767236898
+        },
+        {
+          "strategy": "A",
+          "escape_step": 29,
+          "iteration": 708,
+          "residual": 0.009122336174280559,
+          "objective": 26.378534833700638
+        },
+        {
+          "strategy": "A",
+          "escape_step": 30,
+          "iteration": 709,
+          "residual": 0.0091017024319591,
+          "objective": 26.37905498130097
+        },
+        {
+          "strategy": "A",
+          "escape_step": 31,
+          "iteration": 710,
+          "residual": 0.009107746269187107,
+          "objective": 26.37902829703297
+        },
+        {
+          "strategy": "A",
+          "escape_step": 32,
+          "iteration": 711,
+          "residual": 0.009101517872140709,
+          "objective": 26.378758467851316
+        },
+        {
+          "strategy": "A",
+          "escape_step": 33,
+          "iteration": 712,
+          "residual": 0.009112000281699095,
+          "objective": 26.378972787531776
+        },
+        {
+          "strategy": "A",
+          "escape_step": 34,
+          "iteration": 713,
+          "residual": 0.0091035171930279,
+          "objective": 26.37879726234849
+        },
+        {
+          "strategy": "A",
+          "escape_step": 35,
+          "iteration": 714,
+          "residual": 0.009121214920151303,
+          "objective": 26.37877937624835
+        },
+        {
+          "strategy": "A",
+          "escape_step": 36,
+          "iteration": 715,
+          "residual": 0.009101837901309418,
+          "objective": 26.37888610859733
+        },
+        {
+          "strategy": "A",
+          "escape_step": 37,
+          "iteration": 716,
+          "residual": 0.009102358536647596,
+          "objective": 26.378833250837634
+        },
+        {
+          "strategy": "A",
+          "escape_step": 38,
+          "iteration": 717,
+          "residual": 0.00910411790383436,
+          "objective": 26.378940639783576
+        },
+        {
+          "strategy": "A",
+          "escape_step": 39,
+          "iteration": 718,
+          "residual": 0.009099342163313257,
+          "objective": 26.378805947844466
+        },
+        {
+          "strategy": "A",
+          "escape_step": 40,
+          "iteration": 719,
+          "residual": 0.00911091827000239,
+          "objective": 26.37837912102817
+        },
+        {
+          "strategy": "A",
+          "escape_step": 41,
+          "iteration": 720,
+          "residual": 0.00910750653332199,
+          "objective": 26.37841799258013
+        },
+        {
+          "strategy": "A",
+          "escape_step": 42,
+          "iteration": 721,
+          "residual": 0.009110460962271279,
+          "objective": 26.37891617787349
+        },
+        {
+          "strategy": "A",
+          "escape_step": 43,
+          "iteration": 722,
+          "residual": 0.009106289758942999,
+          "objective": 26.378937262440754
+        },
+        {
+          "strategy": "A",
+          "escape_step": 44,
+          "iteration": 723,
+          "residual": 0.009106720709692205,
+          "objective": 26.37871570783719
+        },
+        {
+          "strategy": "A",
+          "escape_step": 45,
+          "iteration": 724,
+          "residual": 0.009121121395540001,
+          "objective": 26.378524788192838
+        },
+        {
+          "strategy": "A",
+          "escape_step": 46,
+          "iteration": 725,
+          "residual": 0.008945674317715794,
+          "objective": 26.428065813665118
+        },
+        {
+          "strategy": "A",
+          "escape_step": 47,
+          "iteration": 726,
+          "residual": 0.008941675908646607,
+          "objective": 26.428004559753834
+        },
+        {
+          "strategy": "A",
+          "escape_step": 48,
+          "iteration": 727,
+          "residual": 0.008942710771509406,
+          "objective": 26.428183658632204
+        },
+        {
+          "strategy": "A",
+          "escape_step": 49,
+          "iteration": 728,
+          "residual": 0.008918659438096105,
+          "objective": 26.427976076049486
+        },
+        {
+          "strategy": "A",
+          "escape_step": 50,
+          "iteration": 729,
+          "residual": 0.008956102535748998,
+          "objective": 26.427640626466722
+        },
+        {
+          "strategy": "A",
+          "escape_step": 51,
+          "iteration": 730,
+          "residual": 0.008962916426382162,
+          "objective": 26.427982889619496
+        },
+        {
+          "strategy": "A",
+          "escape_step": 52,
+          "iteration": 731,
+          "residual": 0.008937983725941895,
+          "objective": 26.427808748521468
+        },
+        {
+          "strategy": "A",
+          "escape_step": 53,
+          "iteration": 732,
+          "residual": 0.008941762263370765,
+          "objective": 26.42804599257717
+        },
+        {
+          "strategy": "A",
+          "escape_step": 54,
+          "iteration": 733,
+          "residual": 0.008942145644965864,
+          "objective": 26.428014039563525
+        },
+        {
+          "strategy": "A",
+          "escape_step": 55,
+          "iteration": 734,
+          "residual": 0.008956446413098331,
+          "objective": 26.427831177973967
+        },
+        {
+          "strategy": "A",
+          "escape_step": 56,
+          "iteration": 735,
+          "residual": 0.00895721602762371,
+          "objective": 26.427762836960117
+        },
+        {
+          "strategy": "A",
+          "escape_step": 57,
+          "iteration": 736,
+          "residual": 0.00894230727145957,
+          "objective": 26.427989946554842
+        },
+        {
+          "strategy": "A",
+          "escape_step": 58,
+          "iteration": 737,
+          "residual": 0.008936252933712618,
+          "objective": 26.427560865748898
+        },
+        {
+          "strategy": "A",
+          "escape_step": 59,
+          "iteration": 738,
+          "residual": 0.008953670316218059,
+          "objective": 26.42757063655021
+        },
+        {
+          "strategy": "A",
+          "escape_step": 60,
+          "iteration": 739,
+          "residual": 0.008958842677766983,
+          "objective": 26.42771477354611
+        },
+        {
+          "strategy": "A",
+          "escape_step": 61,
+          "iteration": 740,
+          "residual": 0.00894107193979515,
+          "objective": 26.427982338242284
+        },
+        {
+          "strategy": "A",
+          "escape_step": 62,
+          "iteration": 741,
+          "residual": 0.008942010742085555,
+          "objective": 26.428060924726868
+        },
+        {
+          "strategy": "A",
+          "escape_step": 63,
+          "iteration": 742,
+          "residual": 0.008943205662543665,
+          "objective": 26.428397180287416
+        },
+        {
+          "strategy": "A",
+          "escape_step": 64,
+          "iteration": 743,
+          "residual": 0.008844431683560555,
+          "objective": 26.426809178775375
+        },
+        {
+          "strategy": "A",
+          "escape_step": 65,
+          "iteration": 744,
+          "residual": 0.008818846553827583,
+          "objective": 26.426626046401484
+        },
+        {
+          "strategy": "A",
+          "escape_step": 66,
+          "iteration": 745,
+          "residual": 0.008845307403754112,
+          "objective": 26.427436219903957
+        },
+        {
+          "strategy": "A",
+          "escape_step": 67,
+          "iteration": 746,
+          "residual": 0.008884807243235576,
+          "objective": 26.423282940136556
+        },
+        {
+          "strategy": "A",
+          "escape_step": 68,
+          "iteration": 747,
+          "residual": 0.008890046828337396,
+          "objective": 26.422821209026
+        },
+        {
+          "strategy": "A",
+          "escape_step": 69,
+          "iteration": 748,
+          "residual": 0.008817935262508512,
+          "objective": 26.427606914628672
+        },
+        {
+          "strategy": "A",
+          "escape_step": 70,
+          "iteration": 749,
+          "residual": 0.008835916998963652,
+          "objective": 26.42797202674097
+        },
+        {
+          "strategy": "A",
+          "escape_step": 71,
+          "iteration": 750,
+          "residual": 0.008814698168105985,
+          "objective": 26.427934219473027
+        },
+        {
+          "strategy": "A",
+          "escape_step": 72,
+          "iteration": 751,
+          "residual": 0.008809759928897156,
+          "objective": 26.427696286264638
+        },
+        {
+          "strategy": "A",
+          "escape_step": 73,
+          "iteration": 752,
+          "residual": 0.008825436371477915,
+          "objective": 26.429171943074973
+        },
+        {
+          "strategy": "A",
+          "escape_step": 74,
+          "iteration": 753,
+          "residual": 0.008824391940314851,
+          "objective": 26.42859552979534
+        },
+        {
+          "strategy": "A",
+          "escape_step": 75,
+          "iteration": 754,
+          "residual": 0.008824069585838059,
+          "objective": 26.428430157618113
+        },
+        {
+          "strategy": "A",
+          "escape_step": 76,
+          "iteration": 755,
+          "residual": 0.008825397818492562,
+          "objective": 26.429231225718826
+        },
+        {
+          "strategy": "A",
+          "escape_step": 77,
+          "iteration": 756,
+          "residual": 0.008821565660314086,
+          "objective": 26.429430392147015
+        },
+        {
+          "strategy": "A",
+          "escape_step": 78,
+          "iteration": 757,
+          "residual": 0.008809245507309882,
+          "objective": 26.428536563754403
+        },
+        {
+          "strategy": "A",
+          "escape_step": 79,
+          "iteration": 758,
+          "residual": 0.008824559146900087,
+          "objective": 26.428586714926208
+        },
+        {
+          "strategy": "A",
+          "escape_step": 80,
+          "iteration": 759,
+          "residual": 0.008820771224471315,
+          "objective": 26.428281226727112
+        },
+        {
+          "strategy": "A",
+          "escape_step": 81,
+          "iteration": 760,
+          "residual": 0.00882534589339145,
+          "objective": 26.429171291682653
+        },
+        {
+          "strategy": "A",
+          "escape_step": 82,
+          "iteration": 761,
+          "residual": 0.008816336433548943,
+          "objective": 26.42864808436028
+        },
+        {
+          "strategy": "A",
+          "escape_step": 83,
+          "iteration": 762,
+          "residual": 0.008826668492714922,
+          "objective": 26.42920449010956
+        },
+        {
+          "strategy": "A",
+          "escape_step": 84,
+          "iteration": 763,
+          "residual": 0.008805059579270863,
+          "objective": 26.427946574038277
+        },
+        {
+          "strategy": "A",
+          "escape_step": 85,
+          "iteration": 764,
+          "residual": 0.008827832104438911,
+          "objective": 26.428737203838143
+        },
+        {
+          "strategy": "A",
+          "escape_step": 86,
+          "iteration": 765,
+          "residual": 0.008818659495936748,
+          "objective": 26.42871554300712
+        },
+        {
+          "strategy": "C",
+          "escape_step": 0,
+          "iteration": 372,
+          "residual": 0.02370080825921105,
+          "objective": 24.641604984324843
+        },
+        {
+          "strategy": "C",
+          "escape_step": 1,
+          "iteration": 373,
+          "residual": 0.023030891657476453,
+          "objective": 24.75992839309294
+        },
+        {
+          "strategy": "C",
+          "escape_step": 2,
+          "iteration": 374,
+          "residual": 0.023024548890999322,
+          "objective": 24.759112276966892
+        },
+        {
+          "strategy": "C",
+          "escape_step": 3,
+          "iteration": 375,
+          "residual": 0.02301756977032549,
+          "objective": 24.759466088580837
+        },
+        {
+          "strategy": "C",
+          "escape_step": 4,
+          "iteration": 376,
+          "residual": 0.02308273356761534,
+          "objective": 24.75618414210509
+        },
+        {
+          "strategy": "C",
+          "escape_step": 5,
+          "iteration": 377,
+          "residual": 0.02307995805279691,
+          "objective": 24.756214375977486
+        },
+        {
+          "strategy": "C",
+          "escape_step": 6,
+          "iteration": 378,
+          "residual": 0.0230916730282375,
+          "objective": 24.75532390680908
+        },
+        {
+          "strategy": "C",
+          "escape_step": 7,
+          "iteration": 379,
+          "residual": 0.02304135502026302,
+          "objective": 24.75882045950943
+        },
+        {
+          "strategy": "C",
+          "escape_step": 8,
+          "iteration": 380,
+          "residual": 0.02304116061334795,
+          "objective": 24.757188565994475
+        },
+        {
+          "strategy": "C",
+          "escape_step": 9,
+          "iteration": 381,
+          "residual": 0.023019249195026337,
+          "objective": 24.759292520203505
+        },
+        {
+          "strategy": "C",
+          "escape_step": 10,
+          "iteration": 382,
+          "residual": 0.023088272539868164,
+          "objective": 24.75502580110231
+        },
+        {
+          "strategy": "C",
+          "escape_step": 11,
+          "iteration": 383,
+          "residual": 0.023017177344738394,
+          "objective": 24.759318345302724
+        },
+        {
+          "strategy": "C",
+          "escape_step": 12,
+          "iteration": 384,
+          "residual": 0.02310745563977035,
+          "objective": 24.7526009546536
+        },
+        {
+          "strategy": "C",
+          "escape_step": 13,
+          "iteration": 385,
+          "residual": 0.02303422882345882,
+          "objective": 24.75912554426921
+        },
+        {
+          "strategy": "C",
+          "escape_step": 14,
+          "iteration": 386,
+          "residual": 0.023037808524917075,
+          "objective": 24.75858955654371
+        },
+        {
+          "strategy": "C",
+          "escape_step": 15,
+          "iteration": 387,
+          "residual": 0.02302441934307853,
+          "objective": 24.75920227282199
+        },
+        {
+          "strategy": "C",
+          "escape_step": 16,
+          "iteration": 388,
+          "residual": 0.02309781739026663,
+          "objective": 24.753539240694675
+        },
+        {
+          "strategy": "C",
+          "escape_step": 17,
+          "iteration": 389,
+          "residual": 0.023108742382754014,
+          "objective": 24.75335674488235
+        },
+        {
+          "strategy": "C",
+          "escape_step": 18,
+          "iteration": 390,
+          "residual": 0.023082422748126784,
+          "objective": 24.755995804002666
+        },
+        {
+          "strategy": "C",
+          "escape_step": 19,
+          "iteration": 391,
+          "residual": 0.023029928986662444,
+          "objective": 24.758732635341957
+        },
+        {
+          "strategy": "C",
+          "escape_step": 20,
+          "iteration": 392,
+          "residual": 0.023018583082001658,
+          "objective": 24.759769985503358
+        },
+        {
+          "strategy": "C",
+          "escape_step": 21,
+          "iteration": 393,
+          "residual": 0.023094138474888885,
+          "objective": 24.754016381421295
+        },
+        {
+          "strategy": "C",
+          "escape_step": 22,
+          "iteration": 394,
+          "residual": 0.023093240751764707,
+          "objective": 24.756862279756685
+        },
+        {
+          "strategy": "C",
+          "escape_step": 23,
+          "iteration": 395,
+          "residual": 0.02309128415887359,
+          "objective": 24.75395198594821
+        },
+        {
+          "strategy": "C",
+          "escape_step": 24,
+          "iteration": 396,
+          "residual": 0.023017312489361605,
+          "objective": 24.759347766614116
+        },
+        {
+          "strategy": "C",
+          "escape_step": 25,
+          "iteration": 397,
+          "residual": 0.023099473341948378,
+          "objective": 24.75374788190189
+        },
+        {
+          "strategy": "C",
+          "escape_step": 26,
+          "iteration": 398,
+          "residual": 0.02309929994330884,
+          "objective": 24.753544154935305
+        },
+        {
+          "strategy": "C",
+          "escape_step": 27,
+          "iteration": 399,
+          "residual": 0.023107103342139678,
+          "objective": 24.753173622436858
+        },
+        {
+          "strategy": "C",
+          "escape_step": 28,
+          "iteration": 400,
+          "residual": 0.02302843450831915,
+          "objective": 24.759237243249377
+        },
+        {
+          "strategy": "C",
+          "escape_step": 29,
+          "iteration": 401,
+          "residual": 0.023017250801971225,
+          "objective": 24.75929700265163
+        },
+        {
+          "strategy": "C",
+          "escape_step": 30,
+          "iteration": 402,
+          "residual": 0.02302799370534646,
+          "objective": 24.759535567233158
+        },
+        {
+          "strategy": "C",
+          "escape_step": 31,
+          "iteration": 403,
+          "residual": 0.023017244691918425,
+          "objective": 24.759287368790016
+        },
+        {
+          "strategy": "C",
+          "escape_step": 32,
+          "iteration": 404,
+          "residual": 0.023032174962344706,
+          "objective": 24.759068879770275
+        },
+        {
+          "strategy": "C",
+          "escape_step": 33,
+          "iteration": 405,
+          "residual": 0.023083675500742553,
+          "objective": 24.755426102756914
+        },
+        {
+          "strategy": "C",
+          "escape_step": 34,
+          "iteration": 406,
+          "residual": 0.023096085019409473,
+          "objective": 24.75489040627061
+        },
+        {
+          "strategy": "C",
+          "escape_step": 35,
+          "iteration": 407,
+          "residual": 0.023017237490551328,
+          "objective": 24.759390260666656
+        },
+        {
+          "strategy": "C",
+          "escape_step": 36,
+          "iteration": 408,
+          "residual": 0.023032836593410135,
+          "objective": 24.760890883803107
+        },
+        {
+          "strategy": "C",
+          "escape_step": 37,
+          "iteration": 409,
+          "residual": 0.02309546059451706,
+          "objective": 24.75395506360681
+        },
+        {
+          "strategy": "C",
+          "escape_step": 38,
+          "iteration": 410,
+          "residual": 0.02303841669526798,
+          "objective": 24.758936386205107
+        },
+        {
+          "strategy": "C",
+          "escape_step": 39,
+          "iteration": 411,
+          "residual": 0.023093986371798613,
+          "objective": 24.75379413339447
+        },
+        {
+          "strategy": "C",
+          "escape_step": 40,
+          "iteration": 412,
+          "residual": 0.02302925470952733,
+          "objective": 24.758792046257163
+        },
+        {
+          "strategy": "C",
+          "escape_step": 41,
+          "iteration": 413,
+          "residual": 0.023017214741579133,
+          "objective": 24.75931487969888
+        },
+        {
+          "strategy": "C",
+          "escape_step": 42,
+          "iteration": 414,
+          "residual": 0.02309663901419985,
+          "objective": 24.75352853371861
+        },
+        {
+          "strategy": "C",
+          "escape_step": 43,
+          "iteration": 415,
+          "residual": 0.023093923714406838,
+          "objective": 24.753700072871386
+        },
+        {
+          "strategy": "C",
+          "escape_step": 44,
+          "iteration": 416,
+          "residual": 0.023081653923419106,
+          "objective": 24.756741447155044
+        },
+        {
+          "strategy": "C",
+          "escape_step": 45,
+          "iteration": 417,
+          "residual": 0.02309504121965046,
+          "objective": 24.75550471297545
+        },
+        {
+          "strategy": "C",
+          "escape_step": 46,
+          "iteration": 418,
+          "residual": 0.023090847095623954,
+          "objective": 24.75603806179309
+        },
+        {
+          "strategy": "C",
+          "escape_step": 47,
+          "iteration": 419,
+          "residual": 0.023097587145795916,
+          "objective": 24.75380943122036
+        },
+        {
+          "strategy": "C",
+          "escape_step": 48,
+          "iteration": 420,
+          "residual": 0.023087682613651208,
+          "objective": 24.757148884978164
+        },
+        {
+          "strategy": "C",
+          "escape_step": 49,
+          "iteration": 421,
+          "residual": 0.023019785453295014,
+          "objective": 24.759490713176348
+        },
+        {
+          "strategy": "C",
+          "escape_step": 50,
+          "iteration": 422,
+          "residual": 0.02301717408529651,
+          "objective": 24.759287995048666
+        },
+        {
+          "strategy": "C",
+          "escape_step": 51,
+          "iteration": 423,
+          "residual": 0.02301716072763037,
+          "objective": 24.759320678806365
+        },
+        {
+          "strategy": "C",
+          "escape_step": 52,
+          "iteration": 424,
+          "residual": 0.023086020657322515,
+          "objective": 24.75555779550676
+        },
+        {
+          "strategy": "C",
+          "escape_step": 53,
+          "iteration": 425,
+          "residual": 0.02310515923181796,
+          "objective": 24.75297057247913
+        },
+        {
+          "strategy": "C",
+          "escape_step": 54,
+          "iteration": 426,
+          "residual": 0.02302137358559059,
+          "objective": 24.759663603705764
+        },
+        {
+          "strategy": "C",
+          "escape_step": 55,
+          "iteration": 427,
+          "residual": 0.02308413483225626,
+          "objective": 24.757098591824906
+        },
+        {
+          "strategy": "C",
+          "escape_step": 56,
+          "iteration": 428,
+          "residual": 0.023041527149753178,
+          "objective": 24.75715790216878
+        },
+        {
+          "strategy": "C",
+          "escape_step": 57,
+          "iteration": 429,
+          "residual": 0.0231036991232964,
+          "objective": 24.7548147947262
+        },
+        {
+          "strategy": "C",
+          "escape_step": 58,
+          "iteration": 430,
+          "residual": 0.02302757749822116,
+          "objective": 24.75919669514215
+        },
+        {
+          "strategy": "C",
+          "escape_step": 59,
+          "iteration": 431,
+          "residual": 0.02309658850781171,
+          "objective": 24.754010472054567
+        },
+        {
+          "strategy": "C",
+          "escape_step": 60,
+          "iteration": 432,
+          "residual": 0.0230373318998559,
+          "objective": 24.758323413406043
+        },
+        {
+          "strategy": "C",
+          "escape_step": 61,
+          "iteration": 433,
+          "residual": 0.02301724982304702,
+          "objective": 24.759217531031723
+        },
+        {
+          "strategy": "C",
+          "escape_step": 62,
+          "iteration": 434,
+          "residual": 0.023031649156178887,
+          "objective": 24.75852815271751
+        },
+        {
+          "strategy": "C",
+          "escape_step": 63,
+          "iteration": 435,
+          "residual": 0.023017742024944752,
+          "objective": 24.75955362355806
+        },
+        {
+          "strategy": "C",
+          "escape_step": 64,
+          "iteration": 436,
+          "residual": 0.023040668324341217,
+          "objective": 24.759059603096205
+        },
+        {
+          "strategy": "C",
+          "escape_step": 65,
+          "iteration": 437,
+          "residual": 0.023017170825816415,
+          "objective": 24.75921999427083
+        },
+        {
+          "strategy": "C",
+          "escape_step": 66,
+          "iteration": 438,
+          "residual": 0.023101327494433693,
+          "objective": 24.753314039295805
+        },
+        {
+          "strategy": "C",
+          "escape_step": 67,
+          "iteration": 439,
+          "residual": 0.023081314815498053,
+          "objective": 24.75623466513246
+        },
+        {
+          "strategy": "C",
+          "escape_step": 68,
+          "iteration": 440,
+          "residual": 0.02303341878273168,
+          "objective": 24.759495817957664
+        },
+        {
+          "strategy": "C",
+          "escape_step": 69,
+          "iteration": 441,
+          "residual": 0.023017178285798176,
+          "objective": 24.759349976276017
+        },
+        {
+          "strategy": "C",
+          "escape_step": 70,
+          "iteration": 442,
+          "residual": 0.023037242125380067,
+          "objective": 24.759999313984665
+        },
+        {
+          "strategy": "C",
+          "escape_step": 71,
+          "iteration": 443,
+          "residual": 0.023017223188828078,
+          "objective": 24.7593851982203
+        },
+        {
+          "strategy": "C",
+          "escape_step": 72,
+          "iteration": 444,
+          "residual": 0.023097539650038964,
+          "objective": 24.753662003319228
+        },
+        {
+          "strategy": "C",
+          "escape_step": 73,
+          "iteration": 445,
+          "residual": 0.023035940522890888,
+          "objective": 24.758846796952078
+        },
+        {
+          "strategy": "C",
+          "escape_step": 74,
+          "iteration": 446,
+          "residual": 0.023090474436237053,
+          "objective": 24.754057033493353
+        },
+        {
+          "strategy": "C",
+          "escape_step": 75,
+          "iteration": 447,
+          "residual": 0.023030769093032363,
+          "objective": 24.758937253861028
+        },
+        {
+          "strategy": "C",
+          "escape_step": 76,
+          "iteration": 448,
+          "residual": 0.023074668040916797,
+          "objective": 24.75598285849962
+        },
+        {
+          "strategy": "C",
+          "escape_step": 77,
+          "iteration": 449,
+          "residual": 0.02309306379864772,
+          "objective": 24.75368714588096
+        },
+        {
+          "strategy": "C",
+          "escape_step": 78,
+          "iteration": 450,
+          "residual": 0.02308269324601926,
+          "objective": 24.7562042221712
+        },
+        {
+          "strategy": "C",
+          "escape_step": 79,
+          "iteration": 451,
+          "residual": 0.023028627033790806,
+          "objective": 24.758791753716206
+        },
+        {
+          "strategy": "C",
+          "escape_step": 80,
+          "iteration": 452,
+          "residual": 0.023036611261806512,
+          "objective": 24.758518556542583
+        },
+        {
+          "strategy": "C",
+          "escape_step": 81,
+          "iteration": 453,
+          "residual": 0.023033770267163314,
+          "objective": 24.758507384167004
+        },
+        {
+          "strategy": "C",
+          "escape_step": 82,
+          "iteration": 454,
+          "residual": 0.023089677279460045,
+          "objective": 24.755595951747633
+        },
+        {
+          "strategy": "C",
+          "escape_step": 83,
+          "iteration": 455,
+          "residual": 0.0230313895116391,
+          "objective": 24.759048804189607
+        }
+      ],
+      "strategy_summary": [
+        {
+          "strategy": "A",
+          "source_residual": 0.010215618692833528,
+          "initial_repair_residual": 0.009494414832019349,
+          "best_residual": 0.008805059579270863,
+          "total_improvement_pct": 13.807867697256574,
+          "post_repair_improvement_pct": 7.260639701813708,
+          "escape_iterations": 87,
+          "best_iteration": 763,
+          "no_improvement_rounds": 2,
+          "last50_std": 0.00010322452053268275,
+          "max_abs_constraint": 0.0009780744841151878,
+          "current_objective": 26.42871554300712,
+          "accepted_bound_shrinks": 4,
+          "current_alpha": 0.03486784401000002,
+          "rho": 4096.0,
+          "target_width_factor": 0.0078125,
+          "float64": 0,
+          "retained_candidates_per_round": 1,
+          "solver_samples_per_round": 4097
+        },
+        {
+          "strategy": "C",
+          "source_residual": 0.02554300499427261,
+          "initial_repair_residual": 0.02370080825921105,
+          "best_residual": 0.02301716072763037,
+          "total_improvement_pct": 9.888594811803063,
+          "post_repair_improvement_pct": 2.8844903688674246,
+          "escape_iterations": 84,
+          "best_iteration": 423,
+          "no_improvement_rounds": 32,
+          "last50_std": 3.3125658873937396e-05,
+          "max_abs_constraint": 0.0024511266711194427,
+          "current_objective": 24.759048804189607,
+          "accepted_bound_shrinks": 0,
+          "current_alpha": 0.050837316566580026,
+          "rho": 4096.0,
+          "target_width_factor": 0.015625,
+          "float64": 1,
+          "retained_candidates_per_round": 1,
+          "solver_samples_per_round": 4097
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "checkpoint-analysis",
+      "label": "30-bus A/C checkpoints and Slurm experiment logs",
+      "query": {
+        "language": "python",
+        "description": "Reproducible extraction of post-escape metric_history, candidate_history, variable-family counts, and residual components.",
+        "executed_at": "2026-09-20T08:43:09-04:00",
+        "tables_used": [
+          "checkpoints/30bus-feasibility-escape-a/latest.pkl",
+          "checkpoints/30bus-feasibility-escape-a-v2/latest.pkl",
+          "checkpoints/30bus-feasibility-escape-c/latest.pkl",
+          "checkpoints/30bus-feasibility-escape-c-v2/latest.pkl",
+          "slurm/opf30_escape_runner.py"
+        ],
+        "filters": [
+          "30-bus case only",
+          "Rows from each source checkpoint next_iteration through the latest saved iteration",
+          "Top constraint overlap uses the 12 largest absolute residual components at each strategy's best-residual iterate"
+        ],
+        "metric_definitions": [
+          "Residual is the Euclidean norm ||h(x)||_2 of all 338 equality constraints.",
+          "No-improvement rounds equals latest completed iteration minus best-residual iteration.",
+          "Improvement percentages are relative reductions from the named baseline residual."
+        ]
+      }
+    },
+    {
+      "id": "residual-trace-sql",
+      "label": "SQLite snapshot of checkpoint residual trajectories",
+      "query": {
+        "engine": "sqlite",
+        "language": "sql",
+        "sql": "SELECT strategy, escape_step, iteration, residual, objective FROM residual_trace ORDER BY strategy, escape_step",
+        "description": "Residual trace extracted from checkpoint metric_history by build_report_data.py and materialized in diagnostic_snapshot.sqlite.",
+        "executed_at": "2026-09-20T08:43:09-04:00",
+        "tables_used": [
+          "residual_trace"
+        ],
+        "filters": [
+          "30-bus escape A and C v2 rows only"
+        ],
+        "metric_definitions": [
+          "residual = ||h(x)||_2 across 338 equality constraints"
+        ]
+      }
+    },
+    {
+      "id": "strategy-summary-sql",
+      "label": "SQLite snapshot of A/C checkpoint summary",
+      "query": {
+        "engine": "sqlite",
+        "language": "sql",
+        "sql": "SELECT * FROM strategy_summary ORDER BY best_residual ASC",
+        "description": "Strategy summary computed from source and v2 checkpoints by build_report_data.py and materialized in diagnostic_snapshot.sqlite.",
+        "executed_at": "2026-09-20T08:43:09-04:00",
+        "tables_used": [
+          "strategy_summary"
+        ],
+        "filters": [
+          "30-bus escape A and C only"
+        ],
+        "metric_definitions": [
+          "no_improvement_rounds = latest completed iteration - best residual iteration"
+        ]
+      }
+    }
+  ]
+}
