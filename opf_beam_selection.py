@@ -23,6 +23,8 @@ def candidate_quality_key(
     objective = float(item["objective"])
     if not isfinite(residual) or not isfinite(objective):
         return (float("inf"),) * 5
+    if ranking_mode == "residual_only":
+        return (residual,)
     feasible = bool(item.get("check_flag", False)) or residual <= feasibility_tol
     band_width = max(float(residual_band_width), float(feasibility_tol), 1e-12)
     residual_band = 0 if feasible else 1 + floor(residual / band_width)

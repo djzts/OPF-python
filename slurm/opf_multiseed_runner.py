@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import math
 import runpy
 import sys
@@ -58,7 +59,8 @@ def enable_float64_qhd() -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--n-bus", type=int, choices=(5, 9, 14), required=True)
+    parser.add_argument("--n-bus", type=int, choices=(2, 3, 5, 9, 14), required=True)
+    parser.add_argument("--strategy", choices=("original", "C"), default="original")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--log-folder", type=Path, required=True)
@@ -176,11 +178,15 @@ def main() -> int:
     config.log_folder = str(args.log_folder)
     config.max_runtime_seconds = args.max_runtime_hours * 3600.0
 
+    if args.strategy == "C":
+        config.candidate_ranking_mode = "residual_only"
+        config.rho = config.rho_min = config.rho_max = 4096.0
+
     print(
         "[experiment] "
         f"bus={args.n_bus} seed={args.seed} precision=float64 "
-        "beam=1 ranking=feasibility_first threshold=1e-4 "
-        "rho=64 rho_max=4096 alpha=5 adaptive_qhd=True",
+        f"strategy={args.strategy} beam=1 ranking={config.candidate_ranking_mode} threshold=1e-4 "
+        f"rho={config.rho} rho_max={config.rho_max} alpha=5 adaptive_qhd=True",
         flush=True,
     )
     if args.dry_run:
@@ -201,6 +207,14 @@ def main() -> int:
             args.checkpoint, n_bus=args.n_bus, mode="coarse_beam"
         )
 
+    if args.strategy == "C" and resume_state is not None:
+        import pickle
+        with args.checkpoint.open("rb") as stream:
+            saved_config = pickle.load(stream)["config"]
+        if (saved_config["candidate_ranking_mode"] != "residual_only"
+                or float(resume_state["rho"]) != 4096.0):
+            raise ValueError("Refusing to resume a non-C checkpoint in strategy C")
+
     controller = ns["StopController"]()
     controller.install()
     model = ns["build_model"](args.n_bus)
@@ -209,6 +223,12 @@ def main() -> int:
     result = ns["run_linear_alm"](
         model, config, args.checkpoint, resume_state, controller
     )
+    if not result.get("restart_required"):
+        final_state = ns["load_checkpoint"](args.checkpoint, n_bus=args.n_bus, mode="coarse_beam")
+        marker = {"n_bus": args.n_bus, "seed": args.seed, "strategy": args.strategy,
+                  "next_iteration": final_state["next_iteration"],
+                  "checkpoint_sha256": hashlib.sha256(args.checkpoint.read_bytes()).hexdigest()}
+        args.checkpoint.with_suffix(".done.json").write_text(json.dumps(marker, indent=2)+"\n")
     return ns["RESTART_EXIT_CODE"] if result.get("restart_required") else 0
 
 

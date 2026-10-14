@@ -295,9 +295,9 @@ def validate_config(config: SolverConfig) -> None:
         raise ValueError("simbi_shots must be positive.")
     if config.simbi_agents <= 0 or config.simbi_max_steps <= 0:
         raise ValueError("simbi_agents and simbi_max_steps must be positive.")
-    if config.candidate_ranking_mode not in {"banded_merit", "feasibility_first"}:
+    if config.candidate_ranking_mode not in {"banded_merit", "feasibility_first", "residual_only"}:
         raise ValueError(
-            "candidate_ranking_mode must be 'banded_merit' or 'feasibility_first'."
+            "candidate_ranking_mode must be 'banded_merit', 'feasibility_first', or 'residual_only'."
         )
     if config.feasibility_first_threshold <= 0.0:
         raise ValueError("feasibility_first_threshold must be positive.")
@@ -1242,7 +1242,7 @@ def run_coarse_beam_search_alm(
                     "lalm_energy": energy,
                     "parent_index": parent_index,
                 }
-                if config.candidate_ranking_mode == "feasibility_first":
+                if config.candidate_ranking_mode in {"feasibility_first", "residual_only"}:
                     item["objective"] = objective_func(sample)
                     sample_h = np.asarray(h_func(sample), dtype=float).reshape(-1)
                     item["norm_h"] = float(np.linalg.norm(sample_h))
@@ -1257,8 +1257,8 @@ def run_coarse_beam_search_alm(
                 limit=config.n_linearization_points,
                 ignored_indices=fixed_bound_indices,
                 atol=config.candidate_distinct_atol,
-                key=(quality_key if config.candidate_ranking_mode ==
-                     "feasibility_first" else None),
+                key=(quality_key if config.candidate_ranking_mode in
+                     {"feasibility_first", "residual_only"} else None),
             )
             local_candidate_counts.append(len(parent_selected))
             all_candidates.extend(parent_selected)
@@ -1303,8 +1303,8 @@ def run_coarse_beam_search_alm(
             limit=config.n_linearization_points,
             ignored_indices=fixed_bound_indices,
             atol=config.candidate_distinct_atol,
-            key=(quality_key if config.candidate_ranking_mode ==
-                 "feasibility_first" else None),
+            key=(quality_key if config.candidate_ranking_mode in
+                 {"feasibility_first", "residual_only"} else None),
         )
         if not selected:
             raise RuntimeError("No finite, distinct coarse candidates remained after filtering.")
@@ -2173,7 +2173,7 @@ def main() -> int:
     parser.add_argument("--no-beam-refine", action="store_true")
     parser.add_argument("--early-stop-patience", type=int, default=None)
     parser.add_argument("--log-folder", default=None)
-    parser.add_argument("--candidate-ranking-mode", choices=("banded_merit", "feasibility_first"), default=None)
+    parser.add_argument("--candidate-ranking-mode", choices=("banded_merit", "feasibility_first", "residual_only"), default=None)
     parser.add_argument("--feasibility-first-threshold", type=float, default=None)
     parser.add_argument("--feasibility-objective-weight", type=float, default=None)
     parser.add_argument("--rho-max", type=float, default=None)

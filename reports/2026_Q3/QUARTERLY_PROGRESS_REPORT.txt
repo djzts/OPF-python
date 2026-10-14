@@ -1,0 +1,82 @@
+Quarterly Progress Report
+Quantum-Inspired Optimization for AC Optimal Power Flow and Newton Power-Flow Subproblems
+Reporting period: July 1-September 30, 2026
+Prepared: October 5, 2026
+
+1. Overview and continuity with the previous quarter
+
+The previous quarter established the basic formulation and software pipeline for applying quantum-inspired optimization to AC optimal power flow (ACOPF). The work reformulated voltages in rectangular coordinates, developed linearized augmented-Lagrangian subproblems compatible with quadratic optimization, and investigated classical backends for the resulting search problems. Initial two- and three-bus experiments established a working proof of concept while leaving convergence and numerical stability unresolved for more difficult cases.
+
+This quarter extended that foundation in two complementary directions. The first focused on solving the nonlinear ACOPF problem on larger networks, evaluating candidate selection, beam width, numerical precision, adaptive search effort, and repeated stochastic trials. The second investigated QHD-ALM as a solver for the linear correction equation arising within Newton-Raphson power flow. These directions share algorithmic components but solve different mathematical problems and use different residual definitions; their results must therefore be reported separately.
+
+The principal outcomes were repeatable attainment of the ACOPF equality-residual target on the five-bus case, quantified reliability limitations on nine- and fourteen-bus cases, substantial but incomplete feasibility improvement on thirty-bus, and successful solution of a single Newton linear correction subproblem for fourteen-bus AC power flow. The verified experimental evidence is concentrated in August and September; no separate July results are asserted.
+
+2. Direct nonlinear ACOPF: algorithmic and experimental progress
+
+The ACOPF investigation moved beyond objective-only comparisons toward explicit monitoring of nonlinear constraint satisfaction. This distinction was important because early thirty-bus runs obtained objective values around 15-16, substantially below the reference value of 29.915327, while retaining constraint residuals around 0.114-0.116. Those low objective values did not represent feasible improvements over the reference solution.
+
+The revised search used feasibility-oriented candidate scoring, higher allowable augmented-Lagrangian penalties, and residual-dependent computational budgets. In the fixed-configuration multi-seed study, the initial parameters were alpha=5 and rho=64, with rho_max=4096. Above the switching threshold, the candidate score combined residual squared with a small objective contribution of weight 1e-3. This is feasibility-oriented rather than strictly lexicographic residual ranking. Search effort increased as residual decreased: resolution 15 with 1,024 agents and 15,000 steps in the high-residual stage, resolution 25 with 2,048 agents and 25,000 steps in the intermediate stage, and resolution 25 with 4,096 agents and 42,000 steps near feasibility. The benchmark used single beam and float64 arithmetic, without reference-answer warm starts.
+
+These changes enabled a systematic assessment of achieved accuracy and repeatability. They do not constitute a controlled demonstration of the contribution of every individual component, because several features changed together during exploratory development.
+
+3. Multi-seed ACOPF results
+
+Five seeds, 101, 202, 303, 404, and 505, were evaluated for each of the five-, nine-, and fourteen-bus cases, producing 15 completed runs. Seeds changed the stochastic search, not the underlying initial operating point. Success was defined as at least one recorded complete iteration with equality residual r=||h(x)||_2 at or below 1e-4.
+
+For five-bus, all five seeds succeeded, giving an observed success rate of 100%. The median first-hit iteration was 118. The median best residual was 3.24419e-6, with a first-to-third-quartile interval of 2.95288e-6 to 3.35420e-6. This demonstrates repeatable target attainment within the tested configuration and seed set.
+
+For nine-bus, one of five seeds succeeded, giving an observed success rate of 20%. The successful run first reached the target at iteration 190 and ultimately obtained a best residual of 8.26008e-6. Across all five seeds, the median best residual was 1.40667e-4, with a quartile interval of 1.28994e-4 to 1.40873e-4. Most runs therefore approached the threshold but did not cross it.
+
+For fourteen-bus, none of the five seeds reached the target. The median best residual was 1.54418e-4, with a quartile interval of 1.50519e-4 to 1.60928e-4. The narrow range of terminal residuals is consistent with a recurring accuracy limitation under this configuration, rather than one isolated unsuccessful seed. It does not, by itself, identify the mechanism responsible for the plateau.
+
+First-hit iteration counts are one-based and summarized only over successful seeds. Best-residual medians and quartiles include all five seeds. Thus, the nine-bus first-hit statistic is based on a single success, and no first-hit statistic is available for fourteen-bus. Five seeds provide an initial reliability assessment, not a precise estimate of population-wide success probability.
+
+4. Objective quality and feasibility interpretation
+
+Objective gaps were evaluated only at iterates meeting the residual threshold. Relative to the five-bus reference objective of 9.19504654, the median signed gap was -7.20226e-4, or -0.00783276%. For the successful nine-bus seed, the threshold-qualified objective was 4.098294257, compared with the reference 4.09813222, giving a signed gap of +1.62037e-4, or +0.00395392%. No threshold-qualified objective gap is available for the fourteen-bus benchmark.
+
+These results indicate near-reference objective quality where the equality-residual target was attained. The slightly negative five-bus gaps do not establish superiority over a true optimum: nonzero residual tolerance and reference accuracy can account for such differences. Moreover, the residual criterion does not independently certify every inequality or bound constraint, and the supplied reference answers are not global-optimality certificates. The minimum-residual iterate and the best threshold-qualified objective iterate can also differ.
+
+5. Beam-width and thirty-bus scaling experiments
+
+Earlier fourteen-bus experiments did not show a monotonic benefit from increasing beam width. The best recorded residuals were 1.53192e-4 for single beam, 1.65313e-4 for two beams, 3.19907e-3 for five beams, and 2.99322e-3 for ten beams. Coarse-only search reached 1.36873. These observations support the practical importance of continuous refinement in the recorded experiments, but they are not an equal-compute, replicated beam-width ablation.
+
+The thirty-bus experiments exposed a more substantial feasibility barrier. The original single-beam run reached a best residual of 0.11389575, while the original two-beam run reached 0.11595324. A resolution-50 run with shrink factor 0.99 reached 0.12192596 in its retained history. Simply increasing resolution did not establish convergence in that experiment, although unequal run lengths prevent a general conclusion about the value of higher resolution.
+
+With feasibility-oriented search, Strategy A, using seed 101 and initial alpha=5 and rho=64, reached 0.01025871. Strategy B, using seed 202 and initial alpha=3 and rho=128, reached 0.02603596. Strategy C, using seed 303 and initial alpha=4 and rho=256 with float64, reached 0.02557391. Subsequent escape continuations reduced A's best residual to 0.00861449 and C's to 0.02301716. The escape procedure combined wider selected-variable search bounds with residual-focused TNC repair, so its gains cannot be assigned to exploration-space expansion alone.
+
+The best thirty-bus result represents a 92.4% reduction, or approximately a 13.2-fold reduction, relative to the original single-beam best. Its objective was 26.45557847. Nevertheless, its residual remained approximately 86 times the target. This is substantial progress in constraint satisfaction, not a verified feasible thirty-bus optimum. Differences among A, B, and C also combine parameter choices and continuation histories, rather than isolating the random-seed effect.
+
+6. Complementary study: Newton power-flow linear subproblems
+
+The second research direction formulated the Newton correction equation Jx+f=0 at a fixed operating point, with J and f held constant, as the equality-constrained problem of minimizing 0.5||x||_2^2 subject to Jx+f=0. When J is square and nonsingular, the feasible correction is unique and equals the conventional Newton step. This provides a structured setting for testing the hybrid solver independently of the outer nonlinear iteration.
+
+The fourteen-bus test had 22 Newton variables and an initial linear residual of 1.5607977344. A float64 experiment used resolution 40, 4,098 agents, 42,000 Simbi steps, and a pipelined single-beam strategy with TNC refinement. The refinement warm start used the previous coarse candidate after the first call, while the adaptive search window was centered separately on the best accepted point.
+
+The hybrid strategy reached a residual of 9.9651474e-5 in seven calls, with approximately 232.25 seconds of cumulative strategy time. All seven calls produced accepted improvements. In the same experiment, coarse-only search stopped after 27 calls with a best residual of 0.6035952 and approximately 893.45 seconds of cumulative strategy time. TNC accounted for approximately 5.41 seconds of the hybrid run. The experiment therefore demonstrates the effectiveness of the combined procedure for this particular linear correction subproblem, while not isolating the independent contribution of the QHD search from classical refinement.
+
+This milestone must not be confused with the nonlinear fourteen-bus ACOPF benchmark, where zero of five seeds attained 1e-4. The Newton residual is ||Jx+f||_2 for a fixed linear system; the ACOPF residual is ||h(x)||_2 for the implemented nonlinear constraints. Solving one Newton correction does not demonstrate convergence of a complete nonlinear power-flow or ACOPF solve. No comparable multi-seed reliability study was established for this Newton result.
+
+7. Execution reliability and reproducibility
+
+Long-running experiments were supported by checkpoint/restart functionality to preserve progress across 24-hour GPU allocations. Soft stopping at approximately 21.5 hours and signal-handling protections were introduced to improve the opportunity to save state before allocation termination. Automated continuation and stagnation stopping reduced the need for manual intervention. Float64 compatibility work addressed backend dtype mismatches, and the Newton experiment records confirmed the requested float64 execution.
+
+Historical logs were retained with lossless compression, while compact CSV summaries preserved the principal results and source references. These changes improved storage efficiency and auditability without treating scheduler completion as mathematical convergence. All 15 multi-seed jobs completed at the scheduler level, but only six attained the specified residual threshold.
+
+8. Overall assessment
+
+Relative to the previous quarter, the project progressed from formulation and small-system demonstration to larger-case experimentation, explicit reliability measurement, and a separate validated linear-subproblem milestone. The strongest nonlinear result is repeatable five-bus threshold attainment with near-reference objectives. Nine-bus success was seed-dependent; fourteen-bus repeatedly approached but missed the target; and thirty-bus showed a large reduction in residual while remaining insufficiently feasible.
+
+The results identify nonlinear feasibility, rather than objective reduction alone, as the principal unresolved limitation. Candidate scoring, refinement tolerances, constraint scaling, search-window contraction, and their interactions remain plausible contributors to the observed plateaus. The present experiments do not isolate a single cause. All reported computations used classical hardware and simulated optimization backends. No quantum-hardware result, quantum advantage, or matched classical-solver speedup is claimed.
+
+9. Evidence and scope notes
+
+Previous-quarter baseline: the supplied 04-2026-update-v2.docx, used as background for continuity rather than as instructions.
+
+ACOPF benchmark evidence: OPF-python/reports/multiseed_1e-4/REPORT.md, seed_results.csv, and case_summary.csv.
+
+ACOPF exploratory evidence: OPF-python/reports/2026_Q3/historical_evidence.csv and extract_evidence.py, which associate retained evaluation results with their source logs.
+
+Newton evidence: qhdalm-pf/QHDALM_WEEKLY_PROGRESS_2026-09-01.md and case14_pipelined_float64_r40_a4098_s42000.json; formulation background in QHDALM_NEWTON_PROJECT_PROGRESS.md.
+
+Session-access limitation: the display names Q-opf and opd-python-local could not be matched directly in the local session index. This synthesis uses the available OPF-python and qhdalm-pf project evidence associated with the two research directions; it does not claim exhaustive access to both named conversations. Results outside those available records are not asserted.
