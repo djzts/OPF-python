@@ -1,0 +1,129 @@
+variables: ['P_G0', 'Q_G0', 'V_R0', 'V_R1', 'V_I0', 'V_I1', 'V_sq0', 'V_sq1', 'P_ij0', 'P_ij1', 'Q_ij0', 'Q_ij1', 'S_tot_sq0', 'S_tot_sq1']
+reference bus: 1
+Log file: E:\ZZQ_python_script\OPF_data\OPF-python\output\qaoa_2bus\smoke_1bit\logs\Buses-2_09-28-2026_22-34-15.txt
+Alpha mode: adaptive
+Beam refine: enabled for selected candidates via TNC_orig
+Refined objective keep M: 10
+Linearization beam width N: 10
+Bound continuation: factor=0.5, minimum=0.098% of original width, start iteration=2, requires residual improvement=True
+Adaptive alpha/rho start: alpha=5.0, rho=64.0
+
+===== Start Multi-Point Linear ALM Beam Loop =====
+
+
+--- Outer Iteration 0 ---
+linearization points = 1, alpha = 5.000000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+[IBMQBackend] eval 1: energy=-773.188189 rss=366.7MB
+[IBMQBackend] eval 2: energy=-1443.936797 rss=367.1MB
+[IBMQBackend] eval 3: energy=-1857.984054 rss=367.1MB
+[IBMQBackend] eval 4: energy=1367.899831 rss=367.7MB
+[IBMQBackend] eval 5: energy=-175.096745 rss=367.7MB
+[IBMQBackend] eval 6: energy=665.242465 rss=367.7MB
+[IBMQBackend] eval 7: energy=1542.529262 rss=367.8MB
+[IBMQBackend] eval 8: energy=-1858.810661 rss=367.8MB
+[IBMQBackend] eval 9: energy=-2072.492043 rss=367.8MB
+[IBMQBackend] eval 10: energy=-522.891838 rss=367.9MB
+[IBMQBackend] eval 11: energy=-59.498895 rss=367.9MB
+[IBMQBackend] eval 12: energy=677.822230 rss=367.9MB
+[IBMQBackend] eval 13: energy=-3488.676201 rss=367.9MB
+[IBMQBackend] eval 14: energy=-119.584179 rss=367.9MB
+[IBMQBackend] eval 15: energy=-919.303914 rss=367.9MB
+Minimizer: [1. 0. 1. 1. 1. 0. 0. 1. 1. 0. 0. 1. 0. 0.]
+[local beam 1] raw=1911, distinct selected=10/10
+[beam refine] refining 3/10 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.560723914
+[refine:TNC_orig] success=True, status=1, fun=0.560724391
+[refine:TNC_orig] success=True, status=1, fun=0.56072431
+[beam] solver samples=1911, candidate pool=10, global distinct selected=10, active merit/diverse top-M=10, converged active=0, evaluation energy rank=1
+  #01 energy=1106.14774769, coarse_obj=4.015, refined_obj=0.338051757 <-- active, objective-best, evaluation
+  #02 energy=1106.40259786, coarse_obj=4.015, refined_obj=0.338019773 <-- active
+  #03 energy=1111.32218565, coarse_obj=4.015, refined_obj=0.338043876 <-- active
+  #04 energy=2053.17146798, obj=0 <-- active
+  #05 energy=2058.08427412, obj=0 <-- active
+  #06 energy=1783.35265109, obj=4.015 <-- active
+  #07 energy=1788.00374771, obj=4.015 <-- active
+  #08 energy=1788.26369651, obj=4.015 <-- active
+  #09 energy=2033.67206771, obj=0 <-- active
+  #10 energy=2033.93377855, obj=0 <-- active
+[evaluation] objective=0.338051757, ||h(x)||=6.732380e-02, step=3.940364e-01
+[bounds] unchanged: warm-up (1/2 rounds); cumulative factor=1
+[best objective] iter=0, objective=0.338051757, ||h||=6.732380e-02
+========================================================================================================================
+Update time: 2026-09-28 22:36:15
+Iteration: 0
+rho: 64
+alpha: 5
+objective_value: 0.338051757048
+lalm_energy: 1106.14774769
+feasible: False
+note: refined_objective_best_from_top_10_active_beam_candidates
+max_abs_h: 3.834353279935e-02
+l2_norm_h: 6.732379668296e-02
+lambda_inf_norm: 1.917176639967e-01
+lambda_l2_norm: 3.366189834148e-01
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	0.000001	1.000001	0.168972	0.066869	0.000000	0.000000
+2	0.973391	-0.038791	0.974725	0.000000	0.000000	0.300000	0.100000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.198195	-0.261656	0.066352	-0.096848	0.043012	0.076646	-0.063461	-0.030497
+
+
+--- Outer Iteration 1 ---
+linearization points = 10, alpha = 5.000000e+00, rho = 6.400000e+01
+[QHD] linearization 1/10
+[IBMQBackend] eval 1: energy=634.563695 rss=373.4MB
+[IBMQBackend] eval 2: energy=1751.549323 rss=373.5MB
+[IBMQBackend] eval 3: energy=514.919172 rss=373.9MB
+[IBMQBackend] eval 4: energy=1972.977943 rss=374.0MB
+[IBMQBackend] eval 5: energy=627.212716 rss=374.0MB
+[IBMQBackend] eval 6: energy=-239.353798 rss=374.0MB
+[IBMQBackend] eval 7: energy=-1445.868639 rss=374.0MB
+[IBMQBackend] eval 8: energy=-60.448319 rss=374.1MB
+[IBMQBackend] eval 9: energy=-0.921181 rss=374.1MB
+[IBMQBackend] eval 10: energy=1808.906478 rss=374.1MB
+[IBMQBackend] eval 11: energy=122.901359 rss=374.1MB
+[IBMQBackend] eval 12: energy=743.079195 rss=374.1MB
+[IBMQBackend] eval 13: energy=2289.690214 rss=374.1MB
+[IBMQBackend] eval 14: energy=99.620493 rss=374.2MB
+[IBMQBackend] eval 15: energy=-703.129167 rss=374.2MB
+Minimizer: [0. 0. 0. 1. 1. 0. 0. 1. 1. 0. 0. 0. 0. 0.]
+[local beam 1] raw=2211, distinct selected=10/10
+[QHD] linearization 2/10
+[IBMQBackend] eval 1: energy=-3542.677882 rss=378.3MB
+[IBMQBackend] eval 2: energy=-5451.418199 rss=378.3MB
+[IBMQBackend] eval 3: energy=6516.080403 rss=378.3MB
+[IBMQBackend] eval 4: energy=-7484.569646 rss=378.4MB
+[IBMQBackend] eval 5: energy=982.373078 rss=378.4MB
+[IBMQBackend] eval 6: energy=5507.515619 rss=378.4MB
+[IBMQBackend] eval 7: energy=1578.058442 rss=378.4MB
+[IBMQBackend] eval 8: energy=-3574.656909 rss=378.4MB
+[IBMQBackend] eval 9: energy=1705.214400 rss=378.4MB
+[IBMQBackend] eval 10: energy=-12158.377061 rss=378.4MB
+[IBMQBackend] eval 11: energy=1880.386418 rss=378.4MB
+[IBMQBackend] eval 12: energy=4475.008482 rss=378.4MB
+[IBMQBackend] eval 13: energy=-1713.344562 rss=378.5MB
+[IBMQBackend] eval 14: energy=1054.196224 rss=378.5MB
+[IBMQBackend] eval 15: energy=1758.785937 rss=378.5MB
+Minimizer: [0. 0. 0. 1. 1. 1. 1. 0. 0. 1. 0. 0. 1. 1.]
+[local beam 2] raw=3426, distinct selected=10/10
+[QHD] linearization 3/10
+[IBMQBackend] eval 1: energy=-3563.150079 rss=383.4MB
+[IBMQBackend] eval 2: energy=-5526.570785 rss=383.4MB
+[IBMQBackend] eval 3: energy=4361.723692 rss=383.5MB
+[IBMQBackend] eval 4: energy=992.959650 rss=383.5MB
+[IBMQBackend] eval 5: energy=2723.961869 rss=383.5MB
+[IBMQBackend] eval 6: energy=-9382.031878 rss=383.5MB
+[IBMQBackend] eval 7: energy=5616.554447 rss=383.5MB
+[IBMQBackend] eval 8: energy=2565.587744 rss=383.5MB
+[IBMQBackend] eval 9: energy=8294.126696 rss=383.5MB
+[IBMQBackend] eval 10: energy=9052.506796 rss=383.5MB
+[IBMQBackend] eval 11: energy=-263.706454 rss=383.5MB
+[IBMQBackend] eval 12: energy=-897.511502 rss=383.6MB
+[IBMQBackend] eval 13: energy=-1663.632731 rss=383.5MB
+[IBMQBackend] eval 14: energy=12297.185113 rss=383.6MB
+[IBMQBackend] eval 15: energy=5467.769111 rss=383.6MB

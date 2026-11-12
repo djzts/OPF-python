@@ -1,0 +1,312 @@
+ACOPF 物理方程修复计划（交给 Codex 执行）
+==========================================
+日期：2026-10-05
+对应论文：Rectangular AC Optimal Power Flow through Linearized Augmented Lagrangian
+          and QHD-Inspired Simulated Bifurcation（目标期刊 IEEE TPWRS）
+
+给 Codex 的任务说明：
+  按本文件第 5 部分的步骤修改两个仓库中的 ACOPF 网络方程，按第 6 部分完成全部验收测试，
+  最后写出第 5 部分 S8 要求的报告。第 0 部分是作者已确认的决定；第 7 部分列出的内容不要改。
+  遇到与本文件不符的情况（行号对不上、数据和描述不一致等），先停下来报告，不要猜。
+
+
+------------------------------------------
+第 0 部分  作者确认的决定（括号内为默认值；作者可在交给 Codex 前修改）
+------------------------------------------
+D1  线路数据第 5 个字段（索引 4，代码里叫 bsh）统一定义为整条线路的总充电电纳 b，
+    与 MATPOWER 的 BR_B 相同。（默认：是）
+D2  母线并联元件：
+    case14 恢复 MATPOWER case14 中 9 号母线的 Bs = 19 MVAr，即 0.19 p.u.。（默认：在 v2 数据中恢复）
+    case30 的数据来源与 MATPOWER case_ieee30 不完全一致（变比为 1.0155/0.9629/0.9581），
+    是否加入 IEEE 30 的母线并联（10 号 0.19 p.u.、24 号 0.043 p.u.）由作者决定。（默认：不加，在报告中列为 TODO）
+D3  保留 legacy 模式，用于逐位复现论文中已经归档的结果。（默认：保留）
+D4  rateA = 0 按 MATPOWER 约定表示没有容量限制。unary 编码需要有限的 box，所以这类支路的
+    P/Q box 取配置参数 default_flow_limit_pu；没有给出这个参数时直接报错，不静默取值。（默认：报错）
+
+
+------------------------------------------
+第 1 部分  目标、规则和仓库
+------------------------------------------
+目标：
+  1. 修正支路方程（pi 模型的充电电纳、变压器变比、可选的移相）和母线并联元件，
+     使模型在 MATPOWER 格式数据上与 MATPOWER 的潮流方程完全一致。
+  2. 修正 Gurobi 参考模型漏掉的电压幅值约束。
+  方法本身不变：lifted 变量、变量顺序、残差顺序、线性化 ALM、QHD/SB 管线都保持原样。
+
+规则：
+  - 两个仓库各自新建分支 fix/branch-physics，只在这个分支上 commit，不要 push。
+  - 不覆盖旧数据、旧答案文件、旧日志、旧结果目录；新数据和新结果放进新目录。
+  - 不运行长时间的 SB/QHD 实验（任何单次超过 10 分钟的运行都不跑），只在报告里给出重跑命令。
+    允许运行：单元测试、TNC 基线（秒级）、Gurobi/IPOPT 参考解（每个算例设时间上限）。
+  - 本机没有 Gurobi 许可证或没有 IPOPT 时，跳过相应步骤，在报告中如实写明，不要伪造结果。
+
+仓库：
+  A = E:\ZZQ_python_script\OPF-python-SC
+      主代码。当前 HEAD 为 7ad66f9；本计划涉及的文件与论文引用的 53f28f1 完全相同。
+  B = E:\ZZQ_python_script\OPF_data\OPF-python
+      TNC 基线，以及参考模型的 .py 副本。
+  忽略：B\.claude\worktrees\ 下的副本；两个仓库中的 old_*、QR_*、logs 目录。
+
+
+------------------------------------------
+第 2 部分  涉及的代码（行号以当前 HEAD 为准）
+------------------------------------------
+A1  A\Sympy_OPF_LALM_class.py（所有活跃 driver 共用的模型类 SympyACOPFModel）
+      L57-78     类 docstring。母线字段为 [id, type, Vm, Va, Gs, Bs, Pd, Qd]，其中 Gs/Bs 目前没有使用。
+      L84-99     3-bus 默认数据。bsh 存的是每端值：0.0264 / 0.0204 / 0.0184。
+      L366-423   _build_network_matrices。构造 Ybus、G_mat、B_mat、branch_b，均按母线对 (i, j) 存储。
+      L435-459   _branch_flow_expr_rect。支路 P/Q 表达式，在 L758、L876、L1113 三处被调用。
+      有功/无功平衡在三处重复实现：
+                 _build_lagrangian L716-748；build_h_symbolic L840-868；build_h_func L1077-1105。
+      L476-553   _build_variables。P_ij、Q_ij、S_tot_sq 的 box 由 rateA 决定。
+A2  A\Sympy_OPF_LALM_mu_final_*bus*.py（包括 *_muti_state_beam、*_QCE_server）
+      每个文件都有自己的 build_model()：
+        2-bus 用内联数据（bsh = 0.0204，每端值）；
+        3-bus 用类的默认数据；
+        其余读取 case_data\case{n}_custom.json。
+A3  A\Pyomo_OPF_gurobi.ipynb（Gurobi 参考模型）
+      Ybus 的构造方式与 A1 相同，错误也相同；KirchoffBusesQ 中写死了 Qshunt = 0；
+      约束只有 c0 到 c12；V_square_def 已定义，但从来没有加成约束；
+      潮流变量按母线对索引（Pflow[i, j]）。
+A4  A\case_data\case{5,9,14,30}_custom.json，以及答案文件 A\case_data\*bus-answer.txt。
+A5  A\opf_checkpoint.py。checkpoint 中没有记录用的是哪个模型版本。
+A6  A\Sympy_OPF_LM_class.py。含有同样的旧 Ybus 逻辑，但没有被任何活跃代码 import。
+      不改代码，只在文件头加注释，说明它使用的是 legacy 支路模型。
+A7  A\slurm\opf_multiseed_runner.py（五个 seed 的实验所用）
+      通过 runpy 载入某个 driver，在 L187 和 L206 调用 ns["build_model"](args.n_bus)，只传 n_bus 一个参数。
+B1  B\plot_qhd_convergence_diagnostics.py
+      L99-129    OPFCase._build_network_matrices
+      L158-168   branch_flow_expr
+      L170-210   h
+      L308-344   load_case（2/3-bus 内联数据与 A 中相同）
+B2  B\output\run_tnc_continuous_baseline.py
+      L82-122    residual_jac。手写的解析 Jacobian，用的是旧公式。
+B3  B\Pyomo_OPF_gurobi.py（A3 的 .py 副本）
+      L140-161 Ybus；L251 Qshunt = 0；L312 V_square_def 未使用；L350-368 约束。
+B4  B\case_data\*.json。与 A4 解析后内容相同，字节上只有格式差异。
+
+
+------------------------------------------
+第 3 部分  错误清单
+------------------------------------------
+E1  充电电纳的约定不一致：5/9/14-bus 的充电电纳被算成了两倍
+    代码把 bsh 当作每端的充电电纳：Ybus[i,i] += j*bsh，Ybus[j,j] += j*bsh；
+    支路无功表达式中用的是 (B_ij - bsh) * nu_i。
+    但 case5/9/14 的 JSON 存的是 MATPOWER 的整线总值：
+    case14 线路 1-2 为 0.0528，case9 线路 4-5 为 0.158，case5 线路 1-2 为 0.00712。
+    所以这三个算例的充电电纳都翻倍了。
+    case30 的 JSON、2-bus 内联数据和 3-bus 默认数据存的是每端值（例如 0.0264 = 0.0528/2），
+    在当前代码下是正确的。
+E2  带非标准变比的变压器建模错误（case14 有 3 台，case30 有 3 台）
+    当前代码的支路系数取自 Ybus 的非对角元 -y/a，结果两端 nu 的系数都是 g/a。
+    Ybus 两端的对角元也都写成了 y/a^2（对角元不进入残差，只影响诊断用的 Ybus）。
+    正确做法（无移相时）：from 端自导纳 (y + j*bc/2)/a^2，to 端自导纳 y + j*bc/2，互导纳 -y/a。
+E3  母线并联元件 Gs/Bs 没有建模
+    A1 的三处平衡方程都忽略了母线数据中的 Gs/Bs；A3/B3 中 Qshunt = 0。
+    另外，当前 JSON 中 Gs/Bs 全为 0，而 MATPOWER case14 的 9 号母线有 Bs = 19 MVAr（见 D2）。
+E4  支路系数按母线对 (i, j) 取值（潜在问题）
+    存在并联支路时，Ybus 会把两条线合并，branch_b 会被后一条覆盖，
+    每条有向弧都会用到合并后的导纳；Pyomo 中的 Pflow[i, j] 也会冲突。
+    当前 4 个算例都没有并联支路（已检查），但 PGLib 的算例有（例如 case118）。
+E5  rateA = 0 被当作容量为 0（潜在问题）
+    MATPOWER/PGLib 用 0 表示没有限制，当前代码会把潮流的 box 设成 [0, 0]。
+    当前 JSON 中没有出现 0（已检查）。
+E6  Gurobi 参考模型缺少电压幅值定义约束
+    A3/B3 中 Vsq 与 VR^2 + VI^2 没有关联，等于参考解没有电压上下限。
+    旧 14-bus 答案的 |V| 都在 [0.93, 1.00] 之间，所以这个算例的参考值不受影响；
+    修复后必须对所有算例重新检查。
+
+
+------------------------------------------
+第 4 部分  正确的方程（实现时唯一的依据）
+------------------------------------------
+支路 l = (f -> t)。数据：r、x、bc（总充电电纳）、tap（0 按 1 处理）、shift（单位为度，可选字段，默认 0）。
+    ys  = 1 / (r + j*x)        （z = 0 时：matpower 模式报错；legacy 模式沿用旧代码的 1e6）
+    tau = tap if tap != 0 else 1
+    t   = tau * exp(j * shift * pi / 180)
+    Yff = (ys + j*bc/2) / tau^2
+    Yft = -ys / conj(t)
+    Ytf = -ys / t
+    Ytt =  ys + j*bc/2
+
+每条有向弧 a = (i -> j) 对应一对 (Ys, Ym)：
+    正向弧 (f -> t) 取 (Yff, Yft)；反向弧 (t -> f) 取 (Ytt, Ytf)。
+记 Gs = Re(Ys)，Bs = Im(Ys)，Gm = Re(Ym)，Bm = Im(Ym)，并令
+    nu_i = VR_i^2 + VI_i^2
+    R_ij = VR_i*VR_j + VI_i*VI_j
+    T_ij = VI_i*VR_j - VR_i*VI_j
+则
+    P_a(V) =  Gs*nu_i + Gm*R_ij + Bm*T_ij
+    Q_a(V) = -Bs*nu_i - Bm*R_ij + Gm*T_ij
+残差的形式不变：c_a^{P,f} = P_a - P_a(V)，c_a^{Q,f} = Q_a - Q_a(V)。
+核对：当 tau = 1、shift = 0 时，Gs = g，Bs = b + bc/2，Gm = -g，Bm = -b，
+      即论文中的公式（G_ij = -g，B_ij = -b，b_a = bc/2）。
+
+母线 i 的并联元件 (GS_i, BS_i)，单位为 p.u.（MATPOWER 的 GS/BS 除以 baseMVA）。
+用 lifted 变量 V_sq 写入平衡方程，使其保持仿射：
+    c_i^P = sum P_G - P_D,i - GS_i*V_sq_i - sum_{a 从 i 流出} P_a
+    c_i^Q = sum Q_G - Q_D,i + BS_i*V_sq_i - sum_{a 从 i 流出} Q_a
+
+Jacobian 中新增或改变的项（下面是 P_a(V)、Q_a(V) 对电压的导数；
+残差 c^{P,f}、c^{Q,f} 对电压的导数取相反号）：
+    dP/dVR_i =  2*Gs*VR_i + Gm*VR_j - Bm*VI_j     dP/dVI_i =  2*Gs*VI_i + Gm*VI_j + Bm*VR_j
+    dP/dVR_j =  Gm*VR_i + Bm*VI_i                 dP/dVI_j =  Gm*VI_i - Bm*VR_i
+    dQ/dVR_i = -2*Bs*VR_i - Bm*VR_j - Gm*VI_j     dQ/dVI_i = -2*Bs*VI_i - Bm*VI_j + Gm*VR_j
+    dQ/dVR_j = -Bm*VR_i + Gm*VI_i                 dQ/dVI_j = -Bm*VI_i - Gm*VR_i
+    dc_i^P/dV_sq_i = -GS_i
+    dc_i^Q/dV_sq_i = +BS_i
+以上导数必须再用中心差分验证（见 T4）。
+
+
+------------------------------------------
+第 5 部分  实施步骤（按顺序执行）
+------------------------------------------
+S0  改代码之前，先保存 legacy 基准（T2 要用）
+    - 在 A 中用当前代码，对 2/3/5/9/14/30 每个算例，在 20 个随机点（固定 seed）和已有归档点上
+      计算 build_h_func 和 build_h_symbolic 的数值结果，存为 A\tests\fixtures\legacy_h_case{n}.npz。
+      归档点：B\output\tnc_continuous_baseline\case{n}_start.npy 和 case{n}_tnc_best.npy（n = 2,3,5,9,14）。
+    - 在 B 中对 OPFCase.h 和 residual_jac 做同样的保存。
+    - 先 commit 这些 fixture，再开始改代码。
+
+S1  新建共享模块 A\acopf_branch_model.py
+    B 中放一份字节完全相同的副本，并写一个测试检查两份文件的哈希一致。模块提供：
+    - branch_admittances(r, x, bc_total, tap, shift_deg=0.0) -> (Yff, Yft, Ytf, Ytt)
+    - arc_coefficients(lines, line_ids, network_model)
+        返回按 arc_ids 顺序 [(lid,+1), (lid,-1), ...] 排列的数组 Gs、Bs、Gm、Bm。
+        network_model="matpower"：按第 4 部分计算，系数按弧（line id 加方向）存储，不按母线对存储。
+        network_model="legacy"：逐位复现旧行为，即按母线对取 Ybus 非对角元、把 bsh 当作每端值、
+                                两端对角元都用 y/a^2。
+    - bus_shunts(buses, network_model) -> (GS, BS)
+        matpower 模式取母线字段 [4] 和 [5]；legacy 模式全部为 0。
+    - make_ybus(...)：MATPOWER 方式的 Ybus，只用于诊断，不进入残差。
+
+S2  修改 A1（SympyACOPFModel）
+    - 构造函数增加参数 network_model="matpower"（默认），保存为属性，并写入日志。
+    - _build_network_matrices：调用 S1 模块，得到每条弧的系数和 GS/BS；self.Ybus 保留，仅作诊断。
+    - _branch_flow_expr_rect：改用每条弧的系数（例如 self.arc_Gs[a]），按第 4 部分的公式计算。
+    - 三处平衡方程都加入并联项（用 V_sq）。建议抽成一个 helper 由三处共用，避免以后再出现不一致。
+    - rateA == 0：matpower 模式下视为无限制。P_ij/Q_ij 的 box 取 [-L, L]，S_tot_sq 取 [0, L^2]，
+      其中 L = default_flow_limit_pu（由构造参数给出；没有给出时报错）。legacy 模式行为不变。
+    - 更新 docstring：写明数据约定（字段 [4] 为总充电电纳；Gs/Bs 单位为 p.u.；
+      可选的第 8 个字段为移相角，单位为度）。
+    - 不改变：变量顺序、残差顺序、参考母线约束、目标函数。
+
+S3  数据 v2（旧文件一律不改）
+    - 新建目录 A\case_data\v2\，内含 README.txt，写明数据约定、来源，以及相对旧文件的每一处改动：
+        case2.json、case3.json：从内联数据迁出，bsh 乘 2
+          （0.0204 -> 0.0408；0.0264 -> 0.0528；0.0184 -> 0.0368），Sbase = 10 保持不变。
+        case5.json、case9.json：与 *_custom.json 相同（b 已经是总值）。
+        case14.json：与 case14_custom.json 相同，再按 D2 在 9 号母线加入 Bs = 0.19。
+        case30.json：所有 bsh 乘 2。乘之前先与 IEEE 30 原始数据（MATPOWER case_ieee30.m）逐条核对，
+          确认每条线都是总值的一半；有任何不一致就停下来，列出差异交给作者。母线并联按 D2 处理。
+    - 新建 A\opf_cases.py，提供 build_model(n_bus, network_model="matpower", default_flow_limit_pu=None)：
+        matpower 模式读取 case_data\v2\case{n}.json；
+        legacy 模式完全复现旧的 build_model（旧 JSON，加上内联的 2/3-bus 数据）。
+    - 所有活跃 driver 中的 build_model 改为对 opf_cases.build_model 的薄封装（保留原函数名），
+      并新增命令行参数 --network-model {matpower,legacy}，默认 matpower。
+      薄封装必须保持只传 n_bus 也能调用（A7 的 opf_multiseed_runner.py 就是这样调用的）；
+      同时给 opf_multiseed_runner.py 加上 --network-model 参数并向下传递。
+    - 把 case_data\v2\ 原样复制到 B；B 的 load_case 增加 network_model 参数，按同样的规则选择数据。
+
+S4  Gurobi 参考模型
+    把 A3 的建模逻辑提取为脚本 A\reference_gurobi.py。ipynb 可以保留，但改为调用这个脚本；
+    B3 同步更新，或改为调用同一份逻辑。具体修改：
+    - 潮流变量改按弧 (line id, 方向) 索引，表达式使用 S1 模块给出的每弧系数。
+    - 加入 model.c13 = Constraint(model.bus, rule=V_square_def)。
+    - 平衡方程加入 -GS*Vsq 和 +BS*Vsq 两项。
+    - rateA == 0 的支路不加容量约束。
+    - 增加参数 fix_ref_vm：默认 True，即 VR_ref = 1（与当前一致）；
+      为 False 时只固定 VI_ref = 0，并要求 VR_ref >= 0（T6 使用）。
+    - 显式设置 Gurobi 参数 NonConvex=2、MIPGap=1e-6，TimeLimit 可配置；
+      记录 Gurobi 版本、求解状态、目标值、下界、gap 和求解时间。
+    - 结果输出到 A\case_data\v2\answers\case{n}_gurobi.txt，并另存一份 .json：
+      按 SympyACOPFModel.variable_list 的顺序保存完整的 x，以便直接代入 h(x)。
+
+S5  TNC 基线（B1、B2）
+    - OPFCase 改用 S1 模块的每弧系数和 GS/BS；h 中加入并联项。
+    - residual_jac 按第 4 部分更新，包括 V_sq 列上的 -GS 和 +BS 两项。
+    - run_tnc_continuous_baseline.py 增加 --network-model 参数；
+      输出写到新目录 B\output\tnc_continuous_baseline_v2\，旧目录不动。
+
+S6  防止 checkpoint 和日志混用模型（A5 及各 driver）
+    - 在 run_start 日志行和 checkpoint 中写入 network_model，以及所用数据文件的 sha256。
+    - load_checkpoint 发现模型版本或数据哈希不一致时，拒绝续跑并给出明确的报错，
+      防止旧 checkpoint 在新的物理模型下继续运行。
+
+S7  运行
+    - 跑第 6 部分的全部测试。
+    - 用 S4 在 v2 的 2/3/5/9/14/30 算例上重算参考解（每个算例都设时间上限）。
+    - 用 S5 在 v2 数据上重跑 TNC 基线（秒级）。
+    - 不跑 SB/QHD，只在报告中给出重跑命令。
+
+S8  写报告 A\reports\physics_fix_2026-10\REPORT.txt，内容包括：
+    - 改动过的文件和函数清单；
+    - 每个算例新旧参考目标值对照（Gurobi），以及求解状态和 gap；
+    - 在旧参考解和旧归档点上，新旧模型的 max|h| 对比，用来说明修正的量级；
+    - 新的 TNC 基线 summary；
+    - 所有测试的输出；
+    - 未决事项（例如 D2 中关于 case30 的部分）。
+
+
+------------------------------------------
+第 6 部分  验收测试（pytest 测试放在 A\tests\，B 中写对应的测试）
+------------------------------------------
+T1  与 MATPOWER 方程等价（核心测试）
+    - 把每个 v2 算例转成 MATPOWER 格式的 bus/branch 矩阵：
+      BR_B = bc，TAP = tap，SHIFT = shift，GS/BS = p.u. 值乘以 baseMVA，baseMVA = Sbase。
+    - 用独立实现计算 Ybus、Yf、Yt：优先用 pypower 的 makeYbus 或 pandapower.pypower.makeYbus
+      （注意 ext2int 的母线重新编号）；两者都不可用时，在测试文件里按 MATPOWER 手册用 numpy 直接实现，
+      不得 import S1 模块。
+    - 在 20 个随机电压点上检查（|V| 取 [0.9, 1.1]，相角取 [-30, 30] 度）：
+        Sf = V[f]*conj(Yf V)、St = V[t]*conj(Yt V)，分别与模型正向、反向弧的 P_a(V)、Q_a(V) 比较，
+        最大绝对误差 <= 1e-10；
+        每个母线满足 V_i*conj((Ybus V)_i) = sum_{a 从 i 流出} S_a(V) + conj(Ysh_i)*|V_i|^2，误差 <= 1e-10。
+    - 另外构造一个带移相（shift = 5 度）和并联支路的人工小算例，做同样的检查，覆盖 E4 和移相。
+T2  legacy 回归
+    network_model="legacy" 配旧数据时，h(x) 与 S0 保存的基准一致（误差 <= 1e-12）。A 和 B 都要测。
+T3  多处实现一致
+    在每个算例的 10 个随机点上，下面各项两两误差 <= 1e-10：
+    - build_h_func 的结果；
+    - build_h_symbolic 经 lambdify 后的结果；
+    - _build_lagrangian：对若干 k 取 lambda = e_k，验证 L(x) - f(x) = h_k(x)；
+    - B 的 OPFCase.h；
+    - Pyomo 各约束体的取值。
+T4  Jacobian
+    - SymPy 解析 Jacobian 与中心差分比较，相对误差 <= 1e-6。
+    - B 的 residual_jac 与中心差分比较，最大绝对误差 <= 1e-7（旧检查的水平是 7.53e-9）。
+T5  只改了该改的地方
+    在 tau = 1、shift = 0、无并联元件的情况下：matpower 模式配 v2 数据，与 legacy 模式配
+    "b 减半后的数据"，残差一致（误差 <= 1e-12）。用 case5 和 case9 测。
+T6  标准算例端到端（只作验证，不改实验默认值）
+    - 用 pypower 的 case14() 转成 JSON 格式：成本系数换算为 c2*baseMVA^2、c1*baseMVA；
+      限值和负荷除以 baseMVA；电压上下限用每个母线的 VMIN/VMAX；rateA = 0 视为无限制。
+    - 用 S4 的参考模型、fix_ref_vm=False 求解，优先用 IPOPT，没有时用 Gurobi。
+    - 目标值与 pypower 的 runopf(case14()) 相对误差 <= 1e-4（参考值约为 8081.5 $/h），
+      并对比两者的电压和发电出力。
+T7  新参考解的合理性
+    - Gurobi 返回 optimal 且 gap <= 1e-6；达不到时如实记录。
+    - 把解的 x 代入 SympyACOPFModel 的 h，max|h| <= 1e-7。
+    - Vsq 与 VR^2 + VI^2 一致，并且都在电压上下限之内。
+    - 从平启动跑一次 IPOPT 作对比：目标值相对差 <= 1e-6，否则解释原因。
+
+
+------------------------------------------
+第 7 部分  不在本次范围内（不要改）
+------------------------------------------
+- 成本系数，以及"成本作用在 p.u. 功率上"的约定；电压上下限 0.9 到 1.1；
+  线路额定值（rateA = 0 的处理除外）；参考母线电压固定为 1.0。
+- ALM/SB/QHD 的超参数、变量和残差顺序、unary 编码、beam 逻辑。
+- 论文的 LaTeX 文本和图表。
+- old_*、QR_*、logs 目录下的任何文件，以及旧的答案文件和旧的结果目录。
+
+
+------------------------------------------
+第 8 部分  修复完成后作者要做的事（不属于本任务）
+------------------------------------------
+- 论文 "ACOPF Residual Models" 一节改写为每弧系数 (Ys, Ym) 的形式，加入并联项；
+  删掉 "branch equations are not asserted to reproduce the full MATPOWER model" 一类的免责句。
+- 论文中所有表格和数字都来自旧模型，需要在 v2 数据上依次重跑后替换：
+  参考解和 TNC 基线（S7 已完成），然后是 SB/QHD。
+  3-bus 诊断图中"到标准解的距离"也要改用新的参考解。
+- 以后迁移到 PGLib 时还要处理支路相角差约束：rectangular 坐标下写成
+  tan(theta_min)*R_ij <= T_ij <= tan(theta_max)*R_ij，需要额外的 lifted 变量或松弛变量。

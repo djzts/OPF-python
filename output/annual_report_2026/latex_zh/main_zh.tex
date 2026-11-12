@@ -1,0 +1,1049 @@
+% 中文对照稿：与 ../latex/main.tex（英文版）逐章逐节对应。
+% 章节、公式、图表和参考文献编号均与英文版一致。
+% 编译：xelatex, bibtex, xelatex, xelatex（图片与参考文献取自 ../latex/）。
+\documentclass[12pt,a4paper,fontset=windows]{ctexrep}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{caption}
+\captionsetup[table]{position=top}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={2026 年度报告（中文对照稿）：电力系统潮流、最优潮流与状态估计中的量子计算},
+  pdfauthor={Zhongqi Zhao}
+}
+\graphicspath{{../latex/}}
+
+\newcommand{\sci}[2]{\ensuremath{#1\times10^{#2}}}
+\newcommand{\sq}{\mathrm{sq}}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+
+% 与英文版模板一致的章节样式：“第 N 章”另起一行显示标题
+\ctexset{
+  chapter = {
+    name = {第,章},
+    number = {\arabic{chapter}},
+    format = {\raggedright\bfseries},
+    nameformat = {\huge},
+    titleformat = {\Huge},
+    aftername = {\par\vspace{18pt}},
+    beforeskip = {50pt},
+    afterskip = {40pt},
+  },
+  section/format = {\raggedright\Large\bfseries},
+  subsection/format = {\raggedright\large\bfseries},
+}
+\floatname{algorithm}{算法}
+\algrenewcommand\algorithmicrequire{\textbf{输入：}}
+\algrenewcommand\algorithmicensure{\textbf{输出：}}
+\linespread{1.15}
+\pagestyle{plain}
+
+\begin{document}
+
+%======================================================================
+% 封面
+%======================================================================
+\pagenumbering{Alph}
+\begin{titlepage}
+\centering
+\vspace*{0.3in}
+\includegraphics[width=2.5in]{figures/bnl_logo.png}\par
+\vspace{0.8in}
+{\LARGE\bfseries 2026 年度报告\footnote{本报告涵盖截至 2026 年 10 月 19 日的 2026 年度研究进展。}\par}
+\vspace{0.2in}
+{\Large\bfseries “电力系统潮流、最优潮流与状态估计中的量子计算”\par}
+\vspace{0.12in}
+{\normalsize (Quantum Computing for Power Flow, Optimal Power Flow and State Estimation in Power Systems)\par}
+\vspace{0.4in}
+项目负责人：Meng Yue\par
+\vspace{0.3in}
+为美国能源部电力办公室（U.S. DOE Office of Electricity）\\
+先进电网建模（AGM）项目编写\par
+\vspace{0.25in}
+项目经理：Dr. Alireza Ghassemian\par
+\vfill
+作者\par
+\vspace{0.1in}
+Zhongqi Zhao\par
+\vspace{0.3in}
+布鲁克海文国家实验室\ 跨学科科学部\\
+(Interdisciplinary Science Department, Brookhaven National Laboratory)\par
+\vfill
+2026 年 10 月 19 日\par
+\vspace{0.15in}
+{\small 中文对照稿：章节、公式、图表及参考文献编号均与英文版一致。\par}
+\end{titlepage}
+\pagenumbering{arabic}
+\setcounter{footnote}{0}
+
+%======================================================================
+% 执行摘要
+%======================================================================
+\chapter*{执行摘要}
+
+本工作针对交流最优潮流（ACOPF）构建了一套与量子计算兼容的优化框架；ACOPF 的非线性交流网络方程同样是潮流计算与状态估计的基础。该框架借助量子哈密顿下降（QHD），将这些方程与二次型 Ising 求解器及二次无约束二值优化（QUBO）求解器相连接，同时在原始网络模型上衡量可行性~\cite{zhao2026qce,zhao2026tps}。
+
+首先，提出了一种基于 QHD 的 ACOPF 方法；据我们所知，这是 QHD 在 ACOPF 上的首次应用。该方法将直角坐标 ACOPF 残差模型与线性化增广拉格朗日方法（LALM）相结合，使每个子问题在不引入仅用于二次化的辅助变量的情况下保持二次形式，并在残差引导的束搜索中由模拟分岔（SB）后端对编码后的子问题进行采样。在一个含 775 个 QUBO 变量的 3 节点算例上，仅凭解码得到的粗粒度样本（不做连续后处理），即可将最大非线性残差由 3.25 降至 \sci{4.21}{-4}；按迭代对齐的比较还表明，在固定罚参数截断牛顿（TNC）算法陷入平台期时，残差仍在持续下降。
+
+其次，将该框架扩展为带连续非线性修正的显式“ACOPF→二次型→Ising”构造。解析残差线性化给出闭式的二次代理模型系数，一元（unary）编译器将其映射为有效的 Ising 能量，带界 TNC 精修在原始非线性增广拉格朗日函数上修正解码候选点，多状态原–对偶束为每个状态保留独立的乘子。在 2 至 14 节点算例的存档比较中，宽度为 1 的混合方法分别在 67、103、90、66 和 67 个外层轮次内达到 $10^{-4}$ 的最大残差，而纯连续 TNC 基线分别需要 77、131、319、559 和 463 个优化步；两者按各自方法的更新单位计数。
+
+第三，为改善后期可行性，引入了两阶段“搜索–打磨”流程：在原始搜索结束后，从保留的原–对偶状态出发，以固定罚参数执行 30 轮按残差排序的打磨。在 5 个测试算例、每个算例 5 个随机种子的实验中，全部 25 次运行均达到并最终保持在欧氏残差 $10^{-4}$ 以下；其中 20 次在打磨阶段达到 $10^{-5}$，14 次最终低于该阈值。在 14 节点算例上，最佳欧氏残差的中位数改善约 12.7 倍，由 \sci{1.544}{-4} 降至 \sci{1.218}{-5}。
+
+最后，在 30 节点模型上考察了方法的可扩展性：在统一的一元分辨率下，其编码需要 8700 个逻辑自旋。可行性优先排序将最佳最大残差由 \sci{1.12}{-2} 降至 \sci{1.12}{-3}，并表明可行性精修与资源分配是更大规模系统的优先方向。
+
+总体而言，本工作建立了一条从非线性交流网络模型到量子兼容二次优化的具体且可复现的路径。全部数值结果均采用经典 SB 执行，该框架为基于硬件的 QHD 研究以及潮流计算和状态估计的扩展奠定了基础。
+
+%======================================================================
+% 目录与缩略语
+%======================================================================
+\tableofcontents
+
+\section*{缩略语}
+\begin{tabular}{@{}ll@{}}
+ACOPF & 交流最优潮流（Alternating-current optimal power flow）\\
+ALM   & 增广拉格朗日方法（Augmented Lagrangian method）\\
+CRF   & 连续精修（Continuous refinement）\\
+DCOPF & 直流最优潮流（Direct-current optimal power flow）\\
+LALM  & 线性化增广拉格朗日方法（Linearized ALM）\\
+NLP   & 非线性规划（Nonlinear program）\\
+QA    & 量子退火（Quantum annealing）\\
+QHD   & 量子哈密顿下降（Quantum Hamiltonian Descent）\\
+QUBO  & 二次无约束二值优化\\
+SB    & 模拟分岔（Simulated bifurcation）\\
+TNC   & 带界截断牛顿法（Truncated Newton method with bounds）\\
+\end{tabular}
+
+%======================================================================
+\chapter{引言}
+\label{ch:intro}
+%======================================================================
+本章介绍潮流计算、最优潮流和状态估计所依赖的非线性交流网络方程带来的计算挑战，阐述采用量子及量子启发式优化的动机，讨论非线性 ACOPF 与二次型 Ising 求解器之间的接口鸿沟，并概述本文的整体结构。
+
+\section{背景与动机}
+潮流计算、最优潮流和状态估计是电力系统运行中密切相关的计算任务。潮流计算确定与给定注入功率和运行条件相一致的网络状态；最优潮流在网络物理规律和工程限值约束下选择经济的运行点；状态估计将量测数据与网络模型相协调，以推断系统的运行状态。三项任务都建立在同一组非线性交流网络方程之上，因此交流模型是研究量子及量子启发式数值方法的自然出发点。
+
+在这些任务中，ACOPF 同时包含连续目标函数、非线性等式约束和边界约束。它求解满足交流网络物理规律和运行限值的最低成本运行点；由于可行域非凸、等式约束紧密耦合，且只有在恢复可行性之后较低的目标值才有意义，ACOPF 至今仍具挑战性。在不利的初始化或评价参数下，经典求解器可能收敛到不同的驻点；离散的电网控制会导致混合整数非线性扩展；网络规模增大则会增加强耦合变量和约束的数量。经典的内点法、序列法、分解法、凸松弛及相关方法仍是实际应用中的基准~\cite{zimmerman2011matpower,lavaei2012zero}，而新的重构方法也在持续探索如何将交流网络结构暴露给不同的优化引擎~\cite{barati2024global}。
+
+2026 年，本项目已完成的主要技术工作集中于 ACOPF。该应用使模型编码与物理可行性恢复能够在同一框架内得到检验。长期目标是实现能够处理困难的非凸 ACOPF 及混合整数电网优化扩展的硬件化 QHD；可扩展的容错硬件有望对相互分离的低能区域进行哈密顿探索，并降低对初始化的敏感性。本工作为实现这一目标建立了算法路径。
+
+\section{电力系统中的量子优化}
+量子及量子启发式电力系统优化通常遵循两条路线。第一条路线将离散的规划或调度模型直接嵌入 QUBO 或 Ising 形式。例如，混合量子退火已被用于机组组合以及分解后的数据中心能量管理~\cite{LING2025111121,zhao2023optimal}，基于退火的方法也已用于组合最优潮流~\cite{morstyn2023annealing}。第二条路线在连续优化器内部加速数值子程序。量子潮流研究将快速解耦法或牛顿法结构与量子线性方程组求解器相结合~\cite{feng2021quantum,liu2024quantum}，相关最优潮流研究则在 DCOPF 和 ACOPF 的内点法流程中嵌入量子或量子启发式线性代数~\cite{amani2023quantum,amani2023optimal,amani2024quantum,amani2025quantum}。这些工作提供了有价值的算法与资源分析，同时也记录了噪声、数据加载和电路深度等方面的限制。
+
+QHD 提供了第三种接口：将连续目标函数编码为势能项，并利用哈密顿动力学对其进行探索~\cite{leng2023quantum}。量子退火（QA）主要通过 Ising 和 QUBO 模型用于离散或整数优化，而 QHD 表明，通过在离散化的坐标层级上编码哈密顿势能，可以将与 QA 采样相关的工作流程扩展到连续变量。QHDOPT 为此类模型提供了软件接口~\cite{kushnir2024qhdopt}，增广拉格朗日 QHD（ALM-QHD）则将约束非线性规划转化为一系列可由模拟分岔引擎执行的子问题~\cite{11250109}。对该路线（包括电网子问题）的资源分析表明，实用的容错量子执行仍超出当前硬件能力~\cite{wu2026benchmarking}。
+
+然而，将 QHD 应用于 ACOPF 会带来一个具体的接口挑战。近期的 Ising 和 QUBO 求解器作用于具有两两相互作用的二值或自旋变量，而 ACOPF 包含连续的功率、电压和非线性等式。简单地将增广拉格朗日目标离散化并不能解决这一不匹配：对二次交流残差取平方会产生四次项。此外，低能离散构型必须放回原始网络模型中解释，因为近似和离散化可能留下明显的约束违反。解决这些挑战，是在近期硬件与软件约束下实现量子兼容 ACOPF 的关键。
+
+\section{研究目标与贡献}
+本工作旨在为 ACOPF 构建基于 QHD 的优化框架，重点在于显式的二次接口、非线性可行性的恢复，以及在原始网络方程上的透明评估。整个研究遵循渐进、有条理的思路。
+
+首先，提出基于 QHD 的 ACOPF 方法：直角坐标 ACOPF 残差由线性化增广拉格朗日方法处理，所得二次子问题在多中心束内由 SB 后端采样，并且仅当原始非线性残差改善后才收缩搜索框~\cite{zhao2026qce}。
+
+其次，将该方法扩展为“提议–修正”框架：在系数层面显式推导二次代理模型及其一元/Ising 编码，用基于原始残差的非线性 TNC 精修修正解码候选点，并由多状态原–对偶束为每个状态保留独立乘子~\cite{zhao2026tps}。
+
+第三，引入两阶段“搜索–打磨”流程以解决后期可行性问题，在 5 个测试算例、每例 5 个随机种子上评估其可重复性，并设置从零开始和检查点两类对照实验~\cite{zhao2026tps,opf_archive}。
+
+最后，通过显式的模型与编码维度以及 30 节点探索研究框架的可扩展性，从而将可行性精修与资源分配确定为下一步扩展的优先方向。
+
+\section{全文组织}
+本文其余部分组织如下。第~\ref{ch:prelim}~章介绍 ACOPF、Ising 优化、QHD、增广拉格朗日方法和模拟分岔的理论背景。第~\ref{ch:qce}~章提出基于 QHD 的 ACOPF 方法及其 3 节点验证。第~\ref{ch:tps}~章构建带连续精修的直角坐标线性化 ALM 框架，并报告多种子打磨与可扩展性研究。最后，第~\ref{ch:conclusion}~章给出结论，并讨论包括专用潮流计算与状态估计扩展在内的未来研究方向。
+
+%======================================================================
+\chapter{预备知识}
+\label{ch:prelim}
+%======================================================================
+本章介绍全文所用的交流最优潮流、基于 Ising 的优化以及量子哈密顿下降等基本概念。
+
+\section{交流最优潮流}
+考虑节点集合为 $\mathcal N$、支路集合为 $\mathcal E$、发电机集合为 $\mathcal G$ 的网络，其中 $\mathcal G_i$ 表示节点 $i$ 上的发电机。设 $V_i\angle\theta_i$ 为节点 $i$ 的复电压，$\theta_{ij}=\theta_i-\theta_j$，$Y=G+jB$ 为节点导纳矩阵。在极坐标下，标准 ACOPF 问题可写为
+\begin{subequations}\label{eq:polar-acopf}
+\begin{align}
+\min_{P_G,Q_G,V,\theta}\quad & \sum_{g\in\mathcal G} C_g(P_g)\\
+\text{s.t.}\quad & \sum_{g\in\mathcal G_i}P_g-P_i^D=\sum_{j\in\mathcal N}V_iV_j\bigl(G_{ij}\cos\theta_{ij}+B_{ij}\sin\theta_{ij}\bigr), && i\in\mathcal N,\\
+& \sum_{g\in\mathcal G_i}Q_g-Q_i^D=\sum_{j\in\mathcal N}V_iV_j\bigl(G_{ij}\sin\theta_{ij}-B_{ij}\cos\theta_{ij}\bigr), && i\in\mathcal N,\\
+& P_g^{\min}\le P_g\le P_g^{\max},\quad Q_g^{\min}\le Q_g\le Q_g^{\max}, && g\in\mathcal G,\\
+& V_i^{\min}\le V_i\le V_i^{\max}, && i\in\mathcal N,\\
+& |S_{ij}|\le S_{ij}^{\max}, && (i,j)\in\mathcal E,
+\end{align}
+\end{subequations}
+其中 $C_g$ 为发电成本，$P_i^D$ 和 $Q_i^D$ 为有功和无功负荷，$S_{ij}$ 为支路 $(i,j)$ 上的视在功率，参考节点的相角固定。功率平衡方程耦合了电压幅值与相角差的三角函数，因而是非线性且非凸的。
+
+在本报告采用的模型中，电压和视在功率的幅值限值以辅助平方幅值变量的上下界形式施加。于是问题具有如下紧凑形式：
+\begin{equation}
+\min_{x\in\mathcal X}\; f(x)\quad\text{subject to}\quad h(x)=0,
+\label{eq:compact-acopf}
+\end{equation}
+其中 $f$ 为发电成本目标，$h$ 汇集网络等式残差，$\mathcal X=\{x:\underline x\le x\le\overline x\}$ 为由工程上下界构成的盒约束集。
+
+同一网络模型也是本项目另外两项任务的基础。潮流计算在给定注入功率和节点类型下求解功率平衡方程，不含经济目标。状态估计通过求解加权最小二乘问题，由量测向量 $z$ 推断运行状态：
+\begin{equation}
+\min_{x}\;\sum_{m}\frac{\bigl(z_m-h_m^{\rm meas}(x)\bigr)^2}{\sigma_m^2},
+\end{equation}
+其中 $h_m^{\rm meas}$ 将状态映射为第 $m$ 个量测量，$\sigma_m$ 为其标准差。因此，能够处理式~\eqref{eq:compact-acopf} 中非线性残差的方法，也为这些相关问题提供了基础。
+
+\section{直角坐标电压表示}
+在直角坐标下，每个节点电压写为 $V_i=V_i^R+jV_i^I$，其中
+\begin{equation}
+V_i^R=V_i\cos\theta_i,\qquad V_i^I=V_i\sin\theta_i .
+\end{equation}
+若节点注入电流为 $I_i^R+jI_i^I=\sum_j Y_{ij}(V_j^R+jV_j^I)$，则注入功率为
+\begin{equation}
+P_i^{\rm inj}=V_i^RI_i^R+V_i^II_i^I,\qquad Q_i^{\rm inj}=V_i^II_i^R-V_i^RI_i^I .
+\end{equation}
+于是，极坐标模型中的三角函数乘积被电压分量的双线性乘积取代，电压幅值的平方变为 $(V_i^R)^2+(V_i^I)^2$。引入显式的支路潮流变量和平方幅值变量后，可得到仿射的功率平衡方程和二次的本构残差。这种多项式结构使残差计算、解析求导和二次代理模型的构造都变得显式，这也是第~\ref{ch:qce}~章和第~\ref{ch:tps}~章所采用的表示方式。
+
+\section{Ising 模型与 QUBO}
+Ising 模型为自旋向量 $s\in\{-1,+1\}^L$ 赋予能量
+\begin{equation}
+E(s)=\sum_{i<j}J_{ij}s_is_j+\sum_i h_is_i,
+\label{eq:ising}
+\end{equation}
+其中 $J_{ij}$ 为两两耦合系数，$h_i$ 为局部场。等价的 QUBO 形式采用二值变量 $b\in\{0,1\}^L$ 并最小化 $b^TQb$，两种形式通过 $b_i=(1-s_i)/2$ 相互转换。量子退火器和 Ising 型求解器搜索式~\eqref{eq:ising} 的低能构型。由于只能表示常数项、线性项和两两相互作用项，连续优化问题必须先离散化，并表示为至多二次的目标函数，才能提交给此类求解器。
+
+\section{量子哈密顿下降}
+对于连续目标函数 $f(x)$，QHD 在搜索域上演化归一化波函数 $\Psi(x,t)$。Leng 等人通过路径积分构造，将经典梯度方法的连续时间描述量子化，从而导出这一动力学~\cite{leng2023quantum}。取 $\hbar=1$，其控制方程可写为
+\begin{align}
+i\,\partial_t\Psi(x,t)&=\widehat{\mathcal H}(t)\Psi(x,t),\label{eq:qhd-schrodinger}\\
+\widehat{\mathcal H}(t)&=a(t)\widehat K+b(t)\widehat V,\\
+\widehat K&=-\tfrac12\nabla^2,\qquad
+\widehat V\Psi=f(x)\Psi .
+\end{align}
+其中 $a(t)$ 和 $b(t)$ 为正的调度函数，并使后期演化阶段满足 $a(t)/b(t)\to0$。动能算符耦合不同空间位置，势能算符表示目标函数值，两者相对权重的变化决定了探索与局部化之间的平衡。原始工作描述了动能、全局搜索和下降三个阶段；候选点通过在最终演化参数 $T$ 处、以密度 $|\Psi(x,T)|^2$ 进行位置测量获得~\cite{leng2023quantum}。其收敛结果依赖于对目标函数和调度函数的假设以及足够长的演化时间，并不能保证任意有限离散化或启发式后端的性能。
+
+有限实现在网格上表示搜索域。若每个坐标有 $M$ 个点、共 $d$ 维，则网格包含 $M^d$ 个构型。采样得到的势能是对角的，而离散化的动能算符会耦合不同的网格状态。一阶分裂步具有如下形式：
+\begin{equation}
+U_j\approx
+e^{-i\delta t\,a(t_j)\widehat K_M}
+e^{-i\delta t\,b(t_j)\widehat V_M},
+\end{equation}
+其中 $U_j=U(t_{j+1},t_j)$ 为单步传播子，$\delta t=t_{j+1}-t_j$ 为演化步长。网格分辨率、演化误差和编码开销是 QHD 模拟成本与量子资源成本中彼此独立的考量因素~\cite{wu2026benchmarking}，网格构型数本身并不等于量子比特数。QHDOPT 提供的软件接口可将连续变量离散化，将所得问题编译到量子或经典后端，并支持可选的经典后处理~\cite{kushnir2024qhdopt}。
+
+\section{增广拉格朗日方法}
+对于约束 $h(x)=0$ 和上下界 $x\in\mathcal X$，增广拉格朗日方法（ALM）给出一系列无约束势函数
+\begin{equation}
+\mathcal L_{\rho_k}(x,\lambda^k)
+=f(x)+(\lambda^k)^Th(x)+\tfrac{\rho_k}{2}\|h(x)\|_2^2,
+\label{eq:alm}
+\end{equation}
+其中 $\lambda^k$ 为乘子向量，$\rho_k>0$ 为罚权重。内层求解器在 $\mathcal X$ 上近似最小化 $\mathcal L_{\rho_k}$，外层循环则利用约束违反量更新乘子：
+\begin{equation}
+\lambda^{k+1}=\lambda^k+\alpha_k h(x_{k+1}),
+\end{equation}
+其中 $\alpha_k$ 为对偶步长。Li 等人通过 QHDOPT、Ising 编码以及带连续后处理的经典 SB 后端实现了这一 QHD–ALM 接口~\cite{11250109}。这种分工将约束协调交给 ALM，将候选点生成交给内层求解器；编码后的低能状态仍需在原始模型上检验可行性。然而，对于 ACOPF，二次交流残差会使式~\eqref{eq:alm} 中的罚项变为四次，这正是后续章节发展线性化形式的动机。
+
+\section{模拟分岔}
+模拟分岔（SB）是一种量子启发式经典算法，它通过演化非线性振子网络来搜索低能 Ising 构型~\cite{goto2021highperformance}。每个自旋 $s_i$ 对应一个位置 $x_i$ 和一个动量 $y_i$。在弹道（ballistic）变体中，其动力学为
+\begin{equation}
+\dot x_i=a_0y_i,\qquad
+\dot y_i=-\bigl[a_0-a(t)\bigr]x_i-c_0\,\frac{\partial E}{\partial x_i}(x),
+\end{equation}
+其中分岔参数 $a(t)$ 从零增加到 $a_0$，$c_0$ 用于缩放耦合力，非弹性壁使 $|x_i|\le1$。随着 $a(t)$ 增大，每个振子逐渐稳定在两个分支之一附近，自旋构型由 $s_i=\operatorname{sgn}(x_i)$ 读出。多条轨迹可以并行传播，这使 SB 非常适合对多个低能候选解进行采样。本报告通过一个 Python 实现~\cite{Ageron_Simulated_Bifurcation_SB_2025}使用 SB，将其作为退火型采样阶段的无硬件模拟器；它演化的是经典求解器变量，而不是量子波函数。
+
+\section{小结}
+本章介绍了 ACOPF 问题及其直角坐标表示、Ising 与 QUBO 模型、量子哈密顿下降、增广拉格朗日方法以及模拟分岔。这些概念为后续章节中基于 QHD 的 ACOPF 方法提供了总体基础。
+
+%======================================================================
+\chapter{面向 ACOPF 的量子哈密顿下降}
+\label{ch:qce}
+%======================================================================
+本章介绍框架的第一阶段，重点讨论如何使 ACOPF 能够被 QHD 后端接受。直角坐标 ACOPF 残差模型与线性化增广拉格朗日方法相结合，所得二次子问题在多中心束搜索中由模拟分岔后端采样。
+
+所提出的 QHD-SB 方法仅使用解码后的粗粒度样本，在一个 3 节点算例上进行了验证。它能生成目标值接近参考值的低残差候选解，为后续发展建立了算法路径。本章内容基于~\cite{zhao2026qce}。
+
+\section{引言}
+\label{sec:qce-intro}
+ACOPF 求解满足非线性交流网络物理规律和运行限值的最低成本运行点。由于可行域非凸、等式约束紧密耦合，且只有恢复可行性之后较低的目标值才有意义，它仍具有挑战性。在不利的初始化或评价参数下，经典求解器可能收敛到不同的驻点；经典的内点法、序列法、分解法、凸松弛及相关方法仍是实际基准，而新的重构方法也在不断提高困难 ACOPF 算例的鲁棒性~\cite{barati2024global}。
+
+量子及量子启发式优化提供了一条互补但仍处于探索阶段的路径。已有的量子 OPF 研究在牛顿法或内点法中嵌入线性求解器：文献~\cite{amani2023quantum,amani2023optimal,amani2024quantum} 聚焦于 DCOPF，而文献~\cite{amani2025quantum} 中的 ACOPF 结果随测试设置而变化，这促使人们寻求直接面向非线性交流可行性的替代方法。其他电力系统应用利用量子采样进行离散协调：混合 Benders 分解为数据中心能量管理生成多重割，而量子退火分解则将机组组合子问题映射为资源缩减的 QUBO~\cite{zhao2023optimal,LING2025111121}。然而，大多数近期求解器要求二次 Ising 或 QUBO 型能量，而 ACOPF 包含非线性残差方程。文献~\cite{wu2026benchmarking} 估计了基于门电路的 ALM-QHD 在 ACOPF 衍生子问题上的门资源，但并未实现 ACOPF 求解。
+
+QHD 表明，通过在离散化的坐标层级上编码哈密顿势能，可以将与 QA 采样相关的工作流程扩展到连续变量。直观地说，QHD 把优化视为能量地形中的运动：哈密顿动力学提供探索机制，而编码势能的下降引导样本趋向低能候选解。已有 QHD 和 ALM-QHD 研究证明了哈密顿下降思想在连续优化中的可行性，包括一般的 ALM 变换非线性规划（NLP）和一个电制氢（Power-to-Hydrogen）算例，但并未涉及结构化的 ACOPF 方程~\cite{leng2023quantum,11250109}。这一区别很重要，因为 ACOPF 耦合了功率平衡、电压、支路潮流、幅值和参考节点等残差，其 ALM 罚项超出了 Ising/QUBO 后端所要求的二次形式。
+
+核心的实现问题不仅在于如何以符号形式写出 ACOPF，还在于如何使其被 QHD 后端接受。对非线性交流残差直接施加 ALM 罚项，平方后会产生高阶多项式项。相反，LALM 在每个束中心对残差进行线性化，使提交的目标保持准二次的符号形式，从而避免额外的二次化变量或经典非线性后处理器。这些符号量以 SymPy 表达式实现，供 QHDOPT 风格的接口使用~\cite{kushnir2024qhdopt}。这样，二值编码直接对应于直角坐标物理变量和所选的一元分辨率，而不是对应于仅为二次化而引入的辅助变量。
+
+为弥补上述不足，本章提出一种基于 QHD 的 ACOPF 方法；据我们所知，这是同类方法中的首个：直角坐标残差由 LALM 处理，子问题由带 SB 后端的 QHD（QHD-SB）求解，返回的粗粒度样本不经后处理直接评估。与已有文献相比，本章的主要贡献如下：
+\begin{enumerate}
+\item 构造用于符号化 LALM 子问题生成的直角坐标电压 ACOPF 残差，使每个提交的 QHD 子问题在不引入仅用于二次化的变量的情况下保持二次形式。
+\item 定义一种粗粒度多中心束策略：保留互不相同的低能 QHD-SB 样本，更新 ALM 参数，并且仅在原始非线性残差改善后才收缩编码搜索框。
+\item 分别评估目标质量、非线性可行性以及状态/潮流恢复情况，并增加按迭代对齐的 TNC 比较，但不声称两者计算预算相等。
+\end{enumerate}
+这些要素共同将目标匹配与可行性恢复区分开来，并使 SB 保持为可替换的 QUBO/Ising 采样后端，而非隐藏的非线性后处理器。本章其余部分组织如下：第~\ref{sec:qce-formulation}~节给出直角坐标 ACOPF 模型，第~\ref{sec:qce-method}~节详述所提出的 LALM–QHD-SB 算法，第~\ref{sec:qce-results}~节给出数值结果。
+
+\section{问题建模}
+\label{sec:qce-formulation}
+设 $V_i=V_i^R+jV_i^I$ 为节点 $i$ 的电压，$Y=G+jB$ 为节点导纳矩阵。为避免与电压符号冲突，本章将标量目标函数记为 $\Phi(x)$。直角坐标 ACOPF 模型分为目标函数、中间量定义、残差方程和盒约束四部分：
+\begin{subequations}\label{eq:rect-acopf}
+\begin{equation}
+\label{eq:rect-acopf-objective}
+\begin{aligned}
+\textit{目标：}\qquad
+&\min_x\quad \Phi(x)=\sum_{g\in\mathcal G} C_g(P_{Gg}), \\
+&x=[\mathbf P_G,\mathbf Q_G,\mathbf V^R,\mathbf V^I,\mathbf P,\mathbf Q,\mathbf W,\mathbf S^{\rm sq}],
+\end{aligned}
+\end{equation}
+\begin{equation}
+\label{eq:rect-acopf-transition}
+\begin{alignedat}{2}
+\textit{中间量：}\quad
+&I_i^R=\textstyle\sum_j(G_{ij}V_j^R-B_{ij}V_j^I), &\quad& i\in\mathcal N, \\
+&I_i^I=\textstyle\sum_j(B_{ij}V_j^R+G_{ij}V_j^I), && i\in\mathcal N, \\
+&P_i^{\rm inj}=V_i^R I_i^R+V_i^I I_i^I, && i\in\mathcal N, \\
+&Q_i^{\rm inj}=V_i^I I_i^R-V_i^R I_i^I, && i\in\mathcal N, \\
+&I_{ij}^R=g_{ij}(V_i^R-V_j^R)-b_{ij}(V_i^I-V_j^I), && (i,j)\in\mathcal E, \\
+&I_{ij}^I=b_{ij}(V_i^R-V_j^R)+g_{ij}(V_i^I-V_j^I), && (i,j)\in\mathcal E, \\
+&P_{ij}^{l}=V_i^R I_{ij}^R+V_i^I I_{ij}^I, && (i,j)\in\mathcal E, \\
+&Q_{ij}^{l}=V_i^I I_{ij}^R-V_i^R I_{ij}^I, && (i,j)\in\mathcal E,
+\end{alignedat}
+\end{equation}
+\begin{equation}
+\label{eq:rect-acopf-residual}
+\begin{alignedat}{2}
+\textit{残差：}\quad
+&\textstyle\sum_{g\in\mathcal G_i}P_{Gg}-P_{D i}-P_i^{\rm inj}=0, &\quad& i\in\mathcal N, \\
+&\textstyle\sum_{g\in\mathcal G_i}Q_{Gg}-Q_{D i}-Q_i^{\rm inj}=0, && i\in\mathcal N, \\
+&P_{ij}-P_{ij}^{l}=0,\quad Q_{ij}-Q_{ij}^{l}=0, && (i,j)\in\mathcal E, \\
+&W_i-(V_i^R)^2-(V_i^I)^2=0, && i\in\mathcal N, \\
+&S_{ij}^{\rm sq}-P_{ij}^2-Q_{ij}^2=0, && (i,j)\in\mathcal E, \\
+&V_{i_0}^R=V^{\rm ref},\quad V_{i_0}^I=0, &&
+\end{alignedat}
+\end{equation}
+\begin{equation}
+\label{eq:rect-acopf-box}
+\begin{alignedat}{2}
+\textit{盒约束：}\quad
+& P_{Gg}\in\bigl[P_{Gg}^{\min}, P_{Gg}^{\max}\bigr],\quad Q_{Gg} \in \bigl[Q_{Gg}^{\min}, Q_{Gg}^{\max}\bigr], &\quad& g\in\mathcal G, \\
+&W_i \in  \bigl[W_i^{\min}, W_i^{\max}\bigr], && i\in\mathcal N, \\
+&S_{ij}^{\rm sq}\in\bigl[0, (S_{ij}^{\max})^2\bigr], && (i,j)\in\mathcal E.
+\end{alignedat}
+\end{equation}
+\end{subequations}
+
+其中 $i,j\in\mathcal N$、$(i,j)\in\mathcal E$ 和 $g\in\mathcal G$ 分别索引节点、有向支路和发电机；$\mathcal G_i$ 为节点 $i$ 上的发电机集合。上标 $R$、$I$、${\rm inj}$、$l$ 和 ${\rm sq}$ 分别表示实部、虚部、注入量、支路潮流量和平方幅值量。各向量依次汇集发电机出力、电压、支路潮流、电压幅值平方和视在潮流幅值平方。发电成本为 $C_g(P_{Gg})=c_{2g}P_{Gg}^2+c_{1g}P_{Gg}+c_{0g}$，$i_0$ 为参考节点。式~\eqref{eq:rect-acopf-transition} 定义代数中间量，式~\eqref{eq:rect-acopf-residual} 定义 $h(x)$，式~\eqref{eq:rect-acopf-box} 定义 $X=[\ell,u]$。最终验证始终使用这些原始非线性残差和物理边界。
+
+\section{面向 ACOPF 的 LALM–QHD-SB 算法}
+\label{sec:qce-method}
+本节介绍所提出的算法。首先构造线性化增广拉格朗日子问题，然后说明仅使用粗粒度样本的实现及其 QUBO 维度，最后详述带残差触发搜索框收缩的多中心束搜索。
+
+\subsection{线性化增广拉格朗日子问题}
+由于 QHDOPT~\cite{kushnir2024qhdopt} 只接受准二次的符号目标，LALM 对 $h(x)$ 进行仿射线性化；若直接使用 ALM，则会对非线性残差取平方，产生超出该限制的项。因此，对每个束中心 $\bar x$，实现中构造
+\begin{equation}
+\min_{x\in X_k}\; \Phi(x)+\lambda^T\hat h_{\bar x}(x) +\frac{\rho}{2}\|\hat h_{\bar x}(x)\|_2^2+\frac{\mu}{2}\|x-\bar x\|_2^2,
+\label{eq:lalm}
+\end{equation}
+其中 $\bar x$ 为当前束中心点，$J(\bar x)=\nabla h(\bar x)$ 为该点处的残差雅可比矩阵，$\hat h_{\bar x}(x)=h(\bar x)+J(\bar x)(x-\bar x)$ 为仿射残差近似。向量 $\lambda$ 包含当前的拉格朗日乘子，$\rho>0$ 为 ALM 罚权重，$\mu>0$ 为近端权重。由于 $\hat h_{\bar x}$ 为仿射函数且 $\Phi$ 为二次函数，式~\eqref{eq:lalm} 保持准二次形式，与 QHDOPT 风格的符号接口兼容。近端项限制相对于线性化中心的大幅位移，而乘子项和罚项则在迭代之间传递可行性信息。
+
+提交的搜索框 $X_k=[\ell_k,u_k]$ 不同于原始 ACOPF 盒约束 $X$：$X$ 定义工程问题，而 $X_k$ 是用于分配有限一元分辨率的移动数值搜索框。早期的 $X_k$ 允许广泛探索；残差改善后，$X_k$ 围绕有希望的点收缩，使相同的分辨率表示更小的物理区域。这是一种延拓策略，而非对模型的松弛。
+
+\subsection{仅粗粒度实现与 QUBO 维度}
+该实现有意只采用粗粒度样本。尽管实现中包含用于消融实验的截断牛顿（TNC）和 IPOPT 例程，本实验禁用了连续精修和 QHD 后处理，因此所报告的数值直接来自解码后的粗粒度 QHD-SB 样本。
+
+QUBO 维度由直角坐标变量的数量决定。设有 $n_G$ 台发电机、$n_B$ 个节点、$n_L$ 条物理线路以及 $n_A=2n_L$ 条有向弧，则
+\begin{equation}
+d=2n_G+3n_B+3n_A=2n_G+3n_B+6n_L.
+\end{equation}
+例如，若 $n_G=2$、$n_B=3$、$n_L=3$，则 $d=31$。取一元分辨率 $r=25$ 时，每个 QHD-SB 子问题含 $rd=775$ 个逻辑自旋，即一个 775 变量的 QUBO。
+
+\subsection{多中心束与搜索框收缩}
+外层循环在 $x_0$ 处初始化多中心束。对每个 $\bar x\in\mathcal B_k$，SB 对式~\eqref{eq:lalm} 进行采样；至多 $N$ 个互不相同的低 LALM 能量样本进入一个至多含 $N^2$ 个候选的全局池。去重键忽略固定的参考节点坐标。第二次能量筛选形成 $\mathcal B_{k+1}$，其中原始目标值最低的成员作为代表点，用于报告、乘子更新、残差检验以及可能的收缩。这种分离保留了多个候选中心，但并不声称仅靠去重就能保证跨盆地的多样性。完整流程见算法~\ref{alg:lalm-qhd-sb}。
+
+\begin{algorithm}[tb]
+\caption{面向 ACOPF 的 LALM–QHD-SB 束搜索}
+\label{alg:lalm-qhd-sb}
+\begin{algorithmic}[1]
+\Require ACOPF 数据、原始盒约束 $X$、初始点 $x_0$、束宽 $N$、乘子 $\lambda^0$、罚参数与对偶步长参数 $\rho_0,\alpha_0$、近端权重 $\mu$、一元分辨率 $r$、终止参数 $\varepsilon_{\rm feas},T_{\rm stag},K_{\max}$ 以及 SB/QHD 设置。
+\Ensure 记录到的最佳 ACOPF 候选解及目标/残差诊断信息。
+\State 构造直角坐标残差 $h(x)$、目标 $\Phi(x)$、有序变量及解析雅可比矩阵 $J(x)$。
+\State 初始化 QHD 搜索框 $X_0\gets X$ 和束 $\mathcal B_0\gets\{x_0\}$。
+\While{未达到 $\varepsilon_{\rm feas}$、$T_{\rm stag}$ 和 $K_{\max}$}
+    \State $\mathcal P\gets\emptyset$。
+    \ForAll{$\bar x\in\mathcal B_k$}
+        \State 计算 $h(\bar x)$ 和 $J(\bar x)$，并令 $\hat h_{\bar x}(x)\gets h(\bar x)+J(\bar x)(x-\bar x)$。
+        \State 在 $x\in X_k$ 上构造式~\eqref{eq:lalm} 的二次 LALM 目标。
+        \State 对变量进行一元编码，并将编码后的 QHD 子问题提交给 SB。
+        \State 解码全部返回样本并计算其 LALM 能量。
+        \State 将至多 $N$ 个互不相同、LALM 能量最低的局部样本加入 $\mathcal P$。
+    \EndFor
+    \State 由 $\mathcal P$ 中至多 $N$ 个互不相同、LALM 能量最低的样本构成 $\mathcal B_{k+1}$。
+    \State 选取 $\mathcal B_{k+1}$ 中原始目标最低的代表点 $x_{k+1}$。
+    \State 计算真实非线性残差 $h(x_{k+1})$ 和目标 $\Phi(x_{k+1})$。
+    \State 更新乘子，自适应调整 $\alpha$ 和 $\rho$，并记录最佳残差诊断信息。
+    \If{真实非线性残差得到改善}
+        \State 在最小宽度规则约束下，围绕 $x_{k+1}$ 收缩 $X_{k+1}$。
+    \Else
+        \State $X_{k+1}\gets X_k$。
+    \EndIf
+\EndWhile
+\State \Return 记录到的最佳 ACOPF 候选解及诊断信息。
+\end{algorithmic}
+\end{algorithm}
+
+算法~\ref{alg:lalm-qhd-sb} 在达到可行性容差、停滞窗口或迭代上限时终止。它执行 $\lambda^{k+1}=\lambda^k+\alpha_k h(x_{k+1})$，并根据非线性残差的进展自适应调整 $\alpha_k$ 和 $\rho_k$。每次被接受的收缩都以代表点为中心，按 $\gamma_X$ 缩小局部间距直至下限 $\epsilon_X$，并保持参考电压的固定边界。因此，同样的编码层级在早期提供更广的覆盖范围，在后期提供更精细的分辨率；以原始残差作为触发条件，可以防止局部 LALM 能量过早地缩小搜索框。
+
+\section{数值结果}
+\label{sec:qce-results}
+本节在一个 3 节点算例上验证所提 QHD-SB 流程的算法可行性。首先定义评估指标和仿真设置，然后考察目标匹配、非线性可行性、与 TNC 的比较以及搜索框的行为。
+
+\subsection{评估指标}
+算法~\ref{alg:lalm-qhd-sb} 使用原始方程~\eqref{eq:rect-acopf} 进行评估，而不是每次 QHD-SB 调用内部使用的线性化 LALM 模型。这一区分至关重要，因为一个粗粒度样本可能 LALM 能量很低，却仍然违反非线性潮流约束。因此，每次迭代都对选中的样本进行解码，将其代入 $h(x)$，并记录
+\begin{equation}
+r_\infty(x)=\max_i |h_i(x)|,\qquad r_2(x)=\|h(x)\|_2 .
+\label{eq:qce-residuals}
+\end{equation}
+这两种残差刻画了互补的失效模式：最差的单个等式违反程度，以及功率平衡、潮流、幅值和参考节点方程整体的可行性恢复程度。
+
+目标质量以相对于标准参考目标 $\Phi_{\rm ref}$ 的百分比差距表示：
+\begin{equation}
+{\rm gap}(x)=100\,\frac{\Phi(x)-\Phi_{\rm ref}}{|\Phi_{\rm ref}|}.
+\end{equation}
+对于不可行点，较小或为负的差距可能意味着发电不足或方程违反，因此需要结合负荷恢复情况和非线性残差来解读该差距。距离面板给出到参考 ACOPF 解的状态/潮流综合距离，搜索框收缩面板则给出固定一元层级所代表的物理宽度比例。
+
+这四项诊断指标作用各不相同。目标差距只衡量经济性上的一致程度，而 $r_2$ 和 $r_\infty$ 分别检验整体可行性和最差方程的可行性。综合距离反映参考节点状态和支路潮流模式的恢复程度，边界宽度曲线则显示固定一元层级所代表的物理范围。这些量不一定在同一次迭代达到最小值，因此分别保留目标最优、残差最优和距离最优的记录，而不是把某一个点报告为全面最优。
+
+\subsection{仿真设置}
+MATPOWER 风格的 3 节点实验~\cite{zimmerman2011matpower} 采用表~\ref{tab:qce-settings} 所列设置，SB 通过一个 Python 实现~\cite{Ageron_Simulated_Bifurcation_SB_2025} 执行。31 个物理变量对应一个 775 变量的 QUBO。
+
+\begin{table}[htbp]
+\centering
+\caption{3 节点 QHD-SB 实验设置}
+\label{tab:qce-settings}
+\begin{tabular}{lc}
+\toprule
+设置 & 取值\\
+\midrule
+连续变量数 $d$ & 31\\
+一元分辨率 $r$ & 25\\
+逻辑自旋数（QUBO 变量数） & 775\\
+束宽 $N$ & 10\\
+SB 智能体（agent）数 & 1,024\\
+收缩因子 $\gamma_X$ & 0.9\\
+最小宽度比例 $\epsilon_X$ & 0.01\\
+连续精修／后处理 & 禁用\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+对于图~\ref{fig:qce-diagnostics} 中的比较，TNC 和 QHD-SB 均使用相同的物理目标和原始残差 $h(x)$ 重新评估。TNC 遵循连续的固定罚参数评价函数，而 QHD-SB 对不断变化的 LALM 模型进行采样；因此，横轴比较的是算法的演化与停滞行为，而非相同的墙钟时间或函数评估成本。一次 TNC 迭代计算一个连续评价模型，而一次 QHD-SB 迭代要构造并采样多个依赖于中心点的 LALM 子问题。尽管如此，在统一的物理重新评估下，按迭代对齐仍能揭示平台期和残差的变化趋势。
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/qce_tnc_panel_1.png}\\[-2pt]
+{\small (a) 目标差距与负荷供给率}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/qce_tnc_panel_2.png}\\[-2pt]
+{\small (b) 到参考解的距离}
+\end{minipage}\\[8pt]
+\begin{minipage}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/qce_tnc_panel_3.png}\\[-2pt]
+{\small (c) 非线性约束残差}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/qce_tnc_panel_4.png}\\[-2pt]
+{\small (d) QHD-SB 搜索框收缩}
+\end{minipage}
+\caption{3 节点算例上的 QHD-SB 与 TNC 方法：目标差距与有功负荷供给率、到参考解的距离、非线性残差以及 QHD-SB 搜索框收缩。所有量均使用原始非线性方程重新评估。}
+\label{fig:qce-diagnostics}
+\end{figure}
+
+\subsection{目标匹配与负荷恢复}
+图~\ref{fig:qce-diagnostics}(a) 表明，目标匹配与可行性恢复的速度不同。QHD-SB 从零发电的粗粒度样本开始，但有功负荷分别在第 11、19、55 和 89 次迭代进入 $5\%$、$1\%$、$0.1\%$ 和 $0.01\%$ 误差带，并在最终点达到 $99.948\%$。目标最接近参考值的点出现在第 143 次迭代，差距为 $-0.0169\%$，但相应残差仍为 $r_\infty=\sci{3.34}{-3}$ 和 $r_2=\sci{5.29}{-3}$。因此，需要结合残差面板来解读目标差距。
+
+\subsection{状态恢复与非线性可行性}
+图~\ref{fig:qce-diagnostics}(b) 和 (c) 衡量状态/潮流恢复以及原始非线性可行性。最佳综合距离为 \sci{2.64}{-3}，出现在第 84 次迭代。QHD-SB 在第 90 次迭代将 $r_\infty$ 降至 $10^{-2}$ 以下，在第 215 次迭代降至 $10^{-3}$ 以下。残差的改善一直持续到约第 248 次迭代，远在搜索框达到最小宽度之后，这支持一种两阶段解释：早期的束识别出低成本区域，后期样本则把可用的一元分辨率用于该区域内非线性可行性的恢复。
+
+最佳 $r_2$ 点出现在第 247 次迭代，此时 $r_2=\sci{7.28}{-4}$、$r_\infty=\sci{4.78}{-4}$，目标差距为 $-0.099\%$。这些不同的迭代位置证实，目标匹配、整体可行性和最差方程可行性应当分别报告。在整个运行过程中，最佳粗粒度样本将 $r_\infty$ 从 $3.25$ 降至 \sci{4.21}{-4}，将 $r_2$ 从 $4.12$ 降至 \sci{8.49}{-4}，并将综合距离降低约 \sci{1.9}{2} 倍。$r_\infty$ 和 $r_2$ 相应的降幅分别约为 \sci{7.7}{3} 倍和 \sci{4.9}{3} 倍。由于算法中只有解码后的粗粒度样本，这些改善反映的是 QHD-SB 束策略和收缩策略的作用，而非隐藏的非线性后处理器。
+
+\subsection{与截断牛顿法的比较}
+在前 230 次共同迭代的目标与残差面板上，固定罚参数设置下的 TNC 算法在 $\rho=10^2$ 时约有 180 次迭代停留在目标 $0.2505$、$r_2=\sci{5.3}{-2}$、$r_\infty=\sci{1.8}{-2}$ 附近。在同一迭代范围内，QHD-SB 的残差持续非单调下降，到第 150 次迭代时 $r_2$ 达到 \sci{2.60}{-3}。在比较终点，TNC 的目标为 $0.5289$、$r_2=\sci{5.32}{-4}$，而 QHD-SB 的目标为 $0.5355$、$r_2=\sci{8.68}{-4}$。这一观察突出了 QHD-SB 作为高精度连续精修之前的候选解生成阶段的潜力。
+
+该比较属于诊断性比较，而非速度基准。匹配预算的研究还需要统计墙钟时间或非线性函数评估次数、多次初始化、可行解比例以及 SB 样本之间的差异。
+
+\subsection{搜索框收缩与讨论}
+图~\ref{fig:qce-diagnostics}(d) 显示，QHD 搜索框在第 75 次迭代达到 $1\%$ 的最小宽度比例，而残差此后仍在改善。因此，QHD-SB 方法从广泛的坐标覆盖转向在保留的低成本区域内进行更精细的采样。
+
+各诊断指标出现的先后顺序说明了为何仅看目标值是不够的。有功负荷分别在第 11、19、55 和 89 次迭代进入 $5\%$、$1\%$、$0.1\%$ 和 $0.01\%$ 误差带，而目标最接近的点出现得更晚且残差较小。反之，残差最优点的目标差距略为负值。由此可见，QHD-SB 算法先恢复运行区域，再将分辨率重新分配给耦合的非线性方程；目标最优样本可视为一个接近最优、接近交流可行的热启动候选解，供后续高精度精修使用。
+
+总体而言，3 节点研究是一个粗网格概念验证，其中 SB 作为量子退火采样阶段的无硬件模拟器。残差的持续下降表明，QHD-SB 有潜力成为寻求可行性的候选解生成器，并可作为经典求解器结果的独立交叉验证手段。可扩展的量子硬件可以用原生哈密顿演化和多样本生成取代模拟采样阶段，从而在匹配预算的硬件研究中进一步发挥其在鲁棒性、覆盖范围、运行时间和网络规模方面的潜力。剩余的粗网格残差也促成了第~\ref{ch:tps}~章发展的连续修正方法。
+
+%======================================================================
+\chapter{基于线性化 ALM 与 QHD 启发式模拟分岔的直角坐标 ACOPF}
+\label{ch:tps}
+%======================================================================
+本章将第~\ref{ch:qce}~章的 QHD-SB 方法扩展为完整的“提议–修正”框架：在系数层面显式推导二次代理模型，用基于原始残差的非线性 TNC 精修修正解码候选点，并由多状态原–对偶束为每个状态保留独立的乘子。
+
+随后，在 5 个测试算例、每例 5 个随机种子上评估两阶段“搜索–打磨”流程，并通过 30 节点研究考察可扩展性。本章内容基于~\cite{zhao2026tps}。
+
+\section{引言}
+\label{sec:tps-intro}
+将 ACOPF 嵌入 Ising 求解器，需要一个易于处理的离散子问题和可靠的非线性可行性恢复手段。ACOPF 在满足非线性网络方程和工程限值的前提下确定运行成本最小的发电计划，其非凸可行域使目标下降与物理可行性之间的关系成为求解器设计的核心问题。成熟的数值工具和松弛方法提供了经典的求解与定界手段~\cite{zimmerman2011matpower,lavaei2012zero}；而替代性的重构方法，例如近期通过线性约束二次规划（LCQP）实现全局搜索的途径，仍在继续探索如何将交流网络结构暴露给不同的优化引擎~\cite{barati2024global}。
+
+基于 Ising 的优化带来了额外的建模要求。求解器作用于具有两两相互作用的二值或自旋变量，而 ACOPF 包含连续的功率、电压和非线性等式。简单地离散化增广拉格朗日目标并不能解决这一不匹配，因为对二次交流残差取平方会产生四次项。低能离散构型也必须放回原始网络模型中解释，因为近似和离散化可能留下明显的约束违反。
+
+量子及量子启发式电力系统优化通常遵循两条路线：将离散规划或调度模型直接嵌入 QUBO/Ising 形式~\cite{LING2025111121,zhao2023optimal}，以及用量子或量子启发式线性代数加速潮流和内点法 OPF 流程中的数值子程序~\cite{feng2021quantum,liu2024quantum,amani2023quantum,amani2023optimal,amani2024quantum,amani2025quantum}。基于退火的组合 OPF 方法提供了更接近的 QUBO 先例，但处理的是不同的离散子问题~\cite{morstyn2023annealing}。QHD 提供了第三种接口~\cite{leng2023quantum}：QHDOPT 为此类模型提供了软件接口~\cite{kushnir2024qhdopt}，增广拉格朗日 QHD 则将约束非线性规划转化为一系列可由模拟分岔引擎执行的子问题~\cite{11250109}。对该路线的资源分析表明，实用的容错量子执行仍超出当前硬件能力~\cite{wu2026benchmarking}。因此，本文实验使用经典 SB 后端，不对硬件加速作任何声明。
+
+尚未解决的接口问题是：如何将非线性交流方程交给二次型 QHD/Ising 内层求解器，同时不丧失在原始模型上评估可行性的能力。本章方法保留显式的直角坐标 ACOPF 残差向量，在近端 ALM 步内对其进行解析线性化，并用原始非线性残差评估每个解码候选点。SB 后端生成离散提议，带界 TNC 方法利用原始非线性残差对其进行精修。乘子根据修正后的点更新，局部搜索框收缩改变提议网格，但并不把连续修正限制在该网格上。本章关注的科学问题是：这一组合作为寻求可行性的 ACOPF 流程表现如何——它能否达到有用的残差阈值，离散阶段与连续阶段有何不同，以及保留更多原–对偶状态是否能改善轨迹。
+
+与已有文献相比，本章的主要贡献如下：
+\begin{enumerate}
+\item 建立从直角坐标 ACOPF 残差到二次代理模型系数以及有效一元/Ising 能量的显式构造，并全程使用原始模型残差进行检验。
+\item 提出一种“提议–修正”实现，结合 SB 搜索、非线性 TNC 精修、局部网格收缩，以及各状态保留独立乘子的束。
+\item 开展基于算例的可行性、目标质量和阈值穿越迭代次数评估，包括纯连续 TNC 比较、含从零开始对照的 25 次两阶段打磨研究、14 节点诊断以及 30 节点可扩展性探索。
+\end{enumerate}
+这些贡献将已有的 QHD 和增广拉格朗日思想具体化为一个 ACOPF 接口；QHD、SB 和连续精修都是已有组件，它们的耦合方式及在 ACOPF 上的表现才是本章的研究对象。本章其余部分组织如下：第~\ref{sec:tps-formulation}~节建立直角坐标残差模型，第~\ref{sec:tps-method}~节详述所提方法，第~\ref{sec:tps-results}~节给出数值结果，第~\ref{sec:tps-discussion}~节讨论其适用范围。
+
+\section{问题建模}
+\label{sec:tps-formulation}
+\subsection{为何采用直角坐标残差}
+在极坐标下，网络功率方程包含 $V_iV_j\cos(\theta_i-\theta_j)$ 和 $V_iV_j\sin(\theta_i-\theta_j)$ 这样的乘积。精确的直角坐标变换用电压分量的双线性乘积取代这些因子。再引入显式的支路潮流变量和平方幅值变量，即可得到仿射的平衡方程和二次的本构残差。这种多项式结构使残差计算、解析求导和代理模型组装都变得显式。
+
+仅采用直角坐标并不能使完整的增广拉格朗日函数成为二次函数。对于二次残差 $h_j(x)$，其平方罚项 $h_j(x)^2$ 一般为四次。关键步骤是在构造罚项之前先对残差向量进行线性化。在发电成本为二次函数的情况下，所得目标只含常数项、线性项和两两相互作用项，正符合所选“一元编码→Ising”编译路径的要求。
+
+同样的一阶构造也可以应用于可微的极坐标残差。因此，我们并不假设直角坐标能带来更好的局部近似或更快的优化器。直角坐标在这里的作用，是提供精确的多项式残差表示和透明的系数映射。后续实验评估的是这一已实现的路线；不同坐标系之间的对照比较不在其范围之内。
+
+\subsection{直接直角坐标残差模型}
+设 $\mathcal N$ 为节点集合，$\mathcal A$ 为有向线路弧集合，$\mathcal G_i$ 为节点 $i$ 上的发电机，$\mathcal A_i^{\mathrm{out}}$ 为从节点 $i$ 出发的弧。本节定义流程中使用的直接直角坐标残差模型。以下方程定义的是所实现的基准模型；网络数据遵循 MATPOWER 风格的约定，但并不声称支路方程能完整复现 MATPOWER 模型。
+
+向量 $x$ 表示一般的原始 ACOPF 决策向量，$x_R$ 表示本章使用的有序直角坐标 ACOPF 向量。工程上下界记为 $\underline{x}$ 和 $\overline{x}$，可行盒为 $\mathcal X=\{x: \underline{x}\leq x\leq\overline{x}\}$。对于接在发电机节点上的发电机 $g$，$P_g$ 和 $Q_g$ 为有功和无功出力，$a_g$、$b_g$、$c_g$ 为二次成本系数。对于负荷节点 $i$，$P_i^D$ 和 $Q_i^D$ 为有功和无功负荷，节点无负荷时取零。对于有向弧 $a=(i,j)$，$P_a$ 和 $Q_a$ 为有向有功/无功线路潮流变量，$S_a^{\sq}$ 为线路视在功率的平方，$G_{ij}$ 和 $B_{ij}$ 为电导和电纳元素，$b_a$ 为线路充电参数。残差符号 $c^P$、$c^Q$、$c^{P,f}$、$c^{Q,f}$、$c^V$、$c^S$ 和 $c^{\mathrm{ref}}$ 分别表示有功平衡、无功平衡、有功潮流、无功潮流、电压幅值、视在潮流和参考节点残差块。
+
+模型采用二次发电成本目标
+\begin{equation}
+    f(x)=\sum_{g\in\mathcal G}(a_gP_g^2+b_gP_g+c_g),
+\end{equation}
+并以盒约束集 $\mathcal X$ 施加工程限值。有序原始向量为
+\begin{equation}
+x_R=(P_G,Q_G,V^R,V^I,V^{\sq},P_{\mathcal A},Q_{\mathcal A},S_{\mathcal A}^{\sq}),
+\end{equation}
+其中 $P_G$ 和 $Q_G$ 为有功和无功发电变量，$V^R$ 和 $V^I$ 为电压分量，$V^{\sq}$ 为辅助的电压幅值平方，$P_{\mathcal A}$ 和 $Q_{\mathcal A}$ 为有向线路的有功/无功潮流变量，$S_{\mathcal A}^{\sq}$ 为辅助的线路视在功率平方变量。
+
+对于节点 $i$，有功/无功发电平衡残差关于发电变量和线路潮流变量是仿射的：
+\begin{align}
+c_i^P(x_R)&=\sum_{g\in\mathcal G_i}P_g-P_i^D
+           -\sum_{a\in\mathcal A_i^{\mathrm{out}}}P_a,\\
+c_i^Q(x_R)&=\sum_{g\in\mathcal G_i}Q_g-Q_i^D
+           -\sum_{a\in\mathcal A_i^{\mathrm{out}}}Q_a .
+\end{align}
+对于有向线路弧 $a=(i,j)$，定义
+\begin{equation}
+\nu_i=(V_i^R)^2+(V_i^I)^2,\qquad
+R_{ij}=V_i^RV_j^R+V_i^IV_j^I,\qquad
+T_{ij}=V_i^IV_j^R-V_i^RV_j^I .
+\end{equation}
+利用直角坐标支路潮流方程，有功/无功线路潮流残差为
+\begin{align}
+c_a^{P,f}(x_R)&=P_a-\bigl(-G_{ij}\nu_i+G_{ij}R_{ij}+B_{ij}T_{ij}\bigr),\\
+c_a^{Q,f}(x_R)&=Q_a-\bigl((B_{ij}-b_a)\nu_i-B_{ij}R_{ij}+G_{ij}T_{ij}\bigr),
+\end{align}
+其中 $G_{ij}$ 和 $B_{ij}$ 为网络导纳元素，$b_a$ 为支路模型中的线路充电项。这样，极坐标中的三角函数方程被双线性多项式线路潮流约束和仿射的有功/无功发电平衡约束所取代。其余辅助残差为
+\begin{align}
+c_i^V(x_R)&=V_i^{\sq}-\left((V_i^R)^2+(V_i^I)^2\right),\\
+c_a^S(x_R)&=S_a^{\sq}-(P_a^2+Q_a^2),\\
+c^{\mathrm{ref}}(x_R)&=\left[V_{i_0}^I,\;V_{i_0}^R-1\right]^T,
+\end{align}
+其中 $i_0$ 为参考节点。该约定固定了参考节点电压的两个分量（包括 1~p.u. 的电压幅值），比仅固定参考相角更强。完整的直接直角坐标残差向量按如下顺序排列：
+\begin{equation}
+    h_R(x_R)=\left[c^P,c^Q,(c_a^{P,f},c_a^{Q,f})_{a\in\mathcal A},c^V,c^S,c^{\mathrm{ref}}\right]^T .
+\end{equation}
+
+支路表达式使用网络导纳矩阵的非对角元素。对于一般的非单位变压器变比、移相器或平行支路，需要采用针对具体支路的导纳模型，才能恢复相应的标准网络方程~\cite{matpowerManual81}。本文保留所实现的残差和基准数据；下文的可行性与目标比较均针对该模型。在将这些阈值解读为标准算例的 ACOPF 求解证明之前，仍需与完整的网络模型实现进行独立验证。
+
+\subsection{尺度约定}
+功率变量采用算例数据的标幺基准，平方潮流残差和平方电压残差继承相应的平方量纲。目标函数将存储的成本系数直接作用于标幺发电量；报告值采用本模型的成本尺度，并不代表以货币每小时计的成本。因此，最大残差是跨越不同尺度方程块的诊断量。比较中未施加额外的残差归一化。
+
+\section{线性化 ALM–QHD/SB 方法}
+\label{sec:tps-method}
+本节介绍所提方法，其流程见算法~\ref{alg:lalm-qhd-sb-crf} 和图~\ref{fig:qhd-search-field}。首先将方法与 QHD–ALM 架构相联系，然后推导线性化子问题、其显式二次系数及其一元/Ising 编译。最后介绍连续精修、带自适应搜索框的 SB 后端、多状态束以及相应的模型维度。
+
+\subsection{与 QHD 及增广拉格朗日方法的联系}
+本实现沿用第~\ref{ch:prelim}~章所述 QHD–ALM 的“提议–修正”架构。然而对于 ACOPF，直接对 $\mathcal L_{\rho_k}$ 中的二次残差取平方会产生四次项。因此，在一元编码之前先对残差进行线性化并加入近端正则项，得到式~\eqref{eq:conf-subproblem} 中的二次子问题。SB 搜索所得的自旋能量；解码点经过非线性 TNC 精修，修正后的残差驱动乘子更新。
+
+实验并未对式~\eqref{eq:qhd-schrodinger} 中的 $\Psi$ 进行数值传播：SB 演化的是经典求解器变量，而非量子波函数。因此，残差曲线既不能证明隧穿效应，也不能验证原始 QHD 收敛定理。同样，后文引入的原始搜索阶段和 C 打磨阶段是外层算法策略，而非 QHD 理论中描述的三个动力学阶段。这一区分既说明了编码接口的理论来源，又使对所实现方法的解读始终以实测的可行性和迭代行为为依据。
+
+\subsection{线性化 ALM 子问题}
+在第 $k$ 次迭代中，离散提议阶段采用一阶模型：
+\begin{equation}
+\widetilde h_k(x)=h(x_k)+J(x_k)(x-x_k).
+\end{equation}
+在 SymPy 实现中，$J(x_k)$ 由完整残差向量的解析符号雅可比矩阵得到，并在外层迭代点处求值。因此，仿射残差被精确保留，而非线性残差被局部近似。内层子问题为
+\begin{equation}
+\label{eq:conf-subproblem}
+\min_{x\in\mathcal X}\;
+f(x)+(\lambda^k)^T\widetilde h_k(x)
++\frac{\rho_k}{2}\|\widetilde h_k(x)\|_2^2
++\frac{\mu}{2}\|x-x_k\|_2^2 .
+\end{equation}
+SB 后端近似求解该问题的离散化限制版本；被接受的外层迭代点在候选选择和可选的非线性精修之后得到。由于 $\widetilde h_k$ 为仿射函数且 $f$ 为二次函数，式~\eqref{eq:conf-subproblem} 是二次问题。其中 $k$ 为外层 ALM 迭代序号，$h(x)$ 为真实非线性残差向量，$J(x_k)$ 为 $x_k$ 处的残差雅可比矩阵，$\widetilde h_k(x)$ 为仿射残差模型，$\lambda^k$ 为乘子向量，$\rho_k$ 为 ALM 罚权重，$\mu$ 为抑制相对 $x_k$ 过大位移的近端正则化权重。对偶变量用真实非线性残差更新：
+\begin{equation}
+    \lambda^{k+1}=\lambda^k+\alpha_k h(x_{k+1}),
+\end{equation}
+其中 $\alpha_k$ 为对偶更新步长。
+
+\subsection{显式二次系数}
+将发电目标写为 $f(x)=\frac12 x^T F x+c^T x+c_0$，其中 $F$ 在有功发电块上为对角阵，在其余块上为零。定义 $J_k=J(x_k)$ 和 $d_k=h(x_k)-J_kx_k$。展开线性化评价函数可得
+\begin{align}
+q_k(x)&=\tfrac12x^TH_kx+g_k^Tx+\mathrm{const},\\
+H_k&=F+\rho_kJ_k^TJ_k+\mu I,\label{eq:explicit-H}\\
+g_k&=c+J_k^T\lambda^k+\rho_kJ_k^Td_k-\mu x_k.
+\end{align}
+这些表达式给出了符号实现所表示的系数。当发电成本为凸函数且 $\rho_k\geq0$、$\mu>0$ 时，$H_k$ 正定。该性质针对的是连续二次代理模型：它既不为原始非线性 ACOPF 提供全局证明，也不保证有限的 SB 搜索能返回代理模型的最小点。
+
+对于下角点为 $\ell_k$、对角宽度矩阵为 $D_k$ 的当前 QHD 搜索框，代入 $x=\ell_k+D_kz$ 得
+\begin{align}
+\widehat H_k&=D_k^TH_kD_k,\\
+\widehat g_k&=D_k^T(H_k\ell_k+g_k),\\
+q_k(\ell_k+D_kz)&=\tfrac12z^T\widehat H_kz+\widehat g_k^Tz+\mathrm{const}.
+\end{align}
+原始工程盒 $\mathcal X$ 仍是非线性精修的定义域。当前 QHD 搜索框只是一种搜索手段：改变 $D_k$ 会改变离散分辨率和代理模型系数，但不改变物理残差的定义。
+
+\subsection{一元网格与 Ising 编译}
+对每个归一化变量，使用 $r$ 个满足 $b_{i,1}\leq\cdots\leq b_{i,r}$ 的二值变量，且
+\begin{equation}
+z_i=\frac1r\sum_{j=1}^r b_{i,j},\qquad b_{i,j}=\frac{1-s_{i,j}}2.
+\end{equation}
+每个连续坐标有 $r+1$ 个有效层级，由一串 0 后接一串 1 表示。物理间距为 $(D_k)_{ii}/r$。因此，收缩在逻辑自旋数不变的情况下改善局部网格间距，同时也限制了离散提议所探索的区域。
+
+所实现的一元编译器用有限差分表示单变量因子 $u$：
+\begin{equation}
+U_i(b)=u(0)+\sum_{j=0}^{r-1}\left[u\!\left(\frac{j+1}{r}\right)-u\!\left(\frac j r\right)\right]b_{i,r-j}.
+\end{equation}
+在有效的一元串上，该裂项求和表达式等于 $u(z_i)$。两个此类因子的乘积表示二元项，并产生二次自旋相互作用。这说明二者在有效编码子空间上等价；任意的无效比特串不一定能表示该连续多项式。
+
+在上述自旋约定下，变量 $i$ 的排序罚项实现为
+\begin{equation}
+P_i(s)=-s_{i,1}+s_{i,r}-\sum_{j=1}^{r-1}s_{i,j}s_{i,j+1}.
+\end{equation}
+除常数 $-(r-1)$ 外，它等于 $4\sum_{j=1}^{r-1}b_{i,j}(1-b_{i,j+1})$，即对每个被禁止的下降跳变施加惩罚。编译器将这些项的加权和加入问题哈密顿量。基于系数尺度的罚权重启发式鼓励有效串，但并不保证内层优化精确。标准一元解码器在将比特串映射为连续点之前会检查单调性。即使对于有效的低能比特串，仍需评估原始非线性残差。
+
+\subsection{连续 TNC 精修}
+通过 \path{scipy.optimize.minimize} 调用的带界截断牛顿法（TNC）提供连续修正阶段~\cite{scipyTNC}。它利用梯度信息和对牛顿方向的迭代近似，并能处理边界约束。对于与父状态 $(x_k,\lambda^k)$ 相关联的粗粒度点，所实现的 \texttt{TNC\_orig} 例程最小化
+\begin{equation}
+\Psi_k(x)=f(x)+(\lambda^k)^Th(x)+\frac{\rho_k}{2}\|h(x)\|_2^2
++\frac{\mu}{2}\|x-x_k\|_2^2,\qquad x\in\mathcal X,
+\end{equation}
+并以裁剪到原始边界内的解码候选点作为初始点。进入该目标的是原始非线性残差，而不是其仿射代理。解析梯度为
+\begin{equation}
+\nabla\Psi_k(x)=\nabla f(x)+J(x)^T[\lambda^k+\rho_kh(x)]+\mu(x-x_k).
+\end{equation}
+代码以符号方式构造该梯度并显式提供给 TNC。每个束候选点使用其父状态的乘子和近端中心。返回点被裁剪到工程盒内并独立评估；仅凭 TNC 的终止标志并不能证明 ACOPF 可行。
+
+第~\ref{sec:tps-results}~节中使用的纯连续基线采用不同的目标：
+\begin{equation}
+\Phi_\rho(x)=f(x)+\frac\rho2\|h(x)\|_2^2,\qquad
+\nabla\Phi_\rho=\nabla f+\rho J^Th.
+\end{equation}
+它既没有乘子项也没有近端项，相继的罚参数阶段以前一阶段的终点热启动。因此，该基线比较的是完整的优化流程，并不能在其余部分完全相同的 ALM 循环中单独隔离 SB 提议的作用。共同的初始向量和原始残差模型使可行性比较可以追溯，但在解读迭代次数时，必须考虑两者不同的调度方式和更新单位。
+
+\subsection{模拟分岔后端与自适应搜索框}
+本实现在三个方面扩展了原始 QHDOPT 软件包接口，以适用于 ACOPF 流程：符号问题构造、本地 Ising 求解器以及面向 ACOPF 的后处理。其目标是在保留高层 QHD 接口的同时，使每个 ALM 子问题都能在本地经典和量子启发式求解器后端上复现。
+
+SB 后端通过演化经典动力学轨迹来搜索 Ising 能量~\cite{goto2021highperformance,Ageron_Simulated_Bifurcation_SB_2025}，该能量由 QHDOPT 编码接口构造。在本实现中，“QHD/SB”指的是“编码＋求解器”这一路线，并不表示使用了量子处理器或精确模拟了量子态。QHD 接口将一元编码的二次多项式编译为 Ising 系数后，求解器后端将
+\begin{equation}
+    E(s)=\sum_{i<j}J_{ij}s_is_j+\sum_i h_i s_i
+\end{equation}
+转换为本地 SB 求解器使用的稠密自旋多项式形式
+\begin{equation}
+    \min_s\; s^T M s+v^T s,
+    \qquad M=\tfrac{1}{2}J,\quad v=h .
+\end{equation}
+其中 $E(s)$ 为 Ising 能量，$s$ 为自旋向量，$J_{ij}$ 表示两两 Ising 耦合，$h_i$ 表示局部场。在该转换中，$J$ 是非对角元为 $J_{ij}$ 的对称零对角矩阵，因子 $1/2$ 用于避免重复计数。矩阵 $M$ 为所得的对称耦合矩阵，$v$ 为线性场向量；此处的 Ising 耦合记号与 ALM 线性化中使用的残差雅可比矩阵 $J(x)$ 无关。求解器接口支持多条独立的 SB 轨迹，并返回局部搜索找到的最低能自旋构型。返回的自旋向量被转换为比特串，并在可选精修之前解码回连续的 OPF 变量。
+
+自适应逻辑有两个作用。第一，自适应更新规则根据残差改善、平台期和恶化检验来调整对偶步长和罚参数。第二，在所报告的宽度为 1 和宽度为 $N$ 的运行所采用的束路径中，QHD 专用边界在残差改善被接受并经过预热期后收缩。另有一种单点实现，可改为在多次粗粒度解码后触发收缩。在两种路径中，收缩后的搜索框都以评估后的精修点为中心，而原始 ACOPF 边界和精修边界保持不变。由于触发条件是所执行算法的一部分，这一区分十分重要。
+
+\begin{algorithm}[tb]
+\caption{带连续精修的线性化 ALM–QHD/SB ACOPF 算法}
+\label{alg:lalm-qhd-sb-crf}
+\begin{algorithmic}[1]
+\Require ACOPF 数据、盒约束集 $\mathcal X$、初始点 $x_0$、乘子 $\lambda^0$、罚参数 $\rho_0$、对偶步长 $\alpha_0$、近端权重 $\mu$、一元分辨率 $r$ 以及 SB/QHD 设置。
+\State 构造直角坐标残差向量 $h_R(x)$、目标 $f(x)$、有序变量和解析雅可比矩阵 $J(x)$。
+\While{未满足可行性容差且未达到迭代上限}
+    \State 在当前迭代点计算 $h(x_k)$ 和 $J(x_k)$。
+    \State $\widetilde h_k(x) \gets h(x_k)+J(x_k)(x-x_k)$。
+    \State 在当前 QHD 搜索框 $\mathcal B_k\subseteq\mathcal X$ 上构造线性化 ALM 二次子问题~\eqref{eq:conf-subproblem}。
+    \State 对有界变量进行一元编码，并将二次模型编译为 Ising/QUBO 能量。
+    \State $x_k^{\mathrm{QHD}} \gets$ 用 SB 求解编码子问题，并解码有效的低能样本。
+    \State $x_k^{\mathrm{CRF}} \gets$ 在原始非线性 ALM 评价函数上对 $x_k^{\mathrm{QHD}}$ 进行可选精修。
+    \State 若使用精修，则 $x_{k+1} \gets x_k^{\mathrm{CRF}}$；否则 $x_{k+1} \gets x_k^{\mathrm{QHD}}$。
+    \State 计算真实残差 $h(x_{k+1})$ 和目标 $f(x_{k+1})$。
+    \State $\lambda^{k+1} \gets \lambda^k+\alpha_k h(x_{k+1})$。
+    \State 自适应调整 $\alpha_k$ 和 $\rho_k$，记录最佳残差迭代点，并在残差改善被接受且经过预热后收缩 QHD 专用搜索框。
+\EndWhile
+\State \Return 记录到的最佳 ACOPF 候选解及其目标/残差诊断信息。
+\end{algorithmic}
+\end{algorithm}
+
+在算法~\ref{alg:lalm-qhd-sb-crf} 中，QHD 表示粗粒度的量子哈密顿下降/Ising 解码点，CRF 表示对该粗粒度候选进行连续局部后处理后得到的经典精修点。算法给出的是宽度为 1 的流程；束扩展在对候选池排序之前，对每个保留的父状态执行提议步骤。归一化使用当前的提议边界，而工程边界单独保留用于非线性修正。这种分离可以避免把收缩后的网格误认为物理可行集发生了变化。
+
+图~\ref{fig:qhd-search-field} 展示了提议、精修和收缩三个阶段。蓝色点表示解码后的离散提议，绿色点表示经非线性精修的候选点。每次被接受的收缩都将下一个 QHD 搜索框以评估后的精修点为中心，在一元分辨率固定的情况下减小网格间距。原始工程边界对连续求解器始终可用。这一机制重新分配了局部搜索分辨率，但并不保证收缩区域包含全局最优解。
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[b]{0.31\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/QHD1.png}\\[2pt]
+{\small (a) 粗粒度 QHD 解码与连续精修}
+\end{minipage}
+\hfill
+\begin{minipage}[b]{0.26\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/QHD2.png}\\[2pt]
+{\small (b) 在收缩后的当前搜索框中重新启动 QHD}
+\end{minipage}
+\hfill
+\begin{minipage}[b]{0.39\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/QHD3.png}\\[2pt]
+{\small (c) 逐次收缩的搜索框使搜索场集中}
+\end{minipage}
+\caption{QHD/SB 搜索场概念示意图（并非计算得到的可行集边界）。灰色轮廓表示非线性搜索地形，黑色网格线为一元编码的 QHD 搜索点，蓝色点/箭头为粗粒度 QHD 移动，绿色点/箭头为连续精修移动，嵌套方框为自适应搜索框，品红色云团表示最终集中的局部搜索场。}
+\label{fig:qhd-search-field}
+\end{figure}
+
+\subsection{多状态原–对偶束}
+当束宽 $N>1$ 时，实现中传播状态集 $\mathcal S_k=\{(x_k^{(j)},\lambda_k^{(j)})\}_{j=1}^N$，而不是共享同一个乘子向量。每个父状态都生成 SB 样本。代码先去除重复样本并进行低能预筛选，再用原始目标和非线性残差评估留下的样本，可选地精修其中有限个靠前的样本，并按可行性、残差区间和罚函数评价值对候选点排序。归一化距离筛选先保留相互分离的状态，再按质量排序回填，以恢复所需的束宽。因此，真正的 ACOPF 可行性是在 SB 能量预筛选之后才发挥作用的。束宽控制搜索广度，而精修预算单独控制连续修正。
+
+\subsection{模型规模与存储需求}
+设 $B$、$G$ 和 $A$ 分别为节点数、发电机数和有向支路弧数。每条物理支路对应两条弧，上述模型包含
+\begin{equation}
+n=2G+3B+3A,\qquad m=3B+3A+2,\qquad L=rn,
+\end{equation}
+个连续变量、等式残差和逻辑自旋。最后两个残差固定参考电压分量。参考节点的紧边界并不会把这些变量从当前编码中移除。代表性算例的相应维度列于表~\ref{tab:dims}。
+
+\begin{table}[htbp]
+\centering
+\caption{模型与编码维度}
+\label{tab:dims}
+\begin{threeparttable}
+\begin{tabular}{lccccc}
+\toprule
+算例 & $G$ & $A$ & 变量数 $n$ & 残差数 $m$ & $r=25$ 时自旋数 $L$\\
+\midrule
+3 节点  & 2 & 6  & 31  & 29  & 775\\
+14 节点 & 5 & 40 & 172 & 164 & 4300\\
+30 节点 & 6 & 82 & 348 & 338 & 8700\tnote{a}\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[a] 示意性的统一分辨率计数；30 节点算例的实际分辨率随配置而变。
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+尽管网络雅可比矩阵是稀疏的，$J_k^TJ_k$ 的稠密实现的算术成本上界为 $O(mn^2)$，并需存储 $O(n^2)$ 个系数。本地 SB 后端存储含 $O(L^2)$ 个元素的稠密自旋矩阵。传播 $S$ 条轨迹需要 $O(SL)$ 的状态存储，一次稠密耦合更新的算术成本为 $O(SL^2)$。这些是实现层面的维度上界，而非实测的性能结果。含 $N$ 个父状态的束在每个外层轮次最多需要 $N$ 次内层求解，随后还要进行所配置数量的精修。因此，逻辑自旋数描述的是编码规模，束宽描述的是重复搜索的工作量；两者都不是物理量子比特的资源估计。
+
+\section{数值结果}
+\label{sec:tps-results}
+本节旨在验证所提框架的可行性恢复、迭代行为、可重复性和可扩展性。2、3、5、9 和 14 节点网络拓扑基于 MATPOWER 风格的测试算例和数据约定~\cite{zimmerman2011matpower}。5、9 和 14 节点算例的成本参考值采用本研究存档的数值。相对于这些值的差距仅具描述性；目前尚无对模型等价性和最优性的独立验证。目标差距相对于参考解计算；当残差不为零时，负差距不被解读为改进。逻辑自旋数等于 $r$ 乘以连续变量数，并不代表物理量子比特。
+
+\subsection{仿真设置}
+表~\ref{tab:settings} 将更新后的 14 节点驱动程序设置与已执行的连续基线分开列出。驱动程序参数在源码快照 \texttt{53f28f1} 处核查；启动器的覆盖参数和日志中的 \texttt{run\_start} 记录确定了每种束配置。源码默认值记录了一个可复现的配置，但无法重建历史运行所用的每个软件包版本。基线结果清单记录的 SciPy 版本为 1.16.3。存档的混合方法环境未提供完整的版本锁定，因此不根据当前安装推断历史 SciPy 或 SB 软件包的版本。后续的打磨实验记录在项目实验存档中~\cite{opf_archive}，其中链接了报告、CSV 结果和配置快照；其设置在第~\ref{sec:two-stage}~节说明，与表~\ref{tab:settings} 不同。
+
+\begin{table}[htbp]
+\centering
+\caption{更新后的 14 节点混合方法与纯连续 TNC 基线的核查设置}
+\label{tab:settings}
+\begin{threeparttable}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+设置 & 更新后的 14 节点混合方法 & 纯连续 TNC 基线\\
+\midrule
+初始罚参数与对偶步长 & $\rho_0=64$，$\alpha_0=5$ & 首个罚参数 $128$；无对偶更新\\
+罚参数与对偶步长范围 & $\rho\in[10^{-2},512]$，$\alpha\in[10^{-2},8]$ & 从 $128$ 到 $524288$ 的七个罚参数\\
+近端权重 & $\mu=1$ & $\mu=0$\\
+一元分辨率与随机种子 & $r=25$，配置种子 $42$ & 无离散采样\\
+SB 轨迹数与步数上限 & $4096$ 个智能体，$42000$ 步 & 不适用\\
+束宽／精修上限 & $1/1$、$2/2$、$5/3$、$10/3$ & 每个算例一条连续轨迹\\
+仅粗粒度配置 & 宽度 $10$，禁用精修 & 不适用\\
+搜索框收缩 & 因子 $0.5$，最小因子 $2^{-10}$ & 原始工程边界\\
+收缩启用条件 & 自序号 $2$ 起，需残差改善 & 不适用\\
+TNC 梯度容差 & $10^{-6}$ & $10^{-8}$\\
+TNC 函数／步长容差 & 库默认值 & $10^{-12}$ / $10^{-10}$\\
+TNC 评估次数上限 & 默认值（除非覆盖） & 每个罚参数阶段 $1800$ 次\\
+外层上限／平台期耐心 & $2000$ / $100$ & 七个罚参数阶段\\
+报告的残差阈值 & $10^{-4}$ 和 $10^{-5}$ & 相同的诊断阈值\\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}\footnotesize
+\item[] 更新后的 14 节点设置来自驱动程序和启动器；纯连续设置来自已执行的基线脚本和结果清单。
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+混合方法的精修函数传入解析梯度，因此其配置的有限差分参数 \texttt{eps} 并不是这些调用中使用的梯度近似。若未提供 \texttt{maxfun} 覆盖值，TNC 使用其库默认值。TNC 的梯度、函数和步长容差只关系到局部优化的终止，与用于评估 ACOPF 可行性的残差阈值不同。
+
+14 节点的宽度比较同时改变了被精修的候选数：宽度 1 和 2 分别至多精修 1 个和 2 个候选，而宽度 5 和 10 至多精修 3 个。所报告的观察结果适用于这些完整配置。特别地，保留更多父状态并不意味着对每个保留状态都进行精修。
+
+\subsection{残差选取与迭代计数}
+对每条日志评估记录最大残差和欧氏残差 $r_\infty(x)=\max_i|h_i(x)|$ 与 $r_2(x)=\|h(x)\|_2$。在存档比较中，被选点在可用记录中使有序对 $(r_\infty,r_2)$ 最小，其目标值取自同一条记录。这样可避免把低残差与另一迭代点的目标值配对。由于自适应罚参数和离散提议不一定产生单调的残差轨迹，选取最佳迭代点是合适的。最佳迭代点概括的是“是否达到”，而最终记录描述的是终点；两者都不提供全局最优性证明。
+
+对于从零开始编号的轨迹，首次穿越阈值的位置为
+\begin{equation}
+K_\varepsilon=1+\min\{k:r_\infty(x_k)\leq\varepsilon\}.
+\end{equation}
+若该集合为空，则报告为未达到阈值。恢复运行保留其原始迭代编号，其重启不计为新的独立试验。首次穿越衡量的是是否达到阈值，并不意味着之后的所有迭代点都保持在阈值以下。残差阈值以日志模型的原有单位施加，未对残差块重新缩放。由于 $r_2$ 在不同算例中汇总的方程数不同，$r_\infty$ 是存档比较的主要统计量。打磨报告明确使用 $r_2$：$r_2\leq\varepsilon$ 蕴含 $r_\infty\leq\varepsilon$，但反之不一定成立。打磨报告中的最佳残差使 $r_2$ 最小，最终目标与最终残差配对。打磨轮次数不包括之前原始阶段的轮次。
+
+一个混合外层轮次包括代理模型构造、离散候选生成、所配置的连续精修以及一次乘子更新。一次基线 TNC 迭代是跨罚参数阶段累计的优化器更新。TNC 的函数评估和内层共轭梯度计算不被重新标记为外层迭代。这两种计数支持描述性的阈值比较，但并不意味着每次更新的计算量相同。残差高于阈值时的目标值仅作为诊断信息保留，不被解读为相对于参考 OPF 成本的可行改进。
+
+\subsection{粗粒度与精修收敛诊断}
+图~\ref{fig:threebus-diagnostics} 在一条有代表性的 3 节点轨迹中将粗粒度提议与非线性精修点区分开来，展示了粗粒度 SB/QHD 解与连续精修解在同一 ALM 循环中的表现。精修残差通常低于粗粒度残差，但两者在接近平台期时都呈非单调变化。距离面板衡量的是向某一个参考点的逼近，而非整个可行集；比值小于 1 表示精修后有所降低。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/3-bus_qhd_convergence_diagnostics.pdf}
+\caption{更新后的 QHD/SB–线性化 ALM 实现在 3 节点算例上的收敛诊断。橙色曲线为精修前解码得到的粗粒度 SB/QHD 输出，蓝色曲线为连续精修后的输出；距离和残差采用对数坐标轴。}
+\label{fig:threebus-diagnostics}
+\end{figure}
+
+表~\ref{tab:conf-results} 报告了在较大的几个小算例上，有代表性的宽度 1 SB 求解运行中选出的最佳残差迭代点，并将每个残差与其目标差距配对。14 节点算例的选中点满足 $\max|h|=\sci{3.30}{-5}$，参考成本差距为 $0.0913\%$。
+
+\begin{table}[htbp]
+\centering
+\caption{带连续精修的宽度 1 SB/QHD 结果}
+\label{tab:conf-results}
+\begin{threeparttable}
+\begin{tabular}{lrrrrr}
+\toprule
+算例 & 序号 & 参考目标 & 混合方法目标 & 差距 & $\max|h|$ \\
+\midrule
+5 节点  & 296 & 9.195047 & 9.194992 & $-0.0006\%$ & \sci{5.854}{-6} \\
+9 节点  & 72  & 4.098132 & 4.100612 & $0.0605\%$  & \sci{4.582}{-5} \\
+14 节点 & 79  & 4.875262 & 4.879711 & $0.0913\%$  & \sci{3.302}{-5} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] 序号为从零开始编号的选中记录序号。
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{束宽与非线性可行性恢复}
+早期宽度为 10 的轨迹在 2 节点和 3 节点算例上分别达到 \sci{5.20}{-6} 和 \sci{8.22}{-7}，但在 5 节点和 9 节点算例上仅分别达到 \sci{5.41}{-5} 和 \sci{1.67}{-4}。早期 14 节点宽度为 4 和 10 的轨迹分别达到 \sci{8.60}{-4} 和 \sci{8.46}{-3}。这些结果促使我们对 14 节点算例进行更细致的比较，而不是预设更宽的束会改善可行性。
+
+更新后的 14 节点运行采用相同的直接直角坐标模型和 SB 后端，名义罚参数和收缩设置相同，但精修上限和驱动路径不同，详见表~\ref{tab:settings}。表~\ref{tab:14bus-ablation} 选取每次运行中记录到的最小非线性最大残差。宽度 2 在 66 个记录外层轮次内穿越 $10^{-4}$，宽度 1 为 67 轮，二者的最佳残差相近。宽度 5 和 10 未能穿越该阈值。在两种宽度为 10 的配置中，禁用连续非线性精修后，最佳最大残差从 \sci{6.80}{-4} 增大到 \sci{6.21}{-1}。禁用与启用精修的宽度 10 轨迹在可行性上差异很大，但单条状态演化不同的轨迹并不能确立普遍的因果效应大小。这些结果表明非线性精修是可行性恢复的核心组件，并支持在该算例上采用所测试的窄束配置。
+
+\begin{table}[htbp]
+\centering
+\caption{更新后的 14 节点束与精修配置}
+\label{tab:14bus-ablation}
+\begin{threeparttable}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+变体 & 宽度 & 轮次 & 首次 $10^{-4}$ & 最佳目标 & 最佳 $\max|h|$ \\
+\midrule
+无连续精修 & 10 & 178 & -- & 7.429730 & \sci{6.213}{-1} \\
+精修束 & 1 & 183 & 67 & 4.879711 & \sci{3.302}{-5} \\
+精修束 & 2 & 180 & 66 & 4.879632 & \sci{3.596}{-5} \\
+精修束 & 5 & 180 & -- & 4.932096 & \sci{6.801}{-4} \\
+精修束 & 10 & 177 & -- & 4.916551 & \sci{6.797}{-4} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] “轮次”为已完成的轮次数。“首次 $10^{-4}$”为从 1 开始计数的混合外层轮次；短横线表示该运行未达到阈值。
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{与纯连续 TNC 基线的比较}
+为评估在没有 SB/QHD 提议阶段时可达到的可行性，纯连续罚参数延拓基线从每个宽度 1 日志第 0 次迭代记录的相同初始中心出发。该基线使用相同的直角坐标目标、原始非线性等式残差、工程边界和参考节点紧边界。TNC 按表~\ref{tab:settings} 中的七个阶段最小化非线性罚目标，每个阶段热启动，并在某一阶段达到 $\max_i|h_i|\leq10^{-5}$ 后停止。该基线所用的解析残差雅可比矩阵在全部五个算例上与中心差分进行了核对，最大绝对元素误差为 \sci{7.53}{-9}。表~\ref{tab:tnc-baseline} 为每种方法选取最大残差最小的迭代点。
+
+\begin{table}[htbp]
+\centering
+\caption{纯连续 TNC 与带 TNC 精修的存档宽度 1 SB/QHD 的比较}
+\label{tab:tnc-baseline}
+\begin{threeparttable}
+\begin{tabular}{lrrrrc}
+\toprule
+ & \multicolumn{2}{c}{纯连续 TNC} & \multicolumn{2}{c}{SB/QHD + TNC} & 达到 $10^{-4}$ 的迭代数\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}
+算例 & 目标 & $\max|h|$ & 目标 & $\max|h|$ & TNC / 混合\\
+\midrule
+2 节点  & 0.609608 & \sci{3.901}{-6} & 0.609604 & \sci{4.957}{-6} & 77 / 67 \\
+3 节点  & 0.531657 & \sci{3.423}{-6} & 0.531683 & \sci{2.563}{-6} & 131 / 103 \\
+5 节点  & 9.194915 & \sci{3.860}{-6} & 9.194992 & \sci{5.854}{-6} & 319 / 90 \\
+9 节点  & 4.098038 & \sci{2.682}{-6} & 4.100612 & \sci{4.582}{-5} & 559 / 66 \\
+14 节点 & 4.874922 & \sci{3.693}{-6} & 4.879711 & \sci{3.302}{-5} & 463 / 67 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] 目标值与非线性残差配对。最后一列为达到 $10^{-4}$ 最大残差阈值所需的、按各方法自身单位计的迭代数：TNC 优化步数 / 混合方法 ALM 外层轮次。
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+在 $10^{-4}$ 阈值下，存档的混合方法在每个算例上达到目标所需的记录外层轮次都少于连续 TNC 基线所用的优化步数（表~\ref{tab:tnc-baseline}）。这是特定阈值下的迭代模式，而非等量工作的同类计数：一个混合外层轮次包含一次 QHD/SB 求解和 TNC 精修，而一个基线步只是一次 TNC 更新。在更严格的 $10^{-5}$ 阈值下，TNC 在全部五个算例上达到目标，而选出的混合轨迹在 2、3 和 5 节点算例上达到。由于混合方法本身已包含 TNC 精修，这些轨迹并不能单独隔离 SB 提议本身的贡献。
+
+\subsection{五个随机种子下的两阶段打磨}
+\label{sec:two-stage}
+最初的可重复性批次在 5、9 和 14 节点算例上各使用种子 101、202、303、404 和 505，每个算例内的初始点和配置固定。其设置为：宽度 1、float64、可行性优先排序、初始 $\alpha=5$ 和 $\rho=64$、$\rho_{\max}=4096$、带罚参数加倍的六轮平台期窗口，以及自适应 QHD 设置。全部 15 次运行均达到 $r_\infty\leq10^{-4}$，首次达到的轮次中位数分别为 88 [87,144]、66 [66,66] 和 66 [66,67]。在相同数值阈值下，更严格的 $r_2$ 准则分别在 5/5、1/5 和 0/5 次运行中满足。这些原始阶段的结果促成了下面的打磨实验。
+
+两阶段研究覆盖 2、3、5、9 和 14 节点算例，每个算例使用相同的五个种子。它复用 5、9 和 14 节点上已完成的原始阶段运行，并在 2 和 3 节点上新增原始阶段运行；复用的历史不是新的独立试验。阶段~1 在其原有收敛规则、100 轮无改善规则或 2000 轮上限下停止。随后，阶段~C 保留当前的原始点、乘子、对偶步长和搜索窗口，固定 $\rho=4096$，并仅按 $r_2$ 对候选点排序。它保留 SB 提议和非线性 TNC 精修，并在禁用收敛和耐心停止规则的情况下恰好执行 30 个额外的外层轮次。仅按残差排序改变的是候选选择方式，并未从内层目标中去除发电成本。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/two_stage_multiseed_convergence.pdf}
+\caption{种子 101、202、303、404 和 505 在 3、5、9 和 14 节点算例上的两阶段收敛过程。曲线为每轮实际的欧氏残差，采用统一的对数纵坐标，未做平滑，也不是“迄今最优”包络。横轴为从初始化开始累计的外层轮次，不同算例的范围不同。同色菱形标出每个种子的第一个 C 轮次，较粗的线段表示 30 轮的 C 阶段。虚线和点线分别标出 $10^{-4}$ 和 $10^{-5}$。}
+\label{fig:two-stage-seeds}
+\end{figure}
+
+图~\ref{fig:two-stage-seeds} 展示了每次运行中的原始阶段和打磨阶段。对于在阶段~1 结束时仍高于 $10^{-4}$ 的种子，9 节点和 14 节点曲线在切换时出现明显的残差下降。9 节点种子 505 的原始阶段较长，在打磨之前就已穿越该阈值。3 节点和 5 节点曲线则突出了残差的非单调性，以及“最佳达到值”与“最终值”之间的区别。2 节点结果仍列于表~\ref{tab:multiseed-hits} 和表~\ref{tab:multiseed-medians} 中；四个子图聚焦于较大的算例，且不合并它们的迭代历史。
+
+\begin{table}[htbp]
+\centering
+\caption{每个算例五个种子的两阶段阈值达到情况}
+\label{tab:multiseed-hits}
+\begin{threeparttable}
+\begin{tabular}{lcccc}
+\toprule
+ & 阶段 1 & \multicolumn{3}{c}{阶段 C}\\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}
+算例 & 达到 $10^{-4}$ & 达到 $10^{-4}$ & 达到 $10^{-5}$ & 最终 $\le 10^{-5}$\\
+\midrule
+2 节点  & 5/5 & 5/5 & 5/5 & 5/5\\
+3 节点  & 5/5 & 5/5 & 5/5 & 3/5\\
+5 节点  & 5/5 & 5/5 & 5/5 & 4/5\\
+9 节点  & 1/5 & 5/5 & 5/5 & 2/5\\
+14 节点 & 0/5 & 5/5 & 0/5 & 0/5\\
+\midrule
+合计  & 16/25 & 25/25 & 20/25 & 14/25\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] 所有残差均为 $r_2=\|h\|_2$。“达到”统计在对应阶段内至少一次达到阈值的运行数；“最终”统计使用该阶段的最后一个迭代点。
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{两阶段流程的欧氏残差 $r_2$ 中位数}
+\label{tab:multiseed-medians}
+\begin{threeparttable}
+\begin{tabular}{lccc}
+\toprule
+算例 & 阶段 1 最佳 & C 最佳 & C 最终\\
+\midrule
+2 节点  & \sci{8.932}{-6} & \sci{7.401}{-7} & \sci{1.043}{-6}\\
+3 节点  & \sci{2.201}{-6} & \sci{1.066}{-6} & \sci{1.621}{-6}\\
+5 节点  & \sci{3.244}{-6} & \sci{3.613}{-6} & \sci{5.770}{-6}\\
+9 节点  & \sci{1.407}{-4} & \sci{6.831}{-6} & \sci{1.050}{-5}\\
+14 节点 & \sci{1.544}{-4} & \sci{1.218}{-5} & \sci{1.643}{-5}\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] 中位数取自五次运行的结果。C 阶段统计量不含继承的历史。
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+两阶段流程在全部 25 次运行中都实现了 $r_2\leq10^{-4}$，无论是在打磨过程中还是在终点处。每次运行都在第一个新增的 C 轮次就满足该阈值；此前五个算例原始阶段长度的中位数分别为 92、158、506、185 和 178 轮。在 C 阶段，20/25 次运行达到 $10^{-5}$，14/25 次最终低于该值（表~\ref{tab:multiseed-hits}）。14 节点结果的改善尤为明显：最佳 $r_2$ 的中位数下降约 12.7 倍（表~\ref{tab:multiseed-medians}），且每个种子都达到 $10^{-5}$ 量级。各种子的最小值范围为 \sci{1.055}{-5}--\sci{1.281}{-5}，最终残差为 \sci{1.474}{-5}--\sci{1.817}{-5}，最终参考成本差距为 $0.0027\%$--$0.0040\%$。这些数值在全部五个种子上都满足 $10^{-4}$ 准则，但仍高于更严格的 $10^{-5}$ 截断值。在 5 节点算例上，两个阶段都已达到较小的残差；C 阶段最佳值的中位数略高于原始阶段的中位数，说明收益因算例而异。
+
+另一个“从零开始执行 C”的对照实验使用相同的五个算例和种子、宽度 1、float64、仅按残差排序、固定 $\rho=4096$，以及采用原始收缩机制的自适应 QHD。在原有停止规则和 2000 轮上限下，其 25 次运行均未达到 $r_2\leq10^{-4}$。结合两阶段结果，这一比较支持将 C 用作由原始搜索初始化的打磨策略。
+
+一个范围更窄的诊断实验，在 14 节点种子 202 第 177 轮后冻结的检查点上提供了延续对照。策略 A 保留原始策略；B 将窗口宽度恢复为全局宽度的 $1/32$ 并暂停收缩；C 保持小窗口，同时改变排序方式并固定 $\rho=4096$。每种策略均增加 30 轮。A、B、C 的最佳 $r_2$ 分别为 \sci{3.587}{-4}、\sci{3.618}{-4} 和 \sci{1.274}{-5}。C 在新增的全部 30 轮中都满足 $10^{-4}$，而 A 和 B 始终高于该值；C 的最终残差为 \sci{1.817}{-5}。这一受控延续实验为“排序＋罚参数”的联合干预提供了局部证据，补充了五种子达到率研究。
+
+\subsection{三十节点可扩展性探索}
+30 节点研究在所测试的配置和计算预算下，将评估扩展到更大的模型。表~\ref{tab:30bus} 总结了三条存档轨迹和一个较新的延续诊断。与原始配置相比，可行性优先配置将最佳最大残差从 \sci{1.12}{-2} 降至 \sci{1.12}{-3}；一次检查点延续达到 \sci{9.56}{-4}。该延续是已有搜索历史的一部分，而非独立的重复实验。三者都仍高于 $10^{-4}$，因此其目标值描述的是不可行的候选点，而非已求解的 ACOPF 成本。
+
+\begin{table}[htbp]
+\centering
+\caption{30 节点可行性压力测试}
+\label{tab:30bus}
+\begin{threeparttable}
+\begin{tabular}{lrr}
+\toprule
+配置 & 目标 & 最佳 $\max|h|$\\
+\midrule
+原始宽度 1 & 15.886858 & \sci{1.117}{-2}\\
+可行性优先 & 26.189159 & \sci{1.120}{-3}\\
+检查点延续 & 26.455586 & \sci{9.562}{-4}\\
+\midrule
+\multicolumn{3}{c}{新检查点：最终目标与最终 $r_2$}\\
+\midrule
+A：原始排序 & 24.315669 & \sci{2.560}{-2}\\
+C：残差排序 & 24.316195 & \sci{2.560}{-2}\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] 存档行将选中的目标与最佳 $r_\infty$ 配对；新行将最终目标与最终 $r_2$ 配对。各配置及起始历史不同。
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+一个较新的 A/C 诊断从另一个种子 303 的 float64 检查点（第 328 轮后）出发，其历史最佳 $r_2=\sci{2.5574}{-2}$，且 $\rho=4096$ 已经生效。每次延续增加 30 轮。A 保留原有排序策略，C 改为仅按残差排序；两者都未达到 $r_2\leq10^{-4}$。新的 A/C 最佳 $r_2$ 分别为 \sci{2.55723}{-2} 和 \sci{2.55744}{-2}。两者都使用 $\rho=4096$，因此该诊断主要考察所选检查点上的候选排序。这些结果与存档的 $r_\infty$ 数值分开报告。
+
+结合此前的残差下降，这些结果有助于确定下一步的扩展实验：在跟踪各残差块的同时，改变搜索分辨率、精修分配和延续预算。在分辨率 25 下，348 个变量的模型在计入束宽之前就产生 8700 个逻辑自旋，因此资源分配是一个重要的实现问题。在所测试的配置和预算下，仍需进一步精修才能达到目标可行性容差。现有记录并不能证明资源限制是残差平台期的原因。较新诊断中约 $-18.7\%$ 的最终目标差距描述的是高于可行性阈值的候选点，仅作为诊断信息保留。
+
+\subsection{讨论}
+\label{sec:tps-discussion}
+\paragraph{二次接口确立了什么。}
+主要的方法学成果是将模型表示与非线性修正分离处理。直角坐标残差给出交流物理规律的显式多项式描述；残差线性化使提议目标成为二次函数；一元编码将该目标传递到有效的网格状态上。随后，非线性修正回到原始方程。这些阶段清楚地揭示了近似在何处引入、可行性在何处衡量。相对于一般的 QHD-ALM 框架~\cite{11250109}，本文的贡献在于这一面向 ACOPF 的具体构造及其经过评估的实现，而不在于单独使用增广拉格朗日方法或 SB。
+
+式~\eqref{eq:explicit-H} 的一个重要推论是：凸发电成本和正的近端权重使连续代理模型的 Hessian 正定，而外层 ACOPF 问题仍是非凸的。因此，现有证据并不要求离散内层引擎跳出非凸的二次代理模型：它的作用是在不断演化的外层方法中生成网格提议。在同一外层循环中使用带盒约束的连续二次求解器，是检验“编码＋SB”提议阶段是否带来增益的直接对照。罚参数延拓 TNC 比较回答的是更宽泛的流程层面问题，无法替代该对照。
+
+\paragraph{如何解读迭代达到情况。}
+迭代结果给出两项互补的发现。存档的混合方法达到主阈值所需的外层轮次少于基线所用的 TNC 优化步数，而两阶段流程在全部 25 次测试运行中都达到 $r_2\leq10^{-4}$。特别地，打磨使所有 9 节点和 14 节点运行都低于欧氏阈值，并在 14 节点上达到 $10^{-5}$ 量级的残差。首次达到和终点精度描述的是这些非单调轨迹的不同特征，$10^{-5}$ 处 20/25 与 14/25 的计数即说明了这一点。对比较效率的解读保留了各方法特定的更新定义：一个混合轮次包括 SB 搜索和 TNC 精修，两阶段的总轮次包括之前的原始搜索。
+
+束宽比较给出了第二个区分。保留更多状态扩大了提议集合，但在 14 节点研究中，宽度 5 和 10 仍停滞在主阈值之上。被精修的候选数有上限，精修预算并未随宽度成比例增长。这一结果与探索和连续修正之间的不平衡相符，但这些配置并不能单独证实这一解释。匹配精修预算的比较可将其与初始化、排序或驱动程序实现的影响区分开来。
+
+\paragraph{数值证据的适用范围。}
+现有证据结合了显式的模型到 Ising 构造、选定轨迹的比较，以及每个小算例上五个种子的可重复性。从零开始的 C 对照支持了先前搜索状态的重要性，单一检查点的 14 节点延续则支持了该状态下 C 联合干预的作用。若要在不同种子间进行因果归因，需要在原始策略下进行匹配的额外轮次延续；若要区分排序与罚参数的作用，则需分别独立改变两者。匹配的多种子纯连续 TNC 比较也尚待完成。因此，现有的成功计数刻画的是所测试的流程和种子，而存档的迭代比较仅适用于其原始配置。本报告将复用历史与独立试验分开，将目标值与同一迭代点的残差配对，并区分最佳达到值与最终可行性。
+
+%======================================================================
+\chapter{结论与未来工作}
+\label{ch:conclusion}
+%======================================================================
+\section{结论}
+本报告针对 ACOPF 构建了一套量子兼容的优化框架；ACOPF 的交流方程同样是潮流计算和状态估计的基础。工作着力解决以下共同挑战：将非线性交流等式约束交给二次型 Ising 求解器，从离散化候选解中恢复物理可行性，以及随着网络规模增长合理分配编码与搜索资源。
+
+本工作的第一部分研究面向 ACOPF 的 QHD。直角坐标残差与线性化增广拉格朗日方法相结合，在不引入仅用于二次化的变量的情况下生成二次 QHD 子问题；带残差触发搜索框收缩的多中心束通过 SB 后端对其采样。3 节点结果表明，仅凭解码后的粗粒度样本，即可在接近参考目标的同时将最大非线性残差降低约 \sci{7.7}{3} 倍；并且在固定罚参数 TNC 算法的平台期内，QHD-SB 仍在持续降低残差。由此，QHD-SB 可定位为寻求可行性的热启动生成器，以及经典求解器结果的独立交叉验证手段。
+
+第二部分将该方法扩展为显式的“ACOPF→二次型→Ising”构造。闭式代理模型系数、带排序罚项的一元编译器、基于原始残差的非线性 TNC 精修以及多状态原–对偶束，共同构成“提议–修正”流程。存档比较显示，相对于纯连续 TNC 基线，宽度 1 混合方法在阈值达到计数上表现更优；束宽研究则表明连续非线性修正是可行性恢复的核心组件。
+
+第三部分引入两阶段“搜索–打磨”流程。在 2 至 14 节点系统的 25 个算例–种子组合中，所有运行都达到并保持 $\|h\|_2\leq10^{-4}$，20 次在打磨中达到 $10^{-5}$，14 次最终低于该值。在 14 节点上，最佳欧氏残差的中位数改善约 12.7 倍，达到 \sci{1.218}{-5}。从零开始对照与检查点对照支持了分阶段设计的实用价值：原始搜索为侧重残差的打磨准备好了状态。
+
+第四部分考察可扩展性。显式的模型与编码维度量化了逻辑自旋数和稠密耦合成本随网络规模的增长；30 节点探索在可行性优先排序下将最佳最大残差降低了一个数量级，同时表明进一步的可行性精修是下一步扩展的目标。
+
+总体而言，结果表明，QHD 启发的工作流程可以通过显式且透明的二次接口与非线性交流网络模型相连接；将离散提议与原始模型修正相结合，可在所测试的系统上实现可重复的可行性恢复。该框架并不依赖不受限制的量子资源，而是围绕近期 Ising 求解器只接受二次形式这一接口限制进行设计，并使所有报告结果都与原始非线性方程直接对应。
+
+\section{未来工作}
+尽管所提框架展现出良好的结果，仍有若干重要方向有待进一步研究。核心方向之一是从经典 SB 执行过渡到量子硬件。可扩展的物理硬件可以用原生哈密顿演化和多样本生成取代模拟采样阶段。匹配预算的硬件研究应报告编码有效性、物理资源需求、墙钟时间或非线性函数评估次数、可行解比例以及样本间的差异，并采用与本工作相同的非线性残差检验。
+
+另一个重要方向是单独隔离离散提议阶段的贡献。在同一外层循环中使用带盒约束的连续二次求解器，可作为“编码＋SB”阶段的直接对照。多种子的组件对照、原始策略下的匹配延续、排序与罚参数的独立调整，以及不同束宽下匹配精修预算的比较，将进一步阐明所观察到的改善背后的机制。
+
+向更大规模网络扩展仍是优先事项。受控的 30 节点研究应在记录各残差块的同时，改变一元分辨率、候选精修分配、罚参数调度和延续长度，以便将搜索精度不足与模型条件数及排序效应区分开来。对束宽、收缩以及（L）ALM 参数的敏感性也应与这些资源选择一并刻画。
+
+此外，网络模型验证是更广泛解读结果的重要一步。应将针对具体支路的导纳、变压器变比、移相、平行支路、参考节点约定以及成本尺度与标准 ACOPF 实现进行比较，使残差阈值和目标差距能够被解读为标准算例的求解证明。
+
+所开发的交流残差与雅可比矩阵基础设施，也为本项目的另外两项任务奠定了基础。专用潮流求解器可以复用局部二次构造，采用给定的注入功率和相应的节点类型处理，并在多种运行条件下将求得的电压状态与成熟的潮流解进行比较。对于状态估计，带电压和网络约束的加权最小二乘量测目标是自然的扩展方向；量测雅可比矩阵、协方差加权、可观性和不良数据处理需要专门开发，验证时应在受控的噪声和数据缺失场景下评估估计误差。
+
+最后，长期目标是实现硬件化 QHD，用于求解困难的非凸 ACOPF 以及含离散控制的混合整数电网优化扩展。对相互分离的低能区域进行哈密顿探索，可能降低此类问题对初始化的敏感性；本文建立的显式二次接口为在连续网络变量之外纳入离散决策提供了途径。
+
+这些方向表明，尽管基于 QHD 的电力系统优化仍处于早期发展阶段，它为解决电力系统中的非线性和混合整数问题提供了灵活的基础。持续的进展将取决于量子算法设计、电力系统建模以及硬件与部署等实际因素的有机结合。
+
+\section{结束语}
+本报告表明，当设计同时兼顾 Ising 求解器只接受二次形式的接口限制和交流网络的物理规律时，ACOPF 可以有效地转化为量子兼容的二次优化问题。从粗粒度 QHD-SB 采样，到带连续修正的显式构造，再到两阶段打磨与可扩展性分析，这一演进体现了一条走向实用混合量子–经典电力系统优化的连贯发展路径。
+
+所提框架并不依赖不受限制的量子资源，而是围绕二次编码、有限一元分辨率以及采样阶段的经典执行等近期约束进行设计，同时始终在原始非线性方程上衡量可行性。这使本工作既契合量子计算发展的当前阶段，也为随着量子器件的进步而扩展到潮流计算、状态估计及基于硬件的研究奠定了基础。
+
+%======================================================================
+% 参考文献（与英文版相同，保持英文原文）
+%======================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\bibliographystyle{IEEEtran}
+\bibliography{../latex/references}
+
+\end{document}

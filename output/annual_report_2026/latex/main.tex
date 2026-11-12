@@ -1,0 +1,1027 @@
+% Compile with pdfLaTeX + BibTeX: pdflatex, bibtex, pdflatex, pdflatex.
+% Layout and writing structure follow the BNL AGM interim-report template:
+% report class, 12pt Computer Modern, A4 paper, 1in margins, one chapter per
+% study (Introduction / Problem Formulation / Methodology / Numerical Results),
+% booktabs tables with captions above, and an IEEE-style bibliography.
+% Chapter 3 is based on the QCE paper (QHD LALM ACOPF 2026 QCE/Final_version.tex);
+% Chapter 4 is based on the TPS manuscript (QHD LALM ACOPF 2026-clean/main.tex).
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{caption}
+\captionsetup[table]{position=top}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Annual Report 2026: Quantum Computing for Power Flow, Optimal Power Flow and State Estimation in Power Systems},
+  pdfauthor={Zhongqi Zhao}
+}
+
+% Scientific notation, e.g. \sci{4.2145}{-4}
+\newcommand{\sci}[2]{\ensuremath{#1\times10^{#2}}}
+\newcommand{\sq}{\mathrm{sq}}
+\setlength{\emergencystretch}{1.5em}
+% Prefer floats at the top of text pages over sparse float-only pages
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+
+\begin{document}
+
+%======================================================================
+% Title page
+%======================================================================
+\pagenumbering{Alph}
+\begin{titlepage}
+\centering
+\vspace*{0.3in}
+\includegraphics[width=2.5in]{figures/bnl_logo.png}\par
+\vspace{0.9in}
+{\Large\bfseries Annual Report 2026\footnote{This report covers research progress in 2026 through October 19, 2026.} for ``Quantum Computing for Power Flow, Optimal Power Flow and State Estimation in Power Systems''\par}
+\vspace{0.45in}
+Principal Investigator: Meng Yue\par
+\vspace{0.35in}
+Prepared for the U.S. DOE Office of Electricity\\
+Advanced Grid Modeling (AGM) Program\par
+\vspace{0.25in}
+Program Manager: Dr. Alireza Ghassemian\par
+\vfill
+By\par
+\vspace{0.1in}
+Zhongqi Zhao\par
+\vspace{0.3in}
+Interdisciplinary Science Department, Brookhaven National Laboratory\par
+\vfill
+October 19, 2026
+\end{titlepage}
+\pagenumbering{arabic}
+\setcounter{footnote}{0}
+
+%======================================================================
+% Executive summary
+%======================================================================
+\chapter*{Executive Summary}
+
+This work develops a quantum-compatible optimization framework for alternating-current optimal power flow (ACOPF), whose nonlinear AC network equations are shared with power flow and state estimation. The framework connects these equations to quadratic Ising and quadratic unconstrained binary optimization (QUBO) solvers through Quantum Hamiltonian Descent (QHD), while measuring feasibility on the original network model~\cite{zhao2026qce,zhao2026tps}.
+
+First, a QHD-based ACOPF approach is proposed, which is, to the best of our knowledge, the first application of QHD to ACOPF. A rectangular ACOPF residual model is combined with a linearized augmented Lagrangian method (LALM), so that each subproblem remains quadratic without quadratization-only variables, and the encoded subproblems are sampled by a simulated bifurcation (SB) backend within a residual-guided beam search. On a 3-bus case with a 775-variable QUBO, decoded coarse samples reduce the maximum nonlinear residual from 3.25 to \sci{4.21}{-4} without continuous post-processing, and an iteration-aligned comparison shows continued residual reduction during a plateau of a fixed-penalty truncated Newton (TNC) algorithm.
+
+Second, the framework is extended into an explicit ACOPF-to-quadratic-to-Ising construction with continuous nonlinear correction. Analytic residual linearization yields closed-form quadratic surrogate coefficients, a unary compiler maps them to valid Ising energies, bounded TNC refinement corrects decoded candidates on the original nonlinear augmented Lagrangian, and a multi-state primal--dual beam retains separate multipliers for each state. In an archived comparison on 2- to 14-bus cases, the width-1 hybrid reaches a maximum residual of $10^{-4}$ in 67, 103, 90, 66, and 67 outer rounds, versus 77, 131, 319, 559, and 463 optimizer steps for a continuous-only TNC baseline, counted in method-specific update units.
+
+Third, to improve late-stage feasibility, a two-stage search-and-polish procedure is introduced. After the original search, 30 residual-ranked polishing rounds with a fixed penalty are executed from the preserved primal--dual state. Across five test cases and five random seeds per case, all 25 runs attain and finish below a Euclidean residual of $10^{-4}$; 20 runs attain $10^{-5}$ during polishing, and 14 finish below it. On the 14-bus case, the median best Euclidean residual improves approximately 12.7-fold, from \sci{1.544}{-4} to \sci{1.218}{-5}.
+
+Finally, the scalability of the approach is examined on a 30-bus model, whose encoding requires 8700 logical spins at a common unary resolution. Feasibility-first ranking reduces the best maximum residual from \sci{1.12}{-2} to \sci{1.12}{-3}, identifying feasibility refinement and resource allocation as priorities for larger systems.
+
+Collectively, this work establishes a concrete and reproducible pathway from nonlinear AC network models to quantum-compatible quadratic optimization. All numerical results use classical SB execution, and the framework provides a foundation for hardware-based QHD studies and for power-flow and state-estimation extensions.
+
+%======================================================================
+% Contents and abbreviations
+%======================================================================
+\tableofcontents
+
+\section*{Abbreviations}
+\begin{tabular}{@{}ll@{}}
+ACOPF & Alternating-current optimal power flow\\
+ALM   & Augmented Lagrangian method\\
+CRF   & Continuous refinement\\
+DCOPF & Direct-current optimal power flow\\
+LALM  & Linearized augmented Lagrangian method\\
+NLP   & Nonlinear program\\
+QA    & Quantum annealing\\
+QHD   & Quantum Hamiltonian Descent\\
+QUBO  & Quadratic unconstrained binary optimization\\
+SB    & Simulated bifurcation\\
+TNC   & Truncated Newton method with bounds\\
+\end{tabular}
+
+%======================================================================
+\chapter{Introduction}
+\label{ch:intro}
+%======================================================================
+This chapter introduces the computational challenges of the nonlinear AC network equations that underlie power flow, optimal power flow, and state estimation. It motivates the use of quantum and quantum-inspired optimization, discusses the interface gap between nonlinear ACOPF and quadratic Ising solvers, and outlines the overall structure of this work.
+
+\section{Background and Motivation}
+Power flow, optimal power flow, and state estimation are closely related computational tasks in power-system operation. Power flow determines a network state consistent with specified injections and operating conditions. Optimal power flow selects an economical operating point subject to network physics and engineering limits. State estimation reconciles measurements with a network model to infer the operating state. All three tasks are built on the same nonlinear AC network equations, which makes the AC model a natural starting point for investigating quantum and quantum-inspired numerical methods.
+
+Among these tasks, ACOPF combines a continuous objective, nonlinear equality constraints, and bound restrictions. It computes a least-cost operating point satisfying AC network physics and operating limits, and it remains challenging because the feasible set is nonconvex, the equality constraints are tightly coupled, and a low objective value is meaningful only when feasibility is recovered. Classical solvers can converge to different stationary points under unfavorable initialization or merit parameters; discrete grid controls lead to mixed-integer nonlinear extensions; and larger networks increase the number of strongly coupled variables and constraints. Classical interior-point, sequential, decomposition, convex-relaxation, and related methods remain the practical baseline~\cite{zimmerman2011matpower,lavaei2012zero}, while new reformulations continue to investigate how AC network structure can be exposed to different optimization engines~\cite{barati2024global}.
+
+During 2026, the main completed technical effort of this project focused on ACOPF. This application allows both model encoding and the recovery of physical feasibility to be examined in one framework. The long-term objective is hardware-enabled QHD that can address difficult nonconvex ACOPF and mixed-integer grid-optimization extensions; scalable fault-tolerant hardware may enable Hamiltonian exploration of separated low-energy regions and reduce initialization sensitivity. The present work establishes the algorithmic pathway toward that objective.
+
+\section{Quantum Optimization for Power Systems}
+Quantum and quantum-inspired power-system optimization generally follows two routes. The first embeds a discrete planning or scheduling model directly in QUBO or Ising form. Hybrid quantum annealing has, for example, been studied for unit commitment and for decomposed data-center energy management~\cite{LING2025111121,zhao2023optimal}, and annealing-based formulations have been developed for combinatorial optimal power flow~\cite{morstyn2023annealing}. The second route accelerates numerical subroutines within a continuous optimizer. Quantum power-flow studies have combined fast-decoupled or Newton structure with quantum linear-system solvers~\cite{feng2021quantum,liu2024quantum}, and related optimal power flow studies embed quantum or quantum-inspired linear algebra within interior-point workflows for DCOPF and ACOPF~\cite{amani2023quantum,amani2023optimal,amani2024quantum,amani2025quantum}. These works provide useful algorithmic and resource analyses, while also documenting noise, data-loading, and circuit-depth limitations.
+
+QHD offers a third interface: a continuous objective is encoded as a potential term, and Hamiltonian dynamics is used to explore it~\cite{leng2023quantum}. Whereas quantum annealing (QA) has mainly been used for discrete or integer optimization through Ising and QUBO models, QHD shows how a QA-sampling-related workflow can be extended to continuous variables by encoding a Hamiltonian potential over discretized coordinate levels. QHDOPT supplies a software interface for such models~\cite{kushnir2024qhdopt}, and augmented-Lagrangian QHD (ALM-QHD) converts constrained nonlinear programs into a sequence of subproblems that can be executed by a simulated-bifurcation engine~\cite{11250109}. A resource analysis of this route, including power-network subproblems, indicates that practical fault-tolerant quantum execution remains beyond current hardware~\cite{wu2026benchmarking}.
+
+However, applying QHD to ACOPF introduces a concrete interface challenge. Near-term Ising and QUBO solvers act on binary or spin variables with pairwise interactions, whereas ACOPF contains continuous powers, voltages, and nonlinear equalities. Simply discretizing an augmented-Lagrangian objective does not resolve this mismatch: squaring a quadratic AC residual creates fourth-order terms. In addition, a low-energy discrete configuration must be interpreted in the original network model, because approximation and discretization can leave appreciable constraint violations. Addressing these challenges is critical for enabling quantum-compatible ACOPF under near-term hardware and software constraints.
+
+\section{Research Objectives and Contributions}
+This work aims to develop a QHD-based optimization framework for ACOPF, with emphasis on an explicit quadratic interface, recovery of nonlinear feasibility, and transparent evaluation on the original network equations. The development follows a progressive and structured approach.
+
+First, a QHD-based ACOPF approach is developed. Rectangular ACOPF residuals are handled by a linearized augmented Lagrangian method, the resulting quadratic subproblems are sampled by an SB backend within a multi-center beam, and the search box is contracted only after improvement of the original nonlinear residual~\cite{zhao2026qce}.
+
+Second, the approach is extended into a proposal-and-correction framework. The quadratic surrogate and its unary/Ising encoding are derived explicitly at the coefficient level, decoded candidates are corrected by nonlinear TNC refinement on the original residuals, and a multi-state primal--dual beam retains separate multipliers for each state~\cite{zhao2026tps}.
+
+Third, a two-stage search-and-polish procedure is introduced to address late-stage feasibility. Its repeatability is evaluated across five test cases and five random seeds per case, together with from-scratch and checkpoint controls~\cite{zhao2026tps,opf_archive}.
+
+Finally, the scalability of the framework is investigated through explicit model and encoding dimensions and a 30-bus exploration, which identifies feasibility refinement and resource allocation as the next scaling priorities.
+
+\section{Organization of the Work}
+The remainder of this work is organized as follows. Chapter~\ref{ch:prelim} introduces the theoretical background on ACOPF, Ising optimization, QHD, augmented Lagrangian methods, and simulated bifurcation. Chapter~\ref{ch:qce} presents the QHD-based ACOPF approach and its 3-bus demonstration. Chapter~\ref{ch:tps} develops the rectangular linearized-ALM framework with continuous refinement and reports the repeated-seed polishing and scalability studies. Finally, Chapter~\ref{ch:conclusion} provides concluding remarks and discusses future research directions, including dedicated power-flow and state-estimation extensions.
+
+%======================================================================
+\chapter{Preliminaries}
+\label{ch:prelim}
+%======================================================================
+This chapter introduces the fundamental concepts of AC optimal power flow, Ising-based optimization, and Quantum Hamiltonian Descent that are used throughout this report.
+
+\section{AC Optimal Power Flow}
+Consider a network with bus set $\mathcal N$, branch set $\mathcal E$, and generator set $\mathcal G$, where $\mathcal G_i$ denotes the generators at bus $i$. Let $V_i\angle\theta_i$ be the complex voltage at bus $i$, $\theta_{ij}=\theta_i-\theta_j$, and $Y=G+jB$ the bus-admittance matrix. In polar coordinates, a standard ACOPF problem can be written as
+\begin{subequations}\label{eq:polar-acopf}
+\begin{align}
+\min_{P_G,Q_G,V,\theta}\quad & \sum_{g\in\mathcal G} C_g(P_g)\\
+\text{s.t.}\quad & \sum_{g\in\mathcal G_i}P_g-P_i^D=\sum_{j\in\mathcal N}V_iV_j\bigl(G_{ij}\cos\theta_{ij}+B_{ij}\sin\theta_{ij}\bigr), && i\in\mathcal N,\\
+& \sum_{g\in\mathcal G_i}Q_g-Q_i^D=\sum_{j\in\mathcal N}V_iV_j\bigl(G_{ij}\sin\theta_{ij}-B_{ij}\cos\theta_{ij}\bigr), && i\in\mathcal N,\\
+& P_g^{\min}\le P_g\le P_g^{\max},\quad Q_g^{\min}\le Q_g\le Q_g^{\max}, && g\in\mathcal G,\\
+& V_i^{\min}\le V_i\le V_i^{\max}, && i\in\mathcal N,\\
+& |S_{ij}|\le S_{ij}^{\max}, && (i,j)\in\mathcal E,
+\end{align}
+\end{subequations}
+where $C_g$ is the generation cost, $P_i^D$ and $Q_i^D$ are the active and reactive demands, $S_{ij}$ is the apparent power flow on branch $(i,j)$, and the angle of the reference bus is fixed. The power-balance equations are nonlinear and nonconvex because they couple voltage magnitudes and trigonometric functions of angle differences.
+
+In the formulations used in this report, magnitude limits on voltages and apparent flows are imposed as bounds on auxiliary squared-magnitude variables. The problem then takes the compact form
+\begin{equation}
+\min_{x\in\mathcal X}\; f(x)\quad\text{subject to}\quad h(x)=0,
+\label{eq:compact-acopf}
+\end{equation}
+where $f$ is the generation-cost objective, $h$ collects the network equality residuals, and $\mathcal X=\{x:\underline x\le x\le\overline x\}$ is a box of engineering bounds.
+
+The same network model underlies the other two tasks considered in this project. Power flow solves the balance equations for specified injections and bus types without an economic objective. State estimation infers the operating state from a measurement vector $z$ by solving a weighted least-squares problem
+\begin{equation}
+\min_{x}\;\sum_{m}\frac{\bigl(z_m-h_m^{\rm meas}(x)\bigr)^2}{\sigma_m^2},
+\end{equation}
+where $h_m^{\rm meas}$ maps the state to the $m$-th measurement and $\sigma_m$ is its standard deviation. Methods that handle the nonlinear residuals of \eqref{eq:compact-acopf} therefore provide a basis for these related problems.
+
+\section{Rectangular Voltage Coordinates}
+In rectangular coordinates, each bus voltage is written as $V_i=V_i^R+jV_i^I$, where
+\begin{equation}
+V_i^R=V_i\cos\theta_i,\qquad V_i^I=V_i\sin\theta_i .
+\end{equation}
+With bus current injections $I_i^R+jI_i^I=\sum_j Y_{ij}(V_j^R+jV_j^I)$, the injected powers become
+\begin{equation}
+P_i^{\rm inj}=V_i^RI_i^R+V_i^II_i^I,\qquad Q_i^{\rm inj}=V_i^II_i^R-V_i^RI_i^I .
+\end{equation}
+The trigonometric products of the polar model are therefore replaced by bilinear products of voltage components, and squared voltage magnitudes become $(V_i^R)^2+(V_i^I)^2$. Introducing explicit branch-flow and squared-magnitude variables yields affine balance equations and quadratic constitutive residuals. This polynomial structure makes residual evaluation, analytic differentiation, and the construction of quadratic surrogates explicit, and it is the representation used in Chapters~\ref{ch:qce} and~\ref{ch:tps}.
+
+\section{Ising Models and QUBO}
+An Ising model assigns an energy to a vector of spins $s\in\{-1,+1\}^L$,
+\begin{equation}
+E(s)=\sum_{i<j}J_{ij}s_is_j+\sum_i h_is_i,
+\label{eq:ising}
+\end{equation}
+where $J_{ij}$ are pairwise couplings and $h_i$ are local fields. The equivalent QUBO form uses binary variables $b\in\{0,1\}^L$ and minimizes $b^TQb$; the two forms are related by $b_i=(1-s_i)/2$. Quantum annealers and Ising-type solvers search for low-energy configurations of \eqref{eq:ising}. Because only constant, linear, and pairwise terms are representable, a continuous optimization problem must be discretized and expressed as an objective of at most quadratic order before it can be submitted to such a solver.
+
+\section{Quantum Hamiltonian Descent}
+For a continuous objective $f(x)$, QHD evolves a normalized wavefunction $\Psi(x,t)$ over the search domain. Leng et al.\ derive this dynamics by quantizing a continuous-time description of classical gradient methods through a path-integral construction~\cite{leng2023quantum}. With $\hbar=1$, its governing equations can be written as
+\begin{align}
+i\,\partial_t\Psi(x,t)&=\widehat{\mathcal H}(t)\Psi(x,t),\label{eq:qhd-schrodinger}\\
+\widehat{\mathcal H}(t)&=a(t)\widehat K+b(t)\widehat V,\\
+\widehat K&=-\tfrac12\nabla^2,\qquad
+\widehat V\Psi=f(x)\Psi .
+\end{align}
+Here $a(t)$ and $b(t)$ are positive schedule functions, chosen so that $a(t)/b(t)\to0$ in the late-evolution regime. The kinetic operator couples spatial locations, while the potential operator represents objective values. Their changing relative weights govern exploration and localization. The original work describes kinetic, global-search, and descent phases; candidate points are obtained by position measurements with density $|\Psi(x,T)|^2$ at the final evolution parameter $T$~\cite{leng2023quantum}. Its convergence results require assumptions on the objective and schedules and sufficiently long evolution; they do not certify an arbitrary finite discretization or heuristic backend.
+
+A finite implementation represents the search domain on a grid. With $M$ points per coordinate in $d$ dimensions, the grid contains $M^d$ configurations. The sampled potential is diagonal, whereas a discretized kinetic operator couples grid states. A first-order split step has the form
+\begin{equation}
+U_j\approx
+e^{-i\delta t\,a(t_j)\widehat K_M}
+e^{-i\delta t\,b(t_j)\widehat V_M},
+\end{equation}
+where $U_j=U(t_{j+1},t_j)$ denotes the single-step propagator and $\delta t=t_{j+1}-t_j$ is an evolution increment. Grid resolution, evolution error, and encoding overhead are distinct considerations in the simulation and quantum-resource costs of QHD~\cite{wu2026benchmarking}, and the number of grid configurations is not itself a qubit count. QHDOPT provides a software interface that discretizes continuous variables, compiles the resulting problem for quantum or classical backends, and supports optional classical post-processing~\cite{kushnir2024qhdopt}.
+
+\section{Augmented Lagrangian Methods}
+For constraints $h(x)=0$ and bounds $x\in\mathcal X$, the augmented Lagrangian method (ALM) supplies a sequence of unconstrained potentials
+\begin{equation}
+\mathcal L_{\rho_k}(x,\lambda^k)
+=f(x)+(\lambda^k)^Th(x)+\tfrac{\rho_k}{2}\|h(x)\|_2^2,
+\label{eq:alm}
+\end{equation}
+where $\lambda^k$ is the multiplier vector and $\rho_k>0$ is the penalty weight. An inner solver approximately minimizes $\mathcal L_{\rho_k}$ over $\mathcal X$, and the outer loop updates the multipliers using the constraint violation,
+\begin{equation}
+\lambda^{k+1}=\lambda^k+\alpha_k h(x_{k+1}),
+\end{equation}
+with dual step size $\alpha_k$. Li et al.\ develop this QHD--ALM interface through QHDOPT, Ising encoding, and a classical SB backend with continuous post-processing~\cite{11250109}. This division assigns constraint coordination to ALM and candidate generation to the inner solver; an encoded low-energy state still requires an original-model feasibility check. For ACOPF, however, the quadratic AC residuals make the penalty term in \eqref{eq:alm} quartic, which motivates the linearized formulations developed in the following chapters.
+
+\section{Simulated Bifurcation}
+Simulated bifurcation (SB) is a quantum-inspired classical algorithm that searches for low-energy Ising configurations by evolving a network of nonlinear oscillators~\cite{goto2021highperformance}. Each spin $s_i$ is associated with a position $x_i$ and a momentum $y_i$. In the ballistic variant, the dynamics follow
+\begin{equation}
+\dot x_i=a_0y_i,\qquad
+\dot y_i=-\bigl[a_0-a(t)\bigr]x_i-c_0\,\frac{\partial E}{\partial x_i}(x),
+\end{equation}
+where the bifurcation parameter $a(t)$ is increased from zero to $a_0$, $c_0$ scales the coupling force, and inelastic walls keep $|x_i|\le1$. As $a(t)$ grows, each oscillator settles near one of two branches, and the spin configuration is read out as $s_i=\operatorname{sgn}(x_i)$. Many trajectories can be propagated in parallel, which makes SB well suited to sampling multiple low-energy candidates. In this report, SB is used through a Python implementation~\cite{Ageron_Simulated_Bifurcation_SB_2025} as a hardware-free simulator of the annealing-type sampling stage; it evolves classical solver variables rather than a quantum wavefunction.
+
+\section{Summary}
+This chapter introduced the ACOPF problem and its rectangular representation, Ising and QUBO models, Quantum Hamiltonian Descent, augmented Lagrangian methods, and simulated bifurcation. These concepts provide the general foundation for the QHD-based ACOPF methods developed in the following chapters.
+
+%======================================================================
+\chapter{Quantum Hamiltonian Descent for ACOPF}
+\label{ch:qce}
+%======================================================================
+This chapter presents the first stage of the framework, focusing on how ACOPF can be made acceptable to a QHD backend. A rectangular ACOPF residual model is combined with a linearized augmented Lagrangian method, and the resulting quadratic subproblems are sampled by a simulated bifurcation backend within a multi-center beam search.
+
+The proposed QHD-SB approach is demonstrated on a 3-bus case using decoded coarse samples only. It generates low-residual candidates with near-reference objective values, establishing the algorithmic pathway for the subsequent developments. The material in this chapter is based on~\cite{zhao2026qce}.
+
+\section{Introduction}
+\label{sec:qce-intro}
+ACOPF computes a least-cost operating point satisfying nonlinear AC network physics and operating limits. It remains challenging because the feasible set is nonconvex, equality constraints are tightly coupled, and low objective value is meaningful only when feasibility is recovered. Classical solvers can converge to different stationary points under unfavorable initialization or merit parameters, and classical interior-point, sequential, decomposition, convex-relaxation, and related methods remain the practical baseline, while new reformulations continue to improve robustness for difficult ACOPF instances~\cite{barati2024global}.
+
+Quantum and quantum-inspired optimization provide a complementary but still exploratory path. Prior quantum OPF studies embed linear solvers within Newton or interior-point methods: \cite{amani2023quantum,amani2023optimal,amani2024quantum} focus on DCOPF, while the ACOPF results in~\cite{amani2025quantum} vary across test settings, motivating alternatives that directly target nonlinear AC feasibility. Other power-system applications use quantum sampling for discrete coordination: hybrid Benders' decomposition generates multiple cuts for data-center energy management, while quantum-annealing decomposition maps unit-commitment subproblems to resource-reduced QUBOs~\cite{zhao2023optimal,LING2025111121}. However, most near-term solvers require quadratic Ising or QUBO-style energies, while ACOPF contains nonlinear residual equations. Reference~\cite{wu2026benchmarking} estimates gate resources for gate-based ALM-QHD on ACOPF-derived subproblems but does not implement an ACOPF solution.
+
+QHD shows how a QA-sampling-related workflow can be extended to continuous variables by encoding a Hamiltonian potential over discretized coordinate levels. Intuitively, QHD treats optimization as motion in an energy landscape: Hamiltonian dynamics provides an exploratory mechanism, while descent of the encoded potential guides samples toward low-energy candidates. Prior QHD and ALM-QHD studies establish the feasibility of Hamiltonian-descent ideas for continuous optimization, including generic ALM-transformed nonlinear programs (NLPs) and a Power-to-Hydrogen example, but they do not address the structured ACOPF equations~\cite{leng2023quantum,11250109}. This distinction matters because ACOPF couples power-balance, voltage, branch-flow, magnitude, and reference-bus residuals whose ALM penalties exceed the quadratic form required by Ising/QUBO backends.
+
+The core implementation issue is not only how to write ACOPF symbolically, but also how to make it acceptable to a QHD backend. Direct ALM penalties on nonlinear AC residuals create higher-order polynomial terms after squaring. In contrast, LALM linearizes residuals at each beam center, keeping the submitted objective in quasi-quadratic symbolic form and avoiding extra quadratization variables or a classical nonlinear post-processor. These symbolic quantities are implemented as SymPy expressions for the QHDOPT-style interface~\cite{kushnir2024qhdopt}. This keeps the binary encoding tied to the rectangular physical variables and the chosen unary resolution, rather than to auxiliary variables introduced only for quadratization.
+
+To bridge these gaps, this chapter develops a QHD-based ACOPF approach, which is, to the best of our knowledge, the first of its kind: rectangular residuals are handled by LALM, the subproblems are solved by QHD with an SB backend (QHD-SB), and returned coarse samples are evaluated without post-processing. Compared to the existing literature, the key contributions of this chapter are as follows:
+\begin{enumerate}
+\item Rectangular-voltage ACOPF residuals are constructed for symbolic LALM subproblem generation, so that each submitted QHD subproblem remains quadratic without quadratization-only variables.
+\item A coarse multi-center beam policy is defined that retains distinct low-energy QHD-SB samples, updates ALM parameters, and contracts the encoded search box only after improvement in the original nonlinear residual.
+\item Objective quality, nonlinear feasibility, and state/flow recovery are evaluated separately, and an iteration-aligned TNC comparison is added without claiming equal computational budget.
+\end{enumerate}
+Together, these elements distinguish objective matching from feasibility recovery and keep SB as a replaceable QUBO/Ising sampling backend rather than a hidden nonlinear post-processor. The remainder of this chapter is organized as follows. Section~\ref{sec:qce-formulation} provides the rectangular ACOPF formulation. The proposed LALM--QHD-SB algorithm is detailed in Section~\ref{sec:qce-method}. Section~\ref{sec:qce-results} shows the numerical results.
+
+\section{Problem Formulation}
+\label{sec:qce-formulation}
+Let $V_i=V_i^R+jV_i^I$ be the voltage at bus $i$, and let $Y=G+jB$ be the bus-admittance matrix. To avoid conflict with voltage notation, the scalar objective in this chapter is denoted by $\Phi(x)$. The rectangular ACOPF model is split into objective, transition definitions, residual equations, and box constraints:
+\begin{subequations}\label{eq:rect-acopf}
+\begin{equation}
+\label{eq:rect-acopf-objective}
+\begin{aligned}
+\textit{Objective:}\qquad
+&\min_x\quad \Phi(x)=\sum_{g\in\mathcal G} C_g(P_{Gg}), \\
+&x=[\mathbf P_G,\mathbf Q_G,\mathbf V^R,\mathbf V^I,\mathbf P,\mathbf Q,\mathbf W,\mathbf S^{\rm sq}],
+\end{aligned}
+\end{equation}
+\begin{equation}
+\label{eq:rect-acopf-transition}
+\begin{alignedat}{2}
+\textit{Transition:}\quad
+&I_i^R=\textstyle\sum_j(G_{ij}V_j^R-B_{ij}V_j^I), &\quad& i\in\mathcal N, \\
+&I_i^I=\textstyle\sum_j(B_{ij}V_j^R+G_{ij}V_j^I), && i\in\mathcal N, \\
+&P_i^{\rm inj}=V_i^R I_i^R+V_i^I I_i^I, && i\in\mathcal N, \\
+&Q_i^{\rm inj}=V_i^I I_i^R-V_i^R I_i^I, && i\in\mathcal N, \\
+&I_{ij}^R=g_{ij}(V_i^R-V_j^R)-b_{ij}(V_i^I-V_j^I), && (i,j)\in\mathcal E, \\
+&I_{ij}^I=b_{ij}(V_i^R-V_j^R)+g_{ij}(V_i^I-V_j^I), && (i,j)\in\mathcal E, \\
+&P_{ij}^{l}=V_i^R I_{ij}^R+V_i^I I_{ij}^I, && (i,j)\in\mathcal E, \\
+&Q_{ij}^{l}=V_i^I I_{ij}^R-V_i^R I_{ij}^I, && (i,j)\in\mathcal E,
+\end{alignedat}
+\end{equation}
+\begin{equation}
+\label{eq:rect-acopf-residual}
+\begin{alignedat}{2}
+\textit{Residual:}\quad
+&\textstyle\sum_{g\in\mathcal G_i}P_{Gg}-P_{D i}-P_i^{\rm inj}=0, &\quad& i\in\mathcal N, \\
+&\textstyle\sum_{g\in\mathcal G_i}Q_{Gg}-Q_{D i}-Q_i^{\rm inj}=0, && i\in\mathcal N, \\
+&P_{ij}-P_{ij}^{l}=0,\quad Q_{ij}-Q_{ij}^{l}=0, && (i,j)\in\mathcal E, \\
+&W_i-(V_i^R)^2-(V_i^I)^2=0, && i\in\mathcal N, \\
+&S_{ij}^{\rm sq}-P_{ij}^2-Q_{ij}^2=0, && (i,j)\in\mathcal E, \\
+&V_{i_0}^R=V^{\rm ref},\quad V_{i_0}^I=0, &&
+\end{alignedat}
+\end{equation}
+\begin{equation}
+\label{eq:rect-acopf-box}
+\begin{alignedat}{2}
+\textit{Box:}\quad
+& P_{Gg}\in\bigl[P_{Gg}^{\min}, P_{Gg}^{\max}\bigr],\quad Q_{Gg} \in \bigl[Q_{Gg}^{\min}, Q_{Gg}^{\max}\bigr], &\quad& g\in\mathcal G, \\
+&W_i \in  \bigl[W_i^{\min}, W_i^{\max}\bigr], && i\in\mathcal N, \\
+&S_{ij}^{\rm sq}\in\bigl[0, (S_{ij}^{\max})^2\bigr], && (i,j)\in\mathcal E.
+\end{alignedat}
+\end{equation}
+\end{subequations}
+
+Here $i,j\in\mathcal N$, $(i,j)\in\mathcal E$, and $g\in\mathcal G$ index buses, directed branches, and generators; $\mathcal G_i$ is the generator set at bus $i$. Superscripts $R$, $I$, ${\rm inj}$, $l$, and ${\rm sq}$ denote real, imaginary, injected, branch-flow, and squared-magnitude quantities. The vectors collect generator outputs, voltages, branch flows, squared voltage magnitudes, and squared apparent-flow magnitudes. Generator cost is $C_g(P_{Gg})=c_{2g}P_{Gg}^2+c_{1g}P_{Gg}+c_{0g}$, and $i_0$ is the reference bus. Equations~\eqref{eq:rect-acopf-transition} define algebraic intermediates, Equations~\eqref{eq:rect-acopf-residual} define $h(x)$, and Equations~\eqref{eq:rect-acopf-box} define $X=[\ell,u]$. Final validation always uses these original nonlinear residuals and physical bounds.
+
+\section{LALM--QHD-SB Algorithm for ACOPF}
+\label{sec:qce-method}
+This section presents the proposed algorithm. We first construct the linearized augmented Lagrangian subproblem, then describe the coarse-only implementation and its QUBO dimension, and finally detail the multi-center beam search with residual-triggered box contraction.
+
+\subsection{Linearized Augmented Lagrangian Subproblem}
+Because QHDOPT~\cite{kushnir2024qhdopt} accepts only quasi-quadratic symbolic objectives, LALM affine-linearizes $h(x)$; direct ALM would square nonlinear residuals and create terms beyond that limit. Thus, for each beam center $\bar x$, the implementation builds
+\begin{equation}
+\min_{x\in X_k}\; \Phi(x)+\lambda^T\hat h_{\bar x}(x) +\frac{\rho}{2}\|\hat h_{\bar x}(x)\|_2^2+\frac{\mu}{2}\|x-\bar x\|_2^2,
+\label{eq:lalm}
+\end{equation}
+where $\bar x$ is the current beam-center point, $J(\bar x)=\nabla h(\bar x)$ is the residual Jacobian there, and $\hat h_{\bar x}(x)=h(\bar x)+J(\bar x)(x-\bar x)$ is the affine residual approximation. The vector $\lambda$ contains current Lagrange multipliers, $\rho>0$ is the ALM penalty weight, and $\mu>0$ is the proximal weight. Since $\hat h_{\bar x}$ is affine and $\Phi$ is quadratic, Equation~\eqref{eq:lalm} remains quasi-quadratic and is compatible with the QHDOPT-style symbolic interface. The proximal term limits large displacements from the linearization center, while the multiplier and penalty terms transfer feasibility information across iterations.
+
+The submitted box $X_k=[\ell_k,u_k]$ is distinct from the original ACOPF box $X$: $X$ defines the engineering problem, whereas $X_k$ is the moving numerical search box used to allocate finite unary resolution. Early $X_k$ values permit broad exploration; after residual improvements, $X_k$ contracts around promising points so the same resolution represents a smaller physical region. This is a continuation strategy, not a relaxation of the model.
+
+\subsection{Coarse-Only Implementation and QUBO Dimension}
+The implementation is intentionally coarse-only. Although truncated Newton (TNC) and Interior Point OPTimizer (IPOPT) routines exist for ablation, this experiment disables continuous refinement and QHD post-processing, so reported values come directly from decoded coarse QHD-SB samples.
+
+The QUBO dimension is determined by the rectangular variable count. With $n_G$ generators, $n_B$ buses, $n_L$ physical lines, and $n_A=2n_L$ directed arcs,
+\begin{equation}
+d=2n_G+3n_B+3n_A=2n_G+3n_B+6n_L.
+\end{equation}
+For example, if $n_G=2$, $n_B=3$, and $n_L=3$, then $d=31$. With unary resolution $r=25$, each QHD-SB subproblem has $rd=775$ logical spins, equivalently a 775-variable QUBO.
+
+\subsection{Multi-Center Beam and Search-Box Contraction}
+The outer loop initializes a multi-center beam at $x_0$. For each $\bar x\in\mathcal B_k$, SB samples Equation~\eqref{eq:lalm}; up to $N$ distinct low-LALM-energy samples enter a global pool of at most $N^2$ candidates. Duplicate keys omit fixed reference-bus coordinates. A second energy filter forms $\mathcal B_{k+1}$, while its lowest-original-objective member becomes the representative for reporting, multiplier updates, residual tests, and possible contraction. This separation preserves multiple candidate centers without claiming that duplicate filtering alone establishes cross-basin diversity. The complete procedure is summarized in Algorithm~\ref{alg:lalm-qhd-sb}.
+
+\begin{algorithm}[tb]
+\caption{LALM--QHD-SB Beam Search for ACOPF}
+\label{alg:lalm-qhd-sb}
+\begin{algorithmic}[1]
+\Require ACOPF data, original box $X$, initial point $x_0$, beam width $N$, multipliers $\lambda^0$, penalty and dual-step parameters $\rho_0,\alpha_0$, proximal weight $\mu$, unary resolution $r$, termination parameters $\varepsilon_{\rm feas},T_{\rm stag},K_{\max}$, and SB/QHD settings.
+\Ensure Best recorded ACOPF candidate and objective/residual diagnostics.
+\State Build rectangular residuals $h(x)$, objective $\Phi(x)$, ordered variables, and analytic Jacobian $J(x)$.
+\State Initialize QHD box $X_0\gets X$ and beam $\mathcal B_0\gets\{x_0\}$.
+\While{$\varepsilon_{\rm feas}$, $T_{\rm stag}$, and $K_{\max}$ are not reached}
+    \State $\mathcal P\gets\emptyset$.
+    \ForAll{$\bar x\in\mathcal B_k$}
+        \State Evaluate $h(\bar x)$ and $J(\bar x)$, and set $\hat h_{\bar x}(x)\gets h(\bar x)+J(\bar x)(x-\bar x)$.
+        \State Build the quadratic LALM objective in Equation~\eqref{eq:lalm} over $x\in X_k$.
+        \State Unary-encode variables and submit the encoded QHD subproblem to SB.
+        \State Decode all returned samples and evaluate their LALM energies.
+        \State Add up to $N$ distinct lowest-LALM-energy local samples to $\mathcal P$.
+    \EndFor
+    \State Construct $\mathcal B_{k+1}$ from up to $N$ distinct lowest-LALM-energy samples in $\mathcal P$.
+    \State Select the representative $x_{k+1}\in\mathcal B_{k+1}$ with the lowest original objective.
+    \State Evaluate true nonlinear residuals $h(x_{k+1})$ and objective $\Phi(x_{k+1})$.
+    \State Update multipliers, adapt $\alpha$ and $\rho$, and record the best residual diagnostics.
+    \If{the true nonlinear residual improves}
+        \State Contract $X_{k+1}$ around $x_{k+1}$ subject to the minimum-width rule.
+    \Else
+        \State $X_{k+1}\gets X_k$.
+    \EndIf
+\EndWhile
+\State \Return best recorded ACOPF candidate and diagnostics.
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:lalm-qhd-sb} terminates at the feasibility tolerance, stagnation window, or iteration limit. It applies $\lambda^{k+1}=\lambda^k+\alpha_k h(x_{k+1})$, with $\alpha_k$ and $\rho_k$ adapted according to nonlinear-residual progress. Each accepted contraction is centered at the representative, reduces local spacing by $\gamma_X$ down to the $\epsilon_X$ floor, and preserves fixed reference-voltage bounds. Thus the same encoded levels provide broader early coverage and finer later resolution; using the original residual as the trigger prevents local LALM energy from narrowing the box prematurely.
+
+\section{Numerical Results}
+\label{sec:qce-results}
+This section validates the algorithmic feasibility of the proposed QHD-SB workflow on a 3-bus case. We first define the evaluation metrics and the simulation setup, and then examine objective matching, nonlinear feasibility, the comparison with TNC, and the search-box behavior.
+
+\subsection{Evaluation Metrics}
+Algorithm~\ref{alg:lalm-qhd-sb} is evaluated with the original Equations~\eqref{eq:rect-acopf}, not the linearized LALM model used inside each QHD-SB call. This distinction is essential because a coarse sample can have low LALM energy while still violating nonlinear power-flow constraints. Each iteration therefore decodes the selected sample, substitutes it into $h(x)$, and records
+\begin{equation}
+r_\infty(x)=\max_i |h_i(x)|,\qquad r_2(x)=\|h(x)\|_2 .
+\label{eq:qce-residuals}
+\end{equation}
+These residuals capture complementary failure modes: worst individual equality violation and aggregate feasibility recovery across balance, flow, magnitude, and reference-bus equations.
+
+Objective quality is reported as a percentage gap relative to the standard reference objective $\Phi_{\rm ref}$,
+\begin{equation}
+{\rm gap}(x)=100\,\frac{\Phi(x)-\Phi_{\rm ref}}{|\Phi_{\rm ref}|}.
+\end{equation}
+For infeasible points, a small or negative gap may indicate under-generation or equation violations, so the gap is interpreted together with load recovery and nonlinear residuals. The distance panel reports a combined state/flow distance to a reference ACOPF solution, and box contraction reports the physical-width fraction represented by the fixed unary levels.
+
+The four diagnostics serve different purposes. Objective gap measures economic agreement only, whereas $r_2$ and $r_\infty$ test aggregate and worst-equation feasibility. The combined distance indicates recovery of the reference bus-state and branch-flow pattern, and the bound-width trace shows how much physical range is represented by the fixed unary levels. These quantities need not attain their minima at the same iteration. Separate objective-best, residual-best, and distance-best records are therefore retained rather than reporting one point as uniformly best.
+
+\subsection{Simulation Setup}
+The MATPOWER-style 3-bus experiment~\cite{zimmerman2011matpower} uses the settings summarized in Table~\ref{tab:qce-settings}, with SB executed through a Python implementation~\cite{Ageron_Simulated_Bifurcation_SB_2025}. The 31 physical variables yield a 775-variable QUBO.
+
+\begin{table}[htbp]
+\centering
+\caption{Settings of the 3-Bus QHD-SB Experiment}
+\label{tab:qce-settings}
+\begin{tabular}{lc}
+\toprule
+Setting & Value\\
+\midrule
+Continuous variables $d$ & 31\\
+Unary resolution $r$ & 25\\
+Logical spins (QUBO variables) & 775\\
+Beam width $N$ & 10\\
+SB agents & 1,024\\
+Contraction factor $\gamma_X$ & 0.9\\
+Minimum-width fraction $\epsilon_X$ & 0.01\\
+Continuous refinement / post-processing & Disabled\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the comparison in Fig.~\ref{fig:qce-diagnostics}, TNC and QHD-SB are reevaluated with the same physical objective and original residual $h(x)$. TNC follows a continuous fixed-penalty merit function, whereas QHD-SB samples changing LALM models; consequently, the horizontal axis compares algorithm evolution and stagnation behavior, not equal wall-clock time or equal function-evaluation cost. One TNC iteration evaluates a continuous merit model, while one QHD-SB iteration constructs and samples several center-dependent LALM subproblems. Iteration alignment nevertheless exposes plateaus and residual trends under a common physical reevaluation.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/qce_tnc_panel_1.png}\\[-2pt]
+{\small (a) Objective difference and load supplied}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/qce_tnc_panel_2.png}\\[-2pt]
+{\small (b) Distance to reference solution}
+\end{minipage}\\[8pt]
+\begin{minipage}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/qce_tnc_panel_3.png}\\[-2pt]
+{\small (c) Nonlinear constraint residuals}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/qce_tnc_panel_4.png}\\[-2pt]
+{\small (d) QHD-SB search-box contraction}
+\end{minipage}
+\caption{3-bus QHD-SB and TNC approaches: objective difference and active load supplied, distance to the reference solution, nonlinear residuals, and QHD-SB search-box contraction. All quantities are reevaluated with the original nonlinear equations.}
+\label{fig:qce-diagnostics}
+\end{figure}
+
+\subsection{Objective Matching and Load Recovery}
+Fig.~\ref{fig:qce-diagnostics}(a) shows that objective matching and feasibility recovery occur at different rates. QHD-SB begins with zero-generation coarse samples, but active load enters the $5\%$, $1\%$, $0.1\%$, and $0.01\%$ bands by iterations 11, 19, 55, and 89, respectively, and reaches $99.948\%$ at the final point. Its closest objective match occurs at iteration 143 with a $-0.0169\%$ gap, but the associated residuals remain $r_\infty=\sci{3.34}{-3}$ and $r_2=\sci{5.29}{-3}$. Hence objective difference is interpreted together with the residual panels.
+
+\subsection{State Recovery and Nonlinear Feasibility}
+Figs.~\ref{fig:qce-diagnostics}(b) and (c) measure state/flow recovery and original nonlinear feasibility. The best combined distance is \sci{2.64}{-3} at iteration 84. QHD-SB reduces $r_\infty$ below $10^{-2}$ at iteration 90 and below $10^{-3}$ at iteration 215. Residual improvement continues until approximately iteration 248, well after the minimum box width is reached, which supports a two-stage interpretation: the early beam identifies a low-cost region, and later samples spend the available unary resolution on nonlinear feasibility recovery within that region.
+
+The best $r_2$ point occurs at iteration 247 with $r_2=\sci{7.28}{-4}$, $r_\infty=\sci{4.78}{-4}$, and a $-0.099\%$ objective gap. These distinct iterations confirm that objective matching, aggregate feasibility, and worst-equation feasibility should be reported separately. Across the full run, the best coarse samples reduce $r_\infty$ from $3.25$ to \sci{4.21}{-4}, $r_2$ from $4.12$ to \sci{8.49}{-4}, and the combined distance by approximately \sci{1.9}{2}. The corresponding reduction factors for $r_\infty$ and $r_2$ are approximately \sci{7.7}{3} and \sci{4.9}{3}. Because the algorithm contains only decoded coarse samples, these improvements reflect the QHD-SB beam and contraction policy rather than a hidden nonlinear post-processor.
+
+\subsection{Comparison with Truncated Newton}
+Across the objective and residual panels over the common first 230 iterations, the TNC algorithm under the fixed-penalty setting remains near objective $0.2505$, $r_2=\sci{5.3}{-2}$, and $r_\infty=\sci{1.8}{-2}$ for approximately 180 iterations under $\rho=10^2$. QHD-SB continues nonmonotonic residual reduction over the same iteration range, reaching $r_2=\sci{2.60}{-3}$ by iteration 150. At the comparison endpoint, TNC reaches objective $0.5289$ and $r_2=\sci{5.32}{-4}$, while QHD-SB reaches objective $0.5355$ and $r_2=\sci{8.68}{-4}$. This observation highlights the potential of QHD-SB as a candidate-generation stage before high-accuracy continuous refinement.
+
+The comparison is diagnostic rather than a speed benchmark. A matched-budget study would additionally require wall-clock time or nonlinear-function evaluations, repeated initializations, feasible-solution rates, and variability across SB samples.
+
+\subsection{Search-Box Contraction and Discussion}
+Fig.~\ref{fig:qce-diagnostics}(d) shows that the QHD box reaches its $1\%$ minimum-width fraction at iteration 75, while residuals continue improving afterward. The QHD-SB approach therefore shifts from broad coordinate coverage to finer sampling within a retained low-cost region.
+
+The ordering of the diagnostics explains why objective value alone is insufficient. Active-load recovery enters the $5\%$, $1\%$, $0.1\%$, and $0.01\%$ bands at iterations 11, 19, 55, and 89, while the closest objective match occurs later with small residuals. Conversely, the best-residual point has a slightly negative objective gap. Thus the QHD-SB algorithm first recovers the operating region and then reallocates resolution toward the coupled nonlinear equations; the objective-best sample can be interpreted as a near-optimal, near-AC-feasible warm-start candidate for high-accuracy refinement.
+
+Overall, the 3-bus study is a coarse-grid proof of concept using SB as a hardware-free simulator of the quantum-annealing sampling stage. Sustained residual reduction supports the potential of QHD-SB as a feasibility-seeking candidate generator and as an independent cross-check for classical-solver solutions. Scalable quantum hardware could replace the simulated sampling stage with native Hamiltonian evolution and multi-sample generation, extending the potential for robustness, coverage, runtime, and network scaling in matched-budget hardware studies. The remaining coarse-grid residuals also motivate the continuous correction developed in Chapter~\ref{ch:tps}.
+
+%======================================================================
+\chapter{Rectangular ACOPF via Linearized ALM and QHD-Inspired Simulated Bifurcation}
+\label{ch:tps}
+%======================================================================
+This chapter extends the QHD-SB approach of Chapter~\ref{ch:qce} into a complete proposal-and-correction framework. The quadratic surrogate is derived explicitly at the coefficient level, decoded candidates are corrected by nonlinear TNC refinement on the original residuals, and a multi-state primal--dual beam retains separate multipliers for each state.
+
+A two-stage search-and-polish procedure is then evaluated across five test cases and five random seeds per case, and a 30-bus study examines scalability. The material in this chapter is based on~\cite{zhao2026tps}.
+
+\section{Introduction}
+\label{sec:tps-intro}
+Embedding ACOPF in an Ising solver requires a tractable discrete subproblem and reliable nonlinear feasibility recovery. ACOPF determines a generation schedule that minimizes operating cost while satisfying nonlinear network equations and engineering limits, and its nonconvex feasible set makes the relation between objective reduction and physical feasibility central to solver design. Established numerical tools and relaxation methods provide classical solution and bounding approaches~\cite{zimmerman2011matpower,lavaei2012zero}; alternative reformulations, such as a recent linear constrained quadratic programming (LCQP) route to global search, continue to investigate how AC network structure can be exposed to different optimization engines~\cite{barati2024global}.
+
+Ising-based optimization introduces an additional modeling requirement. The solver acts on binary or spin variables with pairwise interactions, whereas ACOPF contains continuous powers, voltages, and nonlinear equalities. Simply discretizing an augmented-Lagrangian objective does not resolve this mismatch, because squaring a quadratic AC residual creates fourth-order terms. A low-energy discrete configuration must also be interpreted in the original network model, because approximation and discretization can leave appreciable constraint violations.
+
+Quantum and quantum-inspired power-system optimization generally follows two routes: discrete planning or scheduling models embedded directly in QUBO/Ising form~\cite{LING2025111121,zhao2023optimal}, and quantum or quantum-inspired linear algebra that accelerates numerical subroutines within power-flow and interior-point OPF workflows~\cite{feng2021quantum,liu2024quantum,amani2023quantum,amani2023optimal,amani2024quantum,amani2025quantum}. Annealing-based combinatorial OPF formulations provide a closer QUBO precedent, but address a different discrete subproblem~\cite{morstyn2023annealing}. QHD offers a third interface~\cite{leng2023quantum}: QHDOPT supplies a software interface for such models~\cite{kushnir2024qhdopt}, and augmented-Lagrangian QHD converts constrained nonlinear programs into a sequence of subproblems that can be executed by a simulated-bifurcation engine~\cite{11250109}. Resource analysis of this route indicates that practical fault-tolerant quantum execution remains beyond current hardware~\cite{wu2026benchmarking}. Accordingly, the present experiments use a classical SB backend and make no hardware-speedup claim.
+
+The unresolved interface question is how to expose the nonlinear AC equations to a quadratic QHD/Ising inner solver without losing the ability to evaluate feasibility on the original model. The approach in this chapter keeps an explicit rectangular ACOPF residual vector, linearizes it analytically inside a proximal ALM step, and evaluates every decoded candidate with the original nonlinear residuals. An SB backend generates discrete proposals; a bounded TNC method refines them using the original nonlinear residuals. Multipliers are updated from the corrected point, and local box contraction changes the proposal grid without restricting the continuous correction to that grid. The scientific question is how this combination behaves as a feasibility-seeking ACOPF procedure: whether it reaches useful residual thresholds, how the discrete and continuous stages differ, and whether retaining more primal--dual states improves the trajectory.
+
+Compared to the existing literature, the key contributions of this chapter are as follows:
+\begin{enumerate}
+\item An explicit construction from rectangular ACOPF residuals to quadratic surrogate coefficients and valid unary/Ising energies is developed, with original-model residual checks throughout.
+\item A proposal-and-correction implementation is proposed that combines SB search, nonlinear TNC refinement, local grid contraction, and a beam whose states retain separate multipliers.
+\item A case-based evaluation of feasibility, objective quality, and threshold-crossing iterations is conducted, including a continuous-only TNC comparison, a 25-run two-stage polishing study with a from-scratch control, 14-bus diagnostics, and a 30-bus scalability exploration.
+\end{enumerate}
+These contributions specialize existing QHD and augmented-Lagrangian ideas to a concrete ACOPF interface; QHD, SB, and continuous refinement are established components, and their coupling and ACOPF behavior are the subject of this chapter. The remainder of this chapter is organized as follows. Section~\ref{sec:tps-formulation} formulates the rectangular residual model. The proposed method is detailed in Section~\ref{sec:tps-method}. Section~\ref{sec:tps-results} presents the numerical results, and Section~\ref{sec:tps-discussion} discusses their scope.
+
+\section{Problem Formulation}
+\label{sec:tps-formulation}
+\subsection{Why Rectangular Residuals}
+In polar coordinates, network power equations contain products such as $V_iV_j\cos(\theta_i-\theta_j)$ and $V_iV_j\sin(\theta_i-\theta_j)$. The exact rectangular coordinate change replaces these factors by bilinear products of voltage components. Introducing explicit branch-flow and squared-magnitude variables then gives affine balance equations and quadratic constitutive residuals. This polynomial structure makes residual evaluation, analytic differentiation, and surrogate assembly explicit.
+
+Rectangular coordinates alone do not make the full augmented Lagrangian quadratic. For a quadratic residual $h_j(x)$, its squared penalty $h_j(x)^2$ is generally quartic. The decisive step is to linearize the residual vector before constructing the penalty. With a quadratic generation cost, the resulting objective has only constant, linear, and pairwise terms, as required by the selected unary-to-Ising compilation path.
+
+The same first-order construction could be applied to differentiable polar residuals. We therefore do not assume that rectangular coordinates produce a better local approximation or a faster optimizer. Their role here is to provide an exact polynomial residual representation and a transparent coefficient map. The subsequent experiments evaluate this implemented route; a matched coordinate-system comparison remains outside their scope.
+
+\subsection{Direct Rectangular Residual Model}
+Let $\mathcal N$ be buses, $\mathcal A$ directed line arcs, $\mathcal G_i$ generators at bus $i$, and $\mathcal A_i^{\mathrm{out}}$ outgoing arcs from bus $i$. This section defines the direct rectangular residual model used in the pipeline. The equations below define the implemented benchmark model; the network data follow MATPOWER-style conventions, but the branch equations are not asserted to reproduce the full MATPOWER model.
+
+The vector $x$ denotes a generic primal ACOPF decision vector, and $x_R$ denotes the ordered rectangular ACOPF vector used in this chapter. Lower and upper engineering bounds are denoted by $\underline{x}$ and $\overline{x}$, and the feasible box is $\mathcal X=\{x: \underline{x}\leq x\leq\overline{x}\}$. For a generator $g$ connected to a generator bus, $P_g$ and $Q_g$ are active and reactive generation, while $a_g$, $b_g$, and $c_g$ are quadratic cost coefficients. For a load bus $i$, $P_i^D$ and $Q_i^D$ are active and reactive demand; these quantities are zero when no load is present at the bus. For directed arc $a=(i,j)$, $P_a$ and $Q_a$ are directed active/reactive line-flow variables, $S_a^{\sq}$ is squared apparent line flow, $G_{ij}$ and $B_{ij}$ are conductance and susceptance entries, and $b_a$ is the line-charging parameter. The residual symbols $c^P$, $c^Q$, $c^{P,f}$, $c^{Q,f}$, $c^V$, $c^S$, and $c^{\mathrm{ref}}$ denote active-balance, reactive-balance, active-flow, reactive-flow, voltage-magnitude, apparent-flow, and reference-bus residual blocks, respectively.
+
+The model uses the quadratic generation-cost objective
+\begin{equation}
+    f(x)=\sum_{g\in\mathcal G}(a_gP_g^2+b_gP_g+c_g),
+\end{equation}
+and imposes engineering limits as the box set $\mathcal X$. The ordered primal vector is
+\begin{equation}
+x_R=(P_G,Q_G,V^R,V^I,V^{\sq},P_{\mathcal A},Q_{\mathcal A},S_{\mathcal A}^{\sq}),
+\end{equation}
+where $P_G$ and $Q_G$ are active and reactive generation variables, $V^R$ and $V^I$ are voltage components, $V^{\sq}$ is an auxiliary squared voltage magnitude, $P_{\mathcal A}$ and $Q_{\mathcal A}$ are directed line active/reactive power-flow variables, and $S_{\mathcal A}^{\sq}$ is an auxiliary squared apparent line-flow variable.
+
+For bus $i$, the P/Q generation-balance residuals are affine in generation and line-flow variables:
+\begin{align}
+c_i^P(x_R)&=\sum_{g\in\mathcal G_i}P_g-P_i^D
+           -\sum_{a\in\mathcal A_i^{\mathrm{out}}}P_a,\\
+c_i^Q(x_R)&=\sum_{g\in\mathcal G_i}Q_g-Q_i^D
+           -\sum_{a\in\mathcal A_i^{\mathrm{out}}}Q_a .
+\end{align}
+For a directed line arc $a=(i,j)$, define
+\begin{equation}
+\nu_i=(V_i^R)^2+(V_i^I)^2,\qquad
+R_{ij}=V_i^RV_j^R+V_i^IV_j^I,\qquad
+T_{ij}=V_i^IV_j^R-V_i^RV_j^I .
+\end{equation}
+Using rectangular branch-flow equations, the active/reactive line power-flow residuals are
+\begin{align}
+c_a^{P,f}(x_R)&=P_a-\bigl(-G_{ij}\nu_i+G_{ij}R_{ij}+B_{ij}T_{ij}\bigr),\\
+c_a^{Q,f}(x_R)&=Q_a-\bigl((B_{ij}-b_a)\nu_i-B_{ij}R_{ij}+G_{ij}T_{ij}\bigr),
+\end{align}
+where $G_{ij}$ and $B_{ij}$ are network-admittance entries and $b_a$ is the line charging term in the branch model. Thus the polar trigonometric equations are replaced by bilinear polynomial line power-flow constraints plus affine P/Q generation-balance constraints. The remaining auxiliary residuals are
+\begin{align}
+c_i^V(x_R)&=V_i^{\sq}-\left((V_i^R)^2+(V_i^I)^2\right),\\
+c_a^S(x_R)&=S_a^{\sq}-(P_a^2+Q_a^2),\\
+c^{\mathrm{ref}}(x_R)&=\left[V_{i_0}^I,\;V_{i_0}^R-1\right]^T,
+\end{align}
+where $i_0$ is the reference bus. This convention fixes both reference components, including voltage magnitude at 1~p.u.; it is stronger than fixing the reference angle alone. The full direct-rectangular residual vector is ordered as
+\begin{equation}
+    h_R(x_R)=\left[c^P,c^Q,(c_a^{P,f},c_a^{Q,f})_{a\in\mathcal A},c^V,c^S,c^{\mathrm{ref}}\right]^T .
+\end{equation}
+
+The branch expressions use off-diagonal network-admittance entries. For general non-unit transformer taps, phase shifts, or parallel branches, a branch-specific admittance model is needed to recover the corresponding standard network equations~\cite{matpowerManual81}. The present residuals and benchmark data are retained as implemented; feasibility and objective comparisons below refer to this model. Independent validation against a full network-model implementation is still required before interpreting these thresholds as standard-case ACOPF solution certificates.
+
+\subsection{Scaling Conventions}
+Power variables use the case data's per-unit base, and squared-flow and squared-voltage residuals inherit squared quantities. The objective applies the stored cost coefficients directly to per-unit generation; reported values are in this model's cost scale, not asserted currency-per-hour costs. The maximum residual is consequently a diagnostic across differently scaled equation blocks. No additional residual normalization is applied in the comparisons.
+
+\section{Linearized ALM--QHD/SB Methodology}
+\label{sec:tps-method}
+This section presents the proposed method, as summarized in Algorithm~\ref{alg:lalm-qhd-sb-crf} and Fig.~\ref{fig:qhd-search-field}. We first connect the method to the QHD--ALM architecture, then derive the linearized subproblem, its explicit quadratic coefficients, and its unary/Ising compilation. Finally, we describe the continuous refinement, the SB backend with the adaptive search box, the multi-state beam, and the resulting model dimensions.
+
+\subsection{Connection to QHD and the Augmented Lagrangian}
+The implementation follows the proposal-and-correction architecture of QHD--ALM described in Chapter~\ref{ch:prelim}. For ACOPF, however, directly squaring the quadratic residuals in $\mathcal L_{\rho_k}$ produces quartic terms. The residuals are therefore linearized, and proximal regularization is added before unary encoding, obtaining the quadratic subproblem in \eqref{eq:conf-subproblem}. SB searches the resulting spin energy; decoded points undergo nonlinear TNC refinement, and the corrected residual drives the multiplier update.
+
+The experiments do not numerically propagate $\Psi$ in \eqref{eq:qhd-schrodinger}: SB evolves classical solver variables rather than a quantum wavefunction. Consequently, neither tunneling nor the original QHD convergence theorem is established by the residual curves. Likewise, the original-search and C-polishing stages introduced later are outer-algorithm policies, not the three dynamical phases described in the QHD theory. This distinction identifies the theoretical origin of the encoding interface while keeping the interpretation of the implemented method tied to its measured feasibility and iteration behavior.
+
+\subsection{Linearized ALM Subproblem}
+At iteration $k$, a first-order model is used for the discrete proposal stage:
+\begin{equation}
+\widetilde h_k(x)=h(x_k)+J(x_k)(x-x_k).
+\end{equation}
+In the SymPy implementation, $J(x_k)$ is obtained from the analytic symbolic Jacobian of the complete residual vector and then evaluated at the outer iterate. Affine residuals are therefore preserved exactly, while nonlinear residuals are locally approximated. The inner subproblem is
+\begin{equation}
+\label{eq:conf-subproblem}
+\min_{x\in\mathcal X}\;
+f(x)+(\lambda^k)^T\widetilde h_k(x)
++\frac{\rho_k}{2}\|\widetilde h_k(x)\|_2^2
++\frac{\mu}{2}\|x-x_k\|_2^2 .
+\end{equation}
+The SB backend approximately solves a discretized restriction of this problem; the accepted outer iterate is obtained after candidate selection and optional nonlinear refinement. Since $\widetilde h_k$ is affine and $f$ is quadratic, \eqref{eq:conf-subproblem} is quadratic. Here $k$ is the outer ALM iteration index, $h(x)$ is the true nonlinear residual vector, $J(x_k)$ is the residual Jacobian at $x_k$, $\widetilde h_k(x)$ is the affine residual model, $\lambda^k$ is the multiplier vector, $\rho_k$ is the ALM penalty weight, and $\mu$ is the proximal regularization weight that discourages overly large moves from $x_k$. The dual variables are updated with the true nonlinear residual:
+\begin{equation}
+    \lambda^{k+1}=\lambda^k+\alpha_k h(x_{k+1}),
+\end{equation}
+where $\alpha_k$ is the dual update step size.
+
+\subsection{Explicit Quadratic Coefficients}
+Write the generation objective as $f(x)=\frac12 x^T F x+c^T x+c_0$, where $F$ is diagonal on the active-generation block and zero on the other blocks. Define $J_k=J(x_k)$ and $d_k=h(x_k)-J_kx_k$. Expanding the linearized merit function gives
+\begin{align}
+q_k(x)&=\tfrac12x^TH_kx+g_k^Tx+\mathrm{const},\\
+H_k&=F+\rho_kJ_k^TJ_k+\mu I,\label{eq:explicit-H}\\
+g_k&=c+J_k^T\lambda^k+\rho_kJ_k^Td_k-\mu x_k.
+\end{align}
+These expressions identify the coefficients represented by the symbolic implementation. When generation costs are convex, $\rho_k\geq0$, and $\mu>0$, $H_k$ is positive definite. This property concerns the continuous quadratic surrogate. It provides neither a global certificate for the original nonlinear ACOPF nor a guarantee that a finite SB search returns the surrogate minimizer.
+
+For the current QHD box with lower corner $\ell_k$ and diagonal width matrix $D_k$, substitution of $x=\ell_k+D_kz$ yields
+\begin{align}
+\widehat H_k&=D_k^TH_kD_k,\\
+\widehat g_k&=D_k^T(H_k\ell_k+g_k),\\
+q_k(\ell_k+D_kz)&=\tfrac12z^T\widehat H_kz+\widehat g_k^Tz+\mathrm{const}.
+\end{align}
+The original engineering box $\mathcal X$ remains the domain of nonlinear refinement. The current QHD box is a search device: changing $D_k$ changes discrete resolution and surrogate coefficients without changing the physical residual definitions.
+
+\subsection{Unary Grid and Ising Compilation}
+For each normalized variable, use $r$ binary variables satisfying $b_{i,1}\leq\cdots\leq b_{i,r}$, with
+\begin{equation}
+z_i=\frac1r\sum_{j=1}^r b_{i,j},\qquad b_{i,j}=\frac{1-s_{i,j}}2.
+\end{equation}
+There are $r+1$ valid levels per continuous coordinate, represented by a run of zeros followed by ones. The physical spacing is $(D_k)_{ii}/r$. Thus contraction improves local grid spacing at fixed logical spin count, while restricting the region explored by the discrete proposal.
+
+The implemented unary compiler represents a univariate factor $u$ by finite differences,
+\begin{equation}
+U_i(b)=u(0)+\sum_{j=0}^{r-1}\left[u\!\left(\frac{j+1}{r}\right)-u\!\left(\frac j r\right)\right]b_{i,r-j}.
+\end{equation}
+On valid unary strings, this telescoping expression equals $u(z_i)$. Products of two such factors represent the bivariate terms and yield quadratic spin interactions. This states equivalence on the valid encoding subspace; arbitrary invalid bitstrings need not represent the continuous polynomial.
+
+With the spin convention above, the implemented ordering penalty for variable $i$ is
+\begin{equation}
+P_i(s)=-s_{i,1}+s_{i,r}-\sum_{j=1}^{r-1}s_{i,j}s_{i,j+1}.
+\end{equation}
+Up to the constant $-(r-1)$, this equals $4\sum_{j=1}^{r-1}b_{i,j}(1-b_{i,j+1})$. It penalizes each forbidden descending transition. The compiler adds a weighted sum of these terms to the problem Hamiltonian. A coefficient-scale penalty heuristic encourages valid strings; it does not certify exact inner optimization. The standard unary decoder checks monotonicity before mapping a string to a continuous point. Original nonlinear residual evaluation remains necessary even for a valid low-energy string.
+
+\subsection{Continuous TNC Refinement}
+The truncated Newton method with bounds (TNC), accessed through \path{scipy.optimize.minimize}, supplies the continuous correction stage~\cite{scipyTNC}. It uses gradient information and an iterative approximation to a Newton direction with bound handling. For a coarse point associated with parent $(x_k,\lambda^k)$, the implemented \texttt{TNC\_orig} routine minimizes
+\begin{equation}
+\Psi_k(x)=f(x)+(\lambda^k)^Th(x)+\frac{\rho_k}{2}\|h(x)\|_2^2
++\frac{\mu}{2}\|x-x_k\|_2^2,\qquad x\in\mathcal X,
+\end{equation}
+starting from the decoded candidate clipped to the original bounds. The original nonlinear residuals, rather than their affine surrogate, enter this objective. The analytic gradient is
+\begin{equation}
+\nabla\Psi_k(x)=\nabla f(x)+J(x)^T[\lambda^k+\rho_kh(x)]+\mu(x-x_k).
+\end{equation}
+The code constructs this gradient symbolically and supplies it explicitly to TNC. Each beam candidate uses its own parent's multipliers and proximal center. The returned point is clipped to the engineering box and evaluated independently; a TNC termination flag alone is not an ACOPF feasibility certificate.
+
+The continuous-only baseline used in Section~\ref{sec:tps-results} uses a different objective,
+\begin{equation}
+\Phi_\rho(x)=f(x)+\frac\rho2\|h(x)\|_2^2,\qquad
+\nabla\Phi_\rho=\nabla f+\rho J^Th.
+\end{equation}
+It has no multiplier term and no proximal term. Successive penalty stages are warm-started from the preceding stage endpoint. Consequently, the baseline compares complete optimization procedures; it does not isolate the SB proposal under an otherwise identical ALM loop. The shared initial vectors and original residual model make the feasibility comparison traceable, while the different schedules and update units must be retained when interpreting the iteration counts.
+
+\subsection{Simulated-Bifurcation Backend and Adaptive Search Box}
+The implementation extends the original QHDOPT package interface for the ACOPF workflow in three places: symbolic problem construction, local Ising solvers, and ACOPF-aware post-processing. The goal is to keep the high-level QHD interface while making each ALM subproblem reproducible on local classical and quantum-inspired solver backends.
+
+The SB backend evolves classical dynamical trajectories to search an Ising energy~\cite{goto2021highperformance,Ageron_Simulated_Bifurcation_SB_2025}, and the QHDOPT encoding interface is used to construct that energy. In this implementation, ``QHD/SB'' names the encoding-and-solver route; it does not mean that a quantum processor was used or that a quantum state was simulated exactly. After the QHD interface compiles the unary-encoded quadratic polynomial into Ising coefficients, the solver backend converts
+\begin{equation}
+    E(s)=\sum_{i<j}J_{ij}s_is_j+\sum_i h_i s_i
+\end{equation}
+into the dense spin-polynomial form used by the local SB solver,
+\begin{equation}
+    \min_s\; s^T M s+v^T s,
+    \qquad M=\tfrac{1}{2}J,\quad v=h .
+\end{equation}
+Here $E(s)$ is the Ising energy, $s$ is the spin vector, $J_{ij}$ denotes pairwise Ising couplings, and $h_i$ denotes local fields. In this conversion, $J$ is the symmetric zero-diagonal matrix with off-diagonal entries $J_{ij}$, so the factor $1/2$ avoids double counting. The matrix $M$ is the resulting symmetric coupling matrix and $v$ is the linear-field vector; this Ising coupling notation is separate from the residual Jacobian $J(x)$ used in the ALM linearization. The solver interface supports multiple independent SB trajectories and returns the lowest-energy spin configurations found by the local search. Returned spin vectors are converted to bitstrings and decoded back to continuous OPF variables before optional refinement.
+
+The adaptive logic has two roles. First, an adaptive update rule changes the dual step and penalty using residual improvement, plateau, and worsening tests. Second, the beam path used for the reported width-1 and width-$N$ runs contracts the QHD-only bounds after accepted residual improvement and a warm-up period. A separate single-point implementation can instead trigger contraction after repeated coarse decodes. In both paths, the contracted box is centered on the evaluated refined point, while the original ACOPF and refinement bounds remain unchanged. This distinction matters because the trigger is part of the executed algorithm.
+
+\begin{algorithm}[tb]
+\caption{Linearized ALM--QHD/SB ACOPF with Continuous Refinement}
+\label{alg:lalm-qhd-sb-crf}
+\begin{algorithmic}[1]
+\Require ACOPF data, box set $\mathcal X$, initial point $x_0$, multipliers $\lambda^0$, penalty $\rho_0$, dual step $\alpha_0$, proximal weight $\mu$, unary resolution $r$, and SB/QHD settings.
+\State Build the rectangular residual vector $h_R(x)$, objective $f(x)$, ordered variables, and analytic Jacobian $J(x)$.
+\While{the feasibility tolerance is unmet and the iteration limit is not reached}
+    \State Evaluate $h(x_k)$ and $J(x_k)$ at the current iterate.
+    \State $\widetilde h_k(x) \gets h(x_k)+J(x_k)(x-x_k)$.
+    \State Build the quadratic linearized-ALM subproblem~\eqref{eq:conf-subproblem} over the current QHD box $\mathcal B_k\subseteq\mathcal X$.
+    \State Unary-encode the bounded variables and compile the quadratic model to an Ising/QUBO energy.
+    \State $x_k^{\mathrm{QHD}} \gets$ solve the encoded subproblem by SB and decode valid low-energy samples.
+    \State $x_k^{\mathrm{CRF}} \gets$ optionally refine $x_k^{\mathrm{QHD}}$ on the original nonlinear ALM merit function.
+    \State $x_{k+1} \gets x_k^{\mathrm{CRF}}$ if refinement is used; otherwise $x_{k+1} \gets x_k^{\mathrm{QHD}}$.
+    \State Evaluate the true residual $h(x_{k+1})$ and objective $f(x_{k+1})$.
+    \State $\lambda^{k+1} \gets \lambda^k+\alpha_k h(x_{k+1})$.
+    \State Adapt $\alpha_k$ and $\rho_k$, record the best-residual iterate, and contract the QHD-only search box after accepted residual improvement and warm-up.
+\EndWhile
+\State \Return best recorded ACOPF candidate and its objective/residual diagnostics.
+\end{algorithmic}
+\end{algorithm}
+
+In Algorithm~\ref{alg:lalm-qhd-sb-crf}, QHD denotes the coarse quantum-Hamiltonian-descent/Ising decoded point, while CRF denotes the classical refinement point obtained after continuous local post-processing of that coarse candidate. The algorithm shows the width-1 procedure; the beam extension applies the proposal step to each retained parent before ranking their candidate pool. Normalization uses the current proposal bounds; engineering bounds are retained separately for the nonlinear correction. This separation prevents a contracted grid from being mistaken for a change to the physical feasible set.
+
+Fig.~\ref{fig:qhd-search-field} illustrates the proposal, refinement, and contraction stages. Blue points denote decoded discrete proposals and green points denote nonlinear-refined candidates. Each accepted contraction centers the next QHD box on the evaluated refined point, reducing its grid spacing at fixed unary resolution. The original engineering bounds remain available to the continuous solver. This mechanism reallocates local search resolution; it does not guarantee that the contracted region contains a global solution.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[b]{0.31\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/QHD1.png}\\[2pt]
+{\small (a) Coarse QHD decode and continuous refinement}
+\end{minipage}
+\hfill
+\begin{minipage}[b]{0.26\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/QHD2.png}\\[2pt]
+{\small (b) Relaunch QHD in a contracted current box}
+\end{minipage}
+\hfill
+\begin{minipage}[b]{0.39\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/QHD3.png}\\[2pt]
+{\small (c) Successive boxes concentrate the search field}
+\end{minipage}
+\caption{Conceptual QHD/SB search-field illustration, not a computed feasible-set boundary. The gray outline depicts the nonlinear search landscape, black grid lines are unary-encoded QHD search points, blue points/arrows are coarse QHD moves, green points/arrows are continuous-refinement moves, nested boxes are adaptive search boxes, and the magenta cloud denotes the final concentrated local search field.}
+\label{fig:qhd-search-field}
+\end{figure}
+
+\subsection{Multi-State Primal--Dual Beam}
+For beam width $N>1$, the implementation propagates states $\mathcal S_k=\{(x_k^{(j)},\lambda_k^{(j)})\}_{j=1}^N$ rather than sharing one multiplier vector. Each parent generates SB samples. The code removes duplicates and applies a low-energy prefilter, evaluates survivors with the original objective and nonlinear residual, optionally refines a limited prefix, and ranks candidates by feasibility, residual band, and penalized merit. A normalized-distance filter preserves separated states before quality-ranked backfilling restores the requested beam width. True ACOPF feasibility therefore enters after the SB-energy prefilter. Beam width controls search breadth; the refinement budget separately controls continuous correction.
+
+\subsection{Model Size and Storage Requirements}
+Let $B$, $G$, and $A$ denote the numbers of buses, generators, and directed branch arcs. With two arcs per physical branch, the stated formulation contains
+\begin{equation}
+n=2G+3B+3A,\qquad m=3B+3A+2,\qquad L=rn,
+\end{equation}
+continuous variables, equality residuals, and logical spins, respectively. The final two residuals fix the reference voltage components. Tight reference bounds do not remove those variables from the current encoding. The resulting dimensions for representative cases are listed in Table~\ref{tab:dims}.
+
+\begin{table}[htbp]
+\centering
+\caption{Model and Encoding Dimensions}
+\label{tab:dims}
+\begin{threeparttable}
+\begin{tabular}{lccccc}
+\toprule
+Case & $G$ & $A$ & Variables $n$ & Residuals $m$ & Spins $L$ at $r=25$\\
+\midrule
+3-bus  & 2 & 6  & 31  & 29  & 775\\
+14-bus & 5 & 40 & 172 & 164 & 4300\\
+30-bus & 6 & 82 & 348 & 338 & 8700\tnote{a}\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[a] Illustrative common-resolution count; actual 30-bus resolution varies by configuration.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Although the network Jacobian is sparse, a dense implementation of $J_k^TJ_k$ has an upper-bound arithmetic cost $O(mn^2)$ and stores $O(n^2)$ coefficients. The local SB backend stores a dense spin matrix with $O(L^2)$ entries. Propagating $S$ trajectories requires $O(SL)$ state storage and a dense coupling update has $O(SL^2)$ arithmetic cost. These are implementation-level dimensional bounds, not measured performance results. A beam with $N$ parents can require up to $N$ inner solves per outer round, followed by the configured number of refinements. Logical spin count therefore describes the encoding size, while beam width describes repeated search effort. Neither quantity is a physical-qubit resource estimate.
+
+\section{Numerical Results}
+\label{sec:tps-results}
+This section aims to validate the feasibility recovery, iteration behavior, repeatability, and scalability of the proposed framework. The 2-, 3-, 5-, 9-, and 14-bus network topologies are based on MATPOWER-style test cases and data conventions~\cite{zimmerman2011matpower}. The 5-, 9-, and 14-bus cost references are the archived values used by the study. Gaps to these values are descriptive; independent validation of model equivalence and optimality is not available. Objective gaps are computed relative to the reference solution, and negative gaps are not interpreted as improvements when residuals remain nonzero. The logical spin count is $r$ times the number of continuous variables and does not represent physical qubits.
+
+\subsection{Simulation Setup}
+Table~\ref{tab:settings} separates the updated 14-bus driver settings from the executed continuous baseline. Driver values were inspected at source snapshot \texttt{53f28f1}; launcher overrides and logged \texttt{run\_start} records identify each beam configuration. Source defaults document a reproducible configuration but do not reconstruct every package version used by a historical run. The baseline result manifest records SciPy 1.16.3. The archived hybrid environment does not provide a complete version lock, so no historical SciPy or SB package version is inferred from the current installation. The subsequent polishing experiments are recorded in the project experiment archive~\cite{opf_archive}, which links the reports, CSV results, and configuration snapshots; their settings are specified in Section~\ref{sec:two-stage} and are distinct from Table~\ref{tab:settings}.
+
+\begin{table}[htbp]
+\centering
+\caption{Inspected Settings of the Updated 14-Bus Hybrid and the Continuous-Only TNC Baseline}
+\label{tab:settings}
+\begin{threeparttable}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & Updated 14-bus hybrid & Continuous-only TNC baseline\\
+\midrule
+Initial penalty and dual step & $\rho_0=64$, $\alpha_0=5$ & First penalty $128$; no dual update\\
+Penalty and dual-step bounds & $\rho\in[10^{-2},512]$, $\alpha\in[10^{-2},8]$ & Seven penalties from $128$ to $524288$\\
+Proximal weight & $\mu=1$ & $\mu=0$\\
+Unary resolution and seed & $r=25$, configured seed $42$ & No discrete sampling\\
+SB trajectories and step cap & $4096$ agents, $42000$ steps & Not applicable\\
+Beam width / refinement limit & $1/1$, $2/2$, $5/3$, $10/3$ & One continuous trajectory per case\\
+Coarse-only configuration & Width $10$, refinement disabled & Not applicable\\
+Search-box contraction & Factor $0.5$, minimum factor $2^{-10}$ & Original engineering bounds\\
+Contraction eligibility & From index $2$, requires residual improvement & Not applicable\\
+TNC gradient tolerance & $10^{-6}$ & $10^{-8}$\\
+TNC function / step tolerances & Library defaults & $10^{-12}$ / $10^{-10}$\\
+TNC evaluation cap & Default unless overridden & $1800$ per penalty stage\\
+Outer cap / plateau patience & $2000$ / $100$ & Seven penalty stages\\
+Reported residual thresholds & $10^{-4}$ and $10^{-5}$ & Same diagnostic thresholds\\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}\footnotesize
+\item[] Updated 14-bus settings come from the driver and launchers; continuous-only settings come from the executed baseline script and result manifest.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The hybrid refinement function passes an analytic gradient; its configured finite-difference \texttt{eps} is therefore not the gradient approximation used in these calls. If no \texttt{maxfun} override is supplied, TNC uses its library default. TNC gradient, function, and step tolerances concern local optimization termination and are distinct from the residual threshold used to evaluate ACOPF feasibility.
+
+The 14-bus width comparison also changes the number of refined candidates: widths 1 and 2 refine at most 1 and 2 candidates, while widths 5 and 10 refine at most 3. The reported observations apply to these complete configurations. In particular, retaining more parents does not imply refining every retained state.
+
+\subsection{Residual Selection and Iteration Accounting}
+For every logged evaluation, the maximum and Euclidean residuals $r_\infty(x)=\max_i|h_i(x)|$ and $r_2(x)=\|h(x)\|_2$ are recorded. In the archived comparisons, the selected point minimizes the ordered pair $(r_\infty,r_2)$ over the available records, and its objective is taken from that same record. This avoids pairing a low residual with a different iterate's objective. Best-iterate selection is appropriate because adaptive penalties and discrete proposals need not yield a monotone residual trajectory. A best iterate summarizes attainment, whereas the final record describes the endpoint; neither supplies a global optimality certificate.
+
+For a trajectory with zero-based indices, the first threshold crossing is
+\begin{equation}
+K_\varepsilon=1+\min\{k:r_\infty(x_k)\leq\varepsilon\}.
+\end{equation}
+If the set is empty, the threshold is reported as not reached. A resumed run retains its original iteration indices; its restart is not counted as a new independent trial. A first crossing measures attainment and does not imply that all subsequent iterates stay below the threshold. The residual thresholds are applied to the logged model in its existing units, with no new rescaling of residual blocks. Since $r_2$ aggregates a different number of equations across cases, $r_\infty$ is the primary statistic for the archived comparison. The polishing reports use $r_2$ explicitly: $r_2\leq\varepsilon$ implies $r_\infty\leq\varepsilon$, but the converse need not hold. Their best residuals minimize $r_2$, and final objectives are paired with final residuals. A polishing-round count excludes the preceding original-stage rounds.
+
+One hybrid outer round includes surrogate construction, discrete candidate generation, configured continuous refinement, and a multiplier update. A baseline TNC iteration is an optimizer update accumulated across penalty stages. TNC function evaluations and inner conjugate-gradient work are not relabeled as outer iterations. The two counts support a descriptive threshold comparison; they do not equate the amount of computation per update. Objectives above the residual threshold are retained as diagnostics and are not interpreted as feasible improvements over the reference OPF cost.
+
+\subsection{Coarse and Refined Convergence Diagnostics}
+Fig.~\ref{fig:threebus-diagnostics} separates coarse proposals from nonlinear-refined points in a representative 3-bus trajectory, showing how the coarse SB/QHD answer and the continuous-refined answer behave inside the same ALM loop. Refined residuals generally lie below coarse residuals, while both become nonmonotone near the plateau. The distance panels measure approach to one reference point, not the entire feasible set; ratios below one indicate a reduction after refinement.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/3-bus_qhd_convergence_diagnostics.pdf}
+\caption{3-bus convergence diagnostics for the updated QHD/SB--linearized-ALM implementation. Orange curves are coarse decoded SB/QHD outputs before refinement, blue curves are continuous-refined outputs, and logarithmic axes are used for distance and residual quantities.}
+\label{fig:threebus-diagnostics}
+\end{figure}
+
+Table~\ref{tab:conf-results} reports selected best-residual iterates from representative width-1 SB solver runs on the larger small cases, pairing each residual with its objective gap. The 14-bus selected point has $\max|h|=\sci{3.30}{-5}$ and a $0.0913\%$ reference-cost gap.
+
+\begin{table}[htbp]
+\centering
+\caption{Width-1 SB/QHD Results with Continuous Refinement}
+\label{tab:conf-results}
+\begin{threeparttable}
+\begin{tabular}{lrrrrr}
+\toprule
+Case & Index & Ref.\ obj. & Hybrid obj. & Gap & $\max|h|$ \\
+\midrule
+5-bus  & 296 & 9.195047 & 9.194992 & $-0.0006\%$ & \sci{5.854}{-6} \\
+9-bus  & 72  & 4.098132 & 4.100612 & $0.0605\%$  & \sci{4.582}{-5} \\
+14-bus & 79  & 4.875262 & 4.879711 & $0.0913\%$  & \sci{3.302}{-5} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] Index denotes the zero-based selected-record index.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Beam Width and Nonlinear Feasibility Recovery}
+The earlier width-10 trajectories reach \sci{5.20}{-6} and \sci{8.22}{-7} on the 2- and 3-bus cases, but \sci{5.41}{-5} and \sci{1.67}{-4} on the 5- and 9-bus cases. The earlier 14-bus width-4 and width-10 trajectories reach \sci{8.60}{-4} and \sci{8.46}{-3}. These outcomes motivate a closer 14-bus comparison rather than a presumption that wider beams improve feasibility.
+
+The updated 14-bus runs use the same direct rectangular formulation and SB backend, with common nominal penalty and contraction settings. Refinement limits and driver paths differ, as detailed in Table~\ref{tab:settings}. Table~\ref{tab:14bus-ablation} selects the smallest recorded nonlinear maximum residual in each run. Width 2 crosses $10^{-4}$ in 66 recorded outer rounds, compared with 67 for width 1, and the two best residuals are similar. Widths 5 and 10 do not cross the threshold. In the two width-10 configurations, disabling continuous nonlinear refinement is associated with an increase in the best maximum residual from \sci{6.80}{-4} to \sci{6.21}{-1}. The refinement-disabled and refinement-enabled width-10 trajectories show a large feasibility difference, although a single trajectory with different state evolution does not establish a universal causal effect size. These results highlight nonlinear refinement as a central feasibility-recovery component and favor the tested narrow-beam configurations for this case.
+
+\begin{table}[htbp]
+\centering
+\caption{Updated 14-Bus Beam and Refinement Configurations}
+\label{tab:14bus-ablation}
+\begin{threeparttable}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Variant & Width & Rounds & First $10^{-4}$ & Best objective & Best $\max|h|$ \\
+\midrule
+No continuous refinement & 10 & 178 & -- & 7.429730 & \sci{6.213}{-1} \\
+Refined beam & 1 & 183 & 67 & 4.879711 & \sci{3.302}{-5} \\
+Refined beam & 2 & 180 & 66 & 4.879632 & \sci{3.596}{-5} \\
+Refined beam & 5 & 180 & -- & 4.932096 & \sci{6.801}{-4} \\
+Refined beam & 10 & 177 & -- & 4.916551 & \sci{6.797}{-4} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] ``Rounds'' counts completed rounds. ``First $10^{-4}$'' is a one-based count of hybrid outer rounds; a dash means that the run did not reach the threshold.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Comparison with a Continuous-Only TNC Baseline}
+To assess attainable feasibility without the SB/QHD proposal stage, the continuous-only penalty-continuation baseline starts from the same initial center recorded at iteration 0 of each width-1 log. The baseline uses the same rectangular objective, original nonlinear equality residuals, engineering bounds, and tight reference-bus bounds. TNC minimizes the nonlinear penalty objective through the seven stages in Table~\ref{tab:settings}, warm-starting each stage and stopping after a stage attains $\max_i|h_i|\leq10^{-5}$. The analytic residual Jacobian used in this baseline was checked against central differences on all five cases; the largest absolute entrywise discrepancy was \sci{7.53}{-9}. Table~\ref{tab:tnc-baseline} selects the smallest-maximum-residual iterate for each method.
+
+\begin{table}[htbp]
+\centering
+\caption{Continuous-Only TNC versus Archived Width-1 SB/QHD with TNC Refinement}
+\label{tab:tnc-baseline}
+\begin{threeparttable}
+\begin{tabular}{lrrrrc}
+\toprule
+ & \multicolumn{2}{c}{Continuous TNC} & \multicolumn{2}{c}{SB/QHD + TNC} & Iter.\ to $10^{-4}$\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}
+Case & Objective & $\max|h|$ & Objective & $\max|h|$ & TNC / Hyb.\\
+\midrule
+2-bus  & 0.609608 & \sci{3.901}{-6} & 0.609604 & \sci{4.957}{-6} & 77 / 67 \\
+3-bus  & 0.531657 & \sci{3.423}{-6} & 0.531683 & \sci{2.563}{-6} & 131 / 103 \\
+5-bus  & 9.194915 & \sci{3.860}{-6} & 9.194992 & \sci{5.854}{-6} & 319 / 90 \\
+9-bus  & 4.098038 & \sci{2.682}{-6} & 4.100612 & \sci{4.582}{-5} & 559 / 66 \\
+14-bus & 4.874922 & \sci{3.693}{-6} & 4.879711 & \sci{3.302}{-5} & 463 / 67 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] Objectives are paired with nonlinear residuals. The last column reports method-specific iteration counts to a $10^{-4}$ maximum-residual threshold: TNC optimizer steps / hybrid ALM outer rounds.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+At the $10^{-4}$ threshold, the archived hybrid reaches the target in fewer recorded outer rounds than the continuous TNC baseline uses optimizer steps on every case (Table~\ref{tab:tnc-baseline}). This is a threshold-specific iteration pattern, not a like-for-like count of equal work: one hybrid outer round includes a QHD/SB solve and TNC refinement, whereas one baseline step is a TNC update. At the stricter $10^{-5}$ threshold, TNC reaches the target in all five cases, while the selected hybrid trajectories reach it on the 2-, 3-, and 5-bus cases. The hybrid already includes TNC refinement, so these trajectories do not isolate the contribution of the SB proposal itself.
+
+\subsection{Two-Stage Polishing Across Five Seeds}
+\label{sec:two-stage}
+The original repeatability batch uses seeds 101, 202, 303, 404, and 505 on each of the 5-, 9-, and 14-bus cases, with a fixed initial point and configuration within each case. It uses width 1, float64, feasibility-first ranking, initial $\alpha=5$ and $\rho=64$, $\rho_{\max}=4096$, a six-round plateau window with penalty doubling, and adaptive QHD settings. All 15 runs attain $r_\infty\leq10^{-4}$, with median first-round counts of 88 [87,144], 66 [66,66], and 66 [66,67], respectively. At the same numerical threshold, the stricter $r_2$ criterion succeeds in 5/5, 1/5, and 0/5 runs. These original-stage results motivate the following polishing experiment.
+
+The two-stage study covers 2, 3, 5, 9, and 14 buses with the same five seeds per case. It reuses the completed original-stage runs on 5, 9, and 14 buses and adds original-stage runs on 2 and 3 buses; reused histories are not independent new trials. Stage~1 stops under its original convergence rule, 100-round no-improvement rule, or 2000-round cap. Stage~C then preserves the current primal point, multipliers, dual step, and search window, fixes $\rho=4096$, and ranks candidates solely by $r_2$. It retains the SB proposal and nonlinear TNC refinement and executes exactly 30 additional outer rounds with convergence and patience stopping disabled. Residual-only ranking changes candidate selection; it does not remove generation cost from the inner objective.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/two_stage_multiseed_convergence.pdf}
+\caption{Two-stage convergence on 3-, 5-, 9-, and 14-bus cases for seeds 101, 202, 303, 404, and 505. Curves show actual per-round Euclidean residuals on a common logarithmic vertical scale, without smoothing or a best-so-far envelope. The horizontal axis counts cumulative outer rounds from initialization; its range differs by case. A color-matched diamond marks the first C round of each seed, and thicker segments show the 30-round C stage. Dashed and dotted horizontal lines mark $10^{-4}$ and $10^{-5}$, respectively.}
+\label{fig:two-stage-seeds}
+\end{figure}
+
+Fig.~\ref{fig:two-stage-seeds} shows the original and polishing stages within each run. The 9- and 14-bus curves exhibit a marked residual reduction at the switch for seeds that remain above $10^{-4}$ in Stage~1. The 9-bus seed-505 trajectory has a longer original stage and already crosses that threshold before polishing. The 3- and 5-bus curves emphasize nonmonotone residuals and the distinction between best and final attainment. The 2-bus results remain included in Tables~\ref{tab:multiseed-hits} and~\ref{tab:multiseed-medians}; the four panels focus on the larger cases without pooling their iteration histories.
+
+\begin{table}[htbp]
+\centering
+\caption{Two-Stage Threshold Attainment for Five Seeds per Case}
+\label{tab:multiseed-hits}
+\begin{threeparttable}
+\begin{tabular}{lcccc}
+\toprule
+ & Stage 1 & \multicolumn{3}{c}{Stage C}\\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}
+Case & Hits $10^{-4}$ & Hits $10^{-4}$ & Hits $10^{-5}$ & Final $\le 10^{-5}$\\
+\midrule
+2-bus  & 5/5 & 5/5 & 5/5 & 5/5\\
+3-bus  & 5/5 & 5/5 & 5/5 & 3/5\\
+5-bus  & 5/5 & 5/5 & 5/5 & 4/5\\
+9-bus  & 1/5 & 5/5 & 5/5 & 2/5\\
+14-bus & 0/5 & 5/5 & 0/5 & 0/5\\
+\midrule
+Total  & 16/25 & 25/25 & 20/25 & 14/25\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] All residuals are $r_2=\|h\|_2$. Hits count runs that reach a threshold at least once within the indicated stage; final counts use its last iterate.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Median Euclidean Residuals $r_2$ of the Two-Stage Procedure}
+\label{tab:multiseed-medians}
+\begin{threeparttable}
+\begin{tabular}{lccc}
+\toprule
+Case & Stage 1 best & C best & C final\\
+\midrule
+2-bus  & \sci{8.932}{-6} & \sci{7.401}{-7} & \sci{1.043}{-6}\\
+3-bus  & \sci{2.201}{-6} & \sci{1.066}{-6} & \sci{1.621}{-6}\\
+5-bus  & \sci{3.244}{-6} & \sci{3.613}{-6} & \sci{5.770}{-6}\\
+9-bus  & \sci{1.407}{-4} & \sci{6.831}{-6} & \sci{1.050}{-5}\\
+14-bus & \sci{1.544}{-4} & \sci{1.218}{-5} & \sci{1.643}{-5}\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] Medians are across the five per-run values. C statistics exclude inherited history.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The two-stage procedure delivers $r_2\leq10^{-4}$ in all 25 runs, both during polishing and at the endpoint. Every run meets this threshold on the first added C round, following original-stage median lengths of 92, 158, 506, 185, and 178 rounds for the five cases. During C, 20/25 attain $10^{-5}$ and 14/25 finish below it (Table~\ref{tab:multiseed-hits}). The 14-bus results show a particularly clear improvement: the median best $r_2$ decreases by approximately 12.7-fold (Table~\ref{tab:multiseed-medians}), and every seed reaches the $10^{-5}$ order of magnitude. Per-seed minima span \sci{1.055}{-5}--\sci{1.281}{-5}, with final residuals of \sci{1.474}{-5}--\sci{1.817}{-5} and final reference-cost gaps of $0.0027\%$--$0.0040\%$. These values satisfy the $10^{-4}$ criterion across all five seeds while remaining above the stricter $10^{-5}$ cutoff. On 5 buses, both stages already reach small residuals; the C-stage median best value is slightly higher than the original-stage median, indicating case-dependent benefits.
+
+A separate C-from-scratch control uses the same five cases and seeds, width 1, float64, residual-only ranking, fixed $\rho=4096$, and adaptive QHD with the original contraction mechanism. With the original stopping rules and a 2000-round cap, none of its 25 runs attains $r_2\leq10^{-4}$. Together with the two-stage results, this comparison supports deploying C as a polishing policy initialized by the original search.
+
+A narrower diagnostic supplies a continuation control at one frozen 14-bus seed-202 checkpoint after 177 rounds. Policy A retains the original policy; B restores the window width to $1/32$ of the global width and pauses contraction; C keeps the small window while changing ranking and fixing $\rho=4096$. Each adds 30 rounds. Best $r_2$ values are \sci{3.587}{-4}, \sci{3.618}{-4}, and \sci{1.274}{-5} for A, B, and C. C meets $10^{-4}$ in all 30 added rounds; A and B remain above it; its final residual is \sci{1.817}{-5}. This controlled continuation provides local evidence for the combined ranking-and-penalty intervention, complementing the five-seed attainment study.
+
+\subsection{Thirty-Bus Scalability Exploration}
+The 30-bus study extends the evaluation to a larger model under the tested configurations and computational budgets. Table~\ref{tab:30bus} summarizes three archived trajectories and a newer continuation diagnostic. The feasibility-first configuration reduces the best maximum residual relative to the original configuration from \sci{1.12}{-2} to \sci{1.12}{-3}; a checkpoint continuation reaches \sci{9.56}{-4}. The continuation is part of an existing search history, not an independent replicate. All three remain above $10^{-4}$, so their objective values describe infeasible candidates rather than solved ACOPF costs.
+
+\begin{table}[htbp]
+\centering
+\caption{30-Bus Feasibility Stress Test}
+\label{tab:30bus}
+\begin{threeparttable}
+\begin{tabular}{lrr}
+\toprule
+Configuration & Objective & Best $\max|h|$\\
+\midrule
+Original width 1 & 15.886858 & \sci{1.117}{-2}\\
+Feasibility first & 26.189159 & \sci{1.120}{-3}\\
+Checkpoint continuation & 26.455586 & \sci{9.562}{-4}\\
+\midrule
+\multicolumn{3}{c}{New checkpoint: final objective and final $r_2$}\\
+\midrule
+A: original ranking & 24.315669 & \sci{2.560}{-2}\\
+C: residual ranking & 24.316195 & \sci{2.560}{-2}\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[] Archived rows pair selected objectives with best $r_\infty$; new rows pair final objectives with final $r_2$. Configurations and starting histories differ.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+A newer A/C diagnostic starts from a different seed-303 float64 checkpoint after 328 rounds, with historical best $r_2=\sci{2.5574}{-2}$ and $\rho=4096$ already active. Each continuation adds 30 rounds. A retains the ranking policy and C switches to residual-only ranking; neither reaches $r_2\leq10^{-4}$. The new A/C best $r_2$ values are \sci{2.55723}{-2} and \sci{2.55744}{-2}, respectively. Both use $\rho=4096$, so this diagnostic primarily probes candidate ranking at the selected checkpoint. These results are reported separately from the archived $r_\infty$ values.
+
+Together with the earlier residual reduction, these results help define the next scaling experiments: vary search resolution, refinement allocation, and continuation budget while tracking residual blocks. At resolution 25, the 348-variable model produces 8700 logical spins before accounting for beam width, making resource allocation an important implementation consideration. Under the tested configurations and budgets, further refinement is needed to reach the target feasibility tolerance. The current records do not establish resource limits as the cause of the residual plateau. The roughly $-18.7\%$ final objective gaps in the newer diagnostic describe candidates above the feasibility threshold and are retained as diagnostics.
+
+\subsection{Discussion}
+\label{sec:tps-discussion}
+\paragraph{What the quadratic interface establishes.}
+The main methodological result is a separable treatment of model representation and nonlinear correction. Rectangular residuals give an explicit polynomial description of AC physics; residual linearization makes the proposal objective quadratic; unary encoding transfers that objective to valid grid states. Nonlinear correction then returns to the original equations. These stages expose where approximation enters and where feasibility is measured. Relative to the general QHD-ALM framework~\cite{11250109}, the contribution is this ACOPF-specific construction and its evaluated implementation, rather than the use of an augmented Lagrangian or SB alone.
+
+An important consequence of \eqref{eq:explicit-H} is that convex generation costs and a positive proximal weight yield a positive-definite continuous surrogate Hessian. The outer ACOPF problem is still nonconvex. Thus the current evidence does not require the discrete inner engine to escape a nonconvex quadratic surrogate: its role is to generate grid proposals within an evolving outer method. A box-constrained continuous quadratic solver in the same outer loop would be the direct control for testing whether the encoding-and-SB proposal stage adds value. The penalty-continuation TNC comparison answers a broader procedure-level question and cannot replace that control.
+
+\paragraph{Interpreting iteration attainment.}
+The iteration results provide two complementary findings. The archived hybrid reaches the primary threshold in fewer outer rounds than the baseline uses TNC optimizer steps, while the two-stage procedure attains $r_2\leq10^{-4}$ in all 25 tested runs. In particular, polishing brings all 9- and 14-bus runs below the Euclidean threshold and achieves $10^{-5}$-scale residuals on 14 buses. First attainment and endpoint accuracy describe different features of these nonmonotone trajectories, as the 20/25 and 14/25 counts at $10^{-5}$ demonstrate. Interpretation of comparative efficiency retains the method-specific update definitions: a hybrid round includes SB search and TNC refinement, and the two-stage total includes the preceding original search.
+
+The beam comparison provides a second distinction. More retained states broaden the proposal set, but widths 5 and 10 still plateau above the primary threshold in the 14-bus study. The number of refined candidates is capped, and the refinement budget does not grow proportionally with width. The outcome is consistent with an imbalance between exploration and continuous correction, but the configurations do not isolate that explanation. A matched refinement-budget comparison would discriminate it from effects of initialization, ranking, or the driver implementation.
+
+\paragraph{Scope of the numerical evidence.}
+The evidence combines an explicit model-to-Ising construction, selected-trajectory comparisons, and repeatability across five seeds on each small case. The C-from-scratch control supports the importance of the preceding search state, and the single-checkpoint 14-bus continuation supports the combined C intervention at that state. Causal attribution across seeds would require matched additional-round continuations under the original policy; separating ranking and penalty effects would require changing them independently. A matched multi-seed continuous-only TNC comparison is also outstanding. Accordingly, the present success counts characterize the tested procedure and seeds, while the archived iteration comparison remains specific to its original configuration. The reporting separates reused histories from independent trials, pairs objective values with residuals from the same iterate, and distinguishes best attainment from final feasibility.
+
+%======================================================================
+\chapter{Conclusions and Future Work}
+\label{ch:conclusion}
+%======================================================================
+\section{Conclusions}
+This report develops a quantum-compatible optimization framework for ACOPF, the nonlinear network problem that shares its AC equations with power flow and state estimation. The work addresses the common challenges of exposing nonlinear AC equality constraints to quadratic Ising solvers, recovering physical feasibility from discretized candidates, and allocating encoding and search resources as the network size grows.
+
+The first part of this work investigates QHD for ACOPF. Rectangular residuals are combined with a linearized augmented Lagrangian method to generate quadratic QHD subproblems without quadratization-only variables, and a multi-center beam with residual-triggered box contraction samples them through an SB backend. The 3-bus results indicate that decoded coarse samples alone can reduce the maximum nonlinear residual by approximately \sci{7.7}{3} while approaching the reference objective, and that QHD-SB continues reducing residuals during a plateau of a fixed-penalty TNC algorithm. This positions QHD-SB as a feasibility-seeking warm-start generator and an independent cross-check for classical-solver solutions.
+
+The second part extends the approach into an explicit ACOPF-to-quadratic-to-Ising construction. Closed-form surrogate coefficients, a unary compiler with ordering penalties, nonlinear TNC refinement on the original residuals, and a multi-state primal--dual beam form a proposal-and-correction procedure. The archived comparison shows favorable threshold-attainment counts for the width-1 hybrid relative to a continuous-only TNC baseline, while the beam study identifies continuous nonlinear correction as a central feasibility-recovery component.
+
+The third part introduces a two-stage search-and-polish procedure. Across 25 case--seed combinations on 2- to 14-bus systems, all runs attain and retain $\|h\|_2\leq10^{-4}$, 20 attain $10^{-5}$ during polishing, and 14 finish below it. On 14 buses, the median best Euclidean residual improves approximately 12.7-fold to \sci{1.218}{-5}. The from-scratch and checkpoint controls support the practical role of a staged design in which the original search prepares the state for residual-focused polishing.
+
+The fourth part examines scalability. Explicit model and encoding dimensions quantify how logical spins and dense coupling costs grow with network size, and the 30-bus exploration reduces the best maximum residual by an order of magnitude under feasibility-first ranking while identifying further feasibility refinement as the next scaling target.
+
+Overall, the results show that a QHD-inspired workflow can be connected to nonlinear AC network models through an explicit and transparent quadratic interface, and that combining discrete proposals with original-model correction yields repeatable feasibility recovery on the tested systems. Rather than relying on unrestricted quantum resources, the framework is designed around the quadratic-only interface of near-term Ising solvers and keeps every reported result tied to the original nonlinear equations.
+
+\section{Future Work}
+While the proposed framework demonstrates promising results, several important directions remain for further investigation. One central direction is the transition from classical SB execution to quantum hardware. Scalable physical hardware could replace the simulated sampling stage with native Hamiltonian evolution and multi-sample generation. Matched-budget hardware studies should report encoding validity, physical resource requirements, wall-clock time or nonlinear-function evaluations, feasible-solution rates, and variability across samples, using the same nonlinear residual checks as the present work.
+
+Another important direction is to isolate the contribution of the discrete proposal stage. A box-constrained continuous quadratic solver within the same outer loop would provide the direct control for the encoding-and-SB stage. Seed-repeated component controls, matched continuations under the original policy, independent changes of ranking and penalty, and a matched refinement-budget comparison across beam widths would further clarify the mechanisms behind the observed improvements.
+
+Scaling to larger networks remains a priority. Controlled 30-bus studies should vary unary resolution, candidate-refinement allocation, penalty schedules, and continuation length while recording individual residual blocks, so that insufficient search precision can be distinguished from model conditioning and ranking effects. Sensitivity to beam width, contraction, and (L)ALM parameters should be characterized alongside these resource choices.
+
+In addition, network-model validation is an important step toward broader interpretation of the results. Branch-specific admittances, transformer taps, phase shifts, parallel branches, reference-bus conventions, and cost scaling should be compared against a standard ACOPF implementation, so that residual thresholds and objective gaps can be interpreted as standard-case solution certificates.
+
+The developed AC residual and Jacobian infrastructure also provides a foundation for the other two tasks of this project. A dedicated power-flow solver can reuse the local quadratic construction with specified injections and appropriate bus-type treatment, and its solved voltage states can be compared with established power-flow solutions over multiple operating conditions. For state estimation, a weighted least-squares measurement objective with voltage and network constraints is a natural extension; measurement Jacobians, covariance weighting, observability, and bad-data handling will require dedicated development, and validation should assess estimation error under controlled noise and missing-data scenarios.
+
+Finally, the long-term objective is hardware-enabled QHD for difficult nonconvex ACOPF and mixed-integer grid-optimization extensions with discrete controls. Hamiltonian exploration of separated low-energy regions may reduce initialization sensitivity in such problems, and the explicit quadratic interface developed here provides a route for incorporating discrete decisions alongside continuous network variables.
+
+These directions highlight that, while QHD-based power-system optimization is still at an early stage of development, it provides a flexible foundation for addressing nonlinear and mixed-integer problems in power systems. Continued progress will depend on the integration of quantum algorithm design, power-system modeling, and practical considerations of hardware and deployment.
+
+\section{Final Remarks}
+This report shows that ACOPF can be meaningfully adapted to quantum-compatible quadratic optimization when the design is guided by both the quadratic-only interface of Ising solvers and the physics of AC networks. The progression from coarse QHD-SB sampling, to an explicit construction with continuous correction, to two-stage polishing and scalability analysis reflects a coherent development path toward practical hybrid quantum--classical power-system optimization.
+
+The proposed framework does not rely on unrestricted quantum resources. Instead, it is designed around near-term constraints such as quadratic encodings, finite unary resolution, and classical execution of the sampling stage, while keeping feasibility measured on the original nonlinear equations. This makes the work relevant to the current stage of quantum computing while also providing a foundation for future extensions to power flow, state estimation, and hardware-based studies as quantum devices improve.
+
+%======================================================================
+% Bibliography
+%======================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

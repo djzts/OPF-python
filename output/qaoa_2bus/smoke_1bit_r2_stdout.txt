@@ -1,0 +1,112 @@
+variables: ['P_G0', 'Q_G0', 'V_R0', 'V_R1', 'V_I0', 'V_I1', 'V_sq0', 'V_sq1', 'P_ij0', 'P_ij1', 'Q_ij0', 'Q_ij1', 'S_tot_sq0', 'S_tot_sq1']
+reference bus: 1
+Log file: E:\ZZQ_python_script\OPF_data\OPF-python\output\qaoa_2bus\smoke_1bit_r2\logs\Buses-2_09-28-2026_22-46-29.txt
+Alpha mode: adaptive
+Beam refine: enabled for selected candidates via TNC_orig
+Refined objective keep M: 10
+Linearization beam width N: 10
+Bound continuation: factor=0.5, minimum=0.098% of original width, start iteration=2, requires residual improvement=True
+Adaptive alpha/rho start: alpha=5.0, rho=64.0
+
+===== Start Multi-Point Linear ALM Beam Loop =====
+
+
+--- Outer Iteration 0 ---
+linearization points = 1, alpha = 5.000000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+[IBMQBackend] eval 1: energy=-773.188189 rss=366.5MB
+[IBMQBackend] eval 2: energy=-1443.936797 rss=366.6MB
+[IBMQBackend] eval 3: energy=-1857.984054 rss=366.6MB
+[IBMQBackend] eval 4: energy=1367.899831 rss=366.9MB
+[IBMQBackend] eval 5: energy=-175.096745 rss=367.2MB
+[IBMQBackend] eval 6: energy=665.242465 rss=367.2MB
+[IBMQBackend] eval 7: energy=1542.529262 rss=367.3MB
+[IBMQBackend] eval 8: energy=-1858.810661 rss=367.3MB
+[IBMQBackend] eval 9: energy=-2072.492043 rss=367.3MB
+[IBMQBackend] eval 10: energy=-522.891838 rss=367.3MB
+[IBMQBackend] eval 11: energy=-59.498895 rss=367.3MB
+[IBMQBackend] eval 12: energy=677.822230 rss=367.3MB
+[IBMQBackend] eval 13: energy=-3488.676201 rss=367.4MB
+[IBMQBackend] eval 14: energy=-119.584179 rss=367.4MB
+[IBMQBackend] eval 15: energy=-919.303914 rss=367.4MB
+Minimizer: [1. 0. 1. 1. 0. 0. 1. 1. 1. 0. 0. 0. 0. 0.]
+[local beam 1] raw=1863, distinct selected=10/10
+[beam refine] refining 3/10 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.560724312
+[refine:TNC_orig] success=True, status=1, fun=0.560724317
+[refine:TNC_orig] success=True, status=1, fun=0.560723914
+[beam] solver samples=1863, candidate pool=10, global distinct selected=10, active merit/diverse top-M=10, converged active=0, evaluation energy rank=10
+  #01 energy=2431.84638913, coarse_obj=0, refined_obj=0.338052083 <-- active, objective-best, evaluation
+  #02 energy=2053.16759412, coarse_obj=0, refined_obj=0.338009449 <-- active
+  #03 energy=2053.42777937, coarse_obj=0, refined_obj=0.338050424 <-- active
+  #04 energy=2058.08427412, obj=0 <-- active
+  #05 energy=2058.34432532, obj=0 <-- active
+  #06 energy=1783.34701651, obj=4.015 <-- active
+  #07 energy=1788.00374771, obj=4.015 <-- active
+  #08 energy=1788.26369651, obj=4.015 <-- active
+  #09 energy=2033.93765109, obj=0 <-- active
+  #10 energy=2038.84869651, obj=0 <-- active
+[evaluation] objective=0.338052083, ||h(x)||=6.732361e-02, step=3.940387e-01
+[bounds] unchanged: warm-up (1/2 rounds); cumulative factor=1
+[best objective] iter=0, objective=0.338052083, ||h||=6.732361e-02
+========================================================================================================================
+Update time: 2026-09-28 22:47:44
+Iteration: 0
+rho: 64
+alpha: 5
+objective_value: 0.338052082838
+lalm_energy: 2431.84638913
+feasible: False
+note: refined_objective_best_from_top_10_active_beam_candidates
+max_abs_h: 3.834170147173e-02
+l2_norm_h: 6.732361016089e-02
+lambda_inf_norm: 1.917085073587e-01
+lambda_l2_norm: 3.366180508045e-01
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	0.999999	0.000001	0.999999	0.168973	0.066865	0.000000	0.000000
+2	0.973389	-0.038791	0.974720	0.000000	0.000000	0.300000	0.100000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.198195	-0.261658	0.066346	-0.096846	0.043013	0.076647	-0.063463	-0.030500
+
+
+--- Outer Iteration 1 ---
+linearization points = 10, alpha = 5.000000e+00, rho = 6.400000e+01
+[QHD] linearization 1/10
+[IBMQBackend] eval 1: energy=634.124723 rss=375.3MB
+[IBMQBackend] eval 2: energy=1750.662686 rss=375.4MB
+[IBMQBackend] eval 3: energy=513.611155 rss=375.5MB
+[IBMQBackend] eval 4: energy=-1109.821355 rss=375.8MB
+[IBMQBackend] eval 5: energy=225.945265 rss=375.8MB
+[IBMQBackend] eval 6: energy=-64.838096 rss=375.9MB
+[IBMQBackend] eval 7: energy=374.732836 rss=375.9MB
+[IBMQBackend] eval 8: energy=1015.454881 rss=375.9MB
+[IBMQBackend] eval 9: energy=-1518.765971 rss=375.9MB
+[IBMQBackend] eval 10: energy=1390.928093 rss=376.0MB
+[IBMQBackend] eval 11: energy=-774.321322 rss=376.0MB
+[IBMQBackend] eval 12: energy=666.991375 rss=376.0MB
+[IBMQBackend] eval 13: energy=406.228538 rss=376.0MB
+[IBMQBackend] eval 14: energy=1764.136674 rss=376.1MB
+[IBMQBackend] eval 15: energy=-162.228093 rss=376.1MB
+Windows fatal exception: access violation
+
+Windows fatal exception: Windows fatal exception: Windows fatal exception: access violationaccess violationThread 0x
+
+access violationWindows fatal exception: access violation
+
+Windows fatal exception: access violation
+
+Windows fatal exception: access violation
+
+00007d18 (most recent call first):
+  File "E:\ZZQ_python_script\OPF_data\OPF-python\.venv_ibmq_poc\Lib\site-packages\qiskit_aer\backends\backend_utils.py", line 446 in cpp_execute_circuits
+  File "E:\ZZQ_python_script\OPF_data\OPF-python\.venv_ibmq_poc\Lib\site-packages\qiskit_aer\backends\aer_simulator.py", line 906 in _execute_circuits
+  File "E:\ZZQ_python_script\OPF_data\OPF-python\.venv_ibmq_poc\Lib\site-packages\qiskit_aer\backends\aerbackend.py", line 474 in _execute_circuits_job
+  File "C:\Users\zzhao3\AppData\Local\anaconda3\Lib\concurrent\futures\thread.py", line 59 in run
+  File "C:\Users\zzhao3\AppData\Local\anaconda3\Lib\concurrent\futures\thread.py", line 93 in _worker
+  File "C:\Users\zzhao3\AppData\Local\anaconda3\Lib\threading.py", line 994 in run
+  File "C:\Users\zzhao3\AppData\Local\anaconda3\Lib\threading.py", line 1043 in _bootstrap_inner
+  File "C:\Users\zzhao3\AppData\Local\anaconda3\Lib\threading.py", line 1014 in _bootstrap

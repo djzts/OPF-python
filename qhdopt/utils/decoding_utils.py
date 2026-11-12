@@ -40,14 +40,21 @@ def unary_bitstring_to_vec(bitstring, d, r):
 
 def unary_bitstring_to_vec_soft(bitstring, d, r):
     sample = np.zeros(d)
+    levels = np.arange(r + 1)
 
     for i in range(d):
-        x_i = np.array(bitstring[i * r: (i + 1) * r], dtype=float)
+        x_i = np.array(bitstring[i * r: (i + 1) * r], dtype=int)
 
-        # 投影到单调不降（unary 子空间）
-        x_i_proj = np.maximum.accumulate(x_i)
+        # 投影到 Hamming 距离最近的合法态 0^{r-j} 1^{j}（单调不降）：
+        # dist(j) = 前 r-j 位中 1 的个数 + 后 j 位中 0 的个数 = 2*P[r-j] + j - W，
+        # 其中 P 是前缀 1 计数、W 是总 1 数。并列时取离 W 最近的 j，再取较小的 j。
+        prefix_ones = np.concatenate(([0], np.cumsum(x_i)))
+        weight = prefix_ones[-1]
+        dist = 2 * prefix_ones[r - levels] + levels - weight
+        candidates = levels[dist == dist.min()]
+        j = candidates[np.argmin(np.abs(candidates - weight))]
 
-        sample[i] = np.mean(x_i_proj)
+        sample[i] = j / r
 
     return sample
 
