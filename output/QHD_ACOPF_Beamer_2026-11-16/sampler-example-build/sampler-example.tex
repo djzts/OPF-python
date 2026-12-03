@@ -1,0 +1,53 @@
+\begin{frame}{Example: three samplers on the same two-bus grid}
+\centering
+\begin{tikzpicture}[x=0.61cm,y=0.60cm,font=\footnotesize]
+% Each list follows the archived grid order i = 4*real_index + imag_index.
+\foreach \offset/\arm/\hit in {0/QHD/36.58,7.0/Uniform/6.25,14.0/Potential off/5.72}{
+  \begin{scope}[shift={(\offset,0)}]
+    \node[font=\small\bfseries,text=BNLTeal] at (2,4.5) {\arm};
+    \foreach \level in {0,1,2,3}
+      \node[font=\scriptsize] at ({\level+0.5},-.23) {\level};
+    \node[font=\scriptsize] at (2,-.65) {Real voltage level};
+    \node[font=\footnotesize\bfseries] at (2,-1.27) {Minimum hit: \hit\%};
+  \end{scope}
+}
+\newcommand{\drawprobabilitygrid}[2]{%
+  \begin{scope}[shift={(#1,0)}]
+    \foreach \prob [count=\index from 0] in {#2}{
+      \pgfmathtruncatemacro{\realindex}{floor(\index/4)}
+      \pgfmathtruncatemacro{\imagindex}{mod(\index,4)}
+      \pgfmathtruncatemacro{\fillstrength}{round(min(100,250*\prob/1))}
+      \path[fill=BNLTeal!\fillstrength,draw=white,line width=.4pt]
+        (\realindex,\imagindex) rectangle ++(1,1);
+      \ifnum\fillstrength>57\def\digitcolor{white}\else\def\digitcolor{BNLDark}\fi
+      \node[text=\digitcolor,font=\scriptsize] at ({\realindex+.5},{\imagindex+.5})
+        {\pgfmathprintnumber[fixed,precision=2,zerofill]{\prob}};
+    }
+    % Archived minimum: index 4, at real level 1 and imaginary level 0.
+    \draw[BNLOrange,line width=1.2pt] (1.02,.02) rectangle (1.98,.98);
+  \end{scope}%
+}
+\drawprobabilitygrid{0}{36.880930,6.227032,1.262916,0.088854,36.575159,10.390190,0.448161,0.001981,6.561274,1.431716,0.031219,0.009108,0.043131,0.047317,0.001024,0.000043}
+\drawprobabilitygrid{7}{6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25,6.25}
+\drawprobabilitygrid{14}{3.1283,5.7152,5.7152,3.1283,5.7152,10.4413,10.4413,5.7152,5.7152,10.4413,10.4413,5.7152,3.1283,5.7152,5.7152,3.1283}
+\foreach \level in {0,1,2,3}
+  \node[font=\scriptsize] at (-.24,{\level+0.5}) {\level};
+\node[rotate=90,font=\scriptsize] at (-.82,2) {Imaginary voltage level};
+\node[anchor=east,font=\scriptsize] at (7.3,-1.99) {Probability (\%)};
+\foreach \pct [count=\swatch from 0] in {0,10,20,30,40}{
+  \pgfmathtruncatemacro{\fillstrength}{round(2.5*\pct)}
+  \path[fill=BNLTeal!\fillstrength,draw=BNLRule,line width=.2pt]
+    ({7.6+0.55*\swatch},-2.16) rectangle ++(.52,.33);
+  \node[font=\tiny] at ({7.86+0.55*\swatch},-2.4) {\pct};
+}
+\draw[BNLOrange,line width=1pt] (11.0,-2.16) rectangle ++(.37,.33);
+\node[anchor=west,font=\scriptsize] at (11.5,-1.99) {Lowest-energy point};
+\end{tikzpicture}
+
+\begin{minipage}{.96\linewidth}
+\footnotesize
+The cells show ideal probabilities before hardware noise. QHD puts 73.46\% of its probability on the two lowest-energy points. Uniform spreads it equally. Potential off favors the center of this grid, away from the orange-outlined minimum.
+\end{minipage}
+\end{frame}
+
+

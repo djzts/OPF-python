@@ -1,3 +1,7 @@
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: logged_start, logged_best, reference_bounds, objective_grad, residual_jac.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 """Continuous-only SciPy/TNC benchmark for the audited width-1 SB runs.
 
 The benchmark uses the same rectangular ACOPF equations, logged initial centers,

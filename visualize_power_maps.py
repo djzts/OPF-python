@@ -1,3 +1,7 @@
+# HANDOVER-NOTE: Visualization script reading saved numerical results or logs and plotting convergence/comparisons.
+# Reading entry points: _scale_values, plot_power_map, plot_active_power_map, plot_reactive_power_map.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 import math
 import networkx as nx
 import matplotlib.pyplot as plt

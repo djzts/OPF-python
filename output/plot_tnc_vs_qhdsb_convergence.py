@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Visualization script reading saved numerical results or logs and plotting convergence/comparisons.
+# Reading entry points: read_history, metric_row, run_tnc_from_qhdsb_initial, selected_qhdsb_rows, write_source.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 
 """
 Plot a focused 3-bus convergence comparison between the truncated Newton

@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Rectangular-coordinate ACOPF model: variables, bounds, generation cost, nonlinear residuals, Jacobian, and LALM subproblems.
+# Reading entry points: SolverConfig, load_matpower_json, build_model, validate_config, canonical_refine_method.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 
 import json
 from dataclasses import dataclass
@@ -615,6 +619,7 @@ def save_objective_plot(
 
 
 def run_linear_alm(model: SympyACOPFModel, config: SolverConfig):
+    # HANDOVER-CORE: The outer loop manages candidates, multipliers, windows, and stopping. Resume all these states, not only the last primal vector.
     validate_config(config)
 
     h_func = model.build_h_func()

@@ -1,0 +1,69 @@
+\begin{frame}{The hardware path reduces the search dimension}
+\centering
+\begin{tikzpicture}[
+  step/.style={draw=BNLRule,fill=BNLLight,align=center,text width=3.13cm,minimum height=1.33cm,inner sep=4pt,font=\small},
+  arrow/.style={-{Latex[length=2mm]},semithick,BNLTeal}
+]
+\node[anchor=west,font=\small\bfseries,text=BNLTeal] at (-1.65,1.84) {Original classical implementation};
+\node[step] (a) at (0,.78) {Quadratic model\\in all variables};
+\node[step] (b) at (4.02,.78) {Unary-encode each\\model coordinate};
+\node[step] (c) at (8.04,.78) {SB proposes\\a full point};
+\draw[arrow] (a)--(b);
+\draw[arrow] (b)--(c);
+\node[anchor=west,font=\small\bfseries,text=BNLTeal] at (-1.65,-.36) {Reduced IBM implementation};
+\node[step] (d) at (0,-1.41) {Grid only free\\voltage components \(v\)};
+\node[step] (e) at (4.02,-1.41) {At each \(v\), minimize\\over other variables \(z\)};
+\node[step] (f) at (8.04,-1.41) {QHD samples the voltage index\\of a reconstructed point};
+\draw[arrow] (d)--(e);
+\draw[arrow] (e)--(f);
+\end{tikzpicture}
+
+\smallskip
+\begin{minipage}{.95\linewidth}
+\small
+The circuit uses the profiled energy \(F_k(v)=\min_{z:\,(v,z)\in\mathcal X}q_k(v,z)\).
+Here \(q_k\) is the current quadratic subproblem, and \(\mathcal X\) gives the variable bounds.
+Both paths check the original nonlinear equations on the full point.
+\end{minipage}
+\end{frame}
+
+\begin{frame}{Two bits encode one four-point voltage coordinate}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.485\textwidth}
+\textbf{\color{BNLTeal}One-coordinate example}\par\smallskip
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}rcc@{}}
+\toprule
+\textbf{Level index} & \textbf{Ordered unary} & \textbf{Binary}\\
+\midrule
+0 & \texttt{000} & \texttt{00}\\
+1 & \texttt{001} & \texttt{01}\\
+2 & \texttt{011} & \texttt{10}\\
+3 & \texttt{111} & \texttt{11}\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Unary counts ones in an ordered string. Binary stores the index directly. All four two-bit strings map to grid points.
+
+\column{.48\textwidth}
+\textbf{\color{BNLTeal}Registers on IBM hardware}\par\smallskip
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Case} & \textbf{Axes} & \textbf{Grid} & \textbf{Qubits}\\
+\midrule
+Two buses & 2 & \(4^2=16\) & 4\\
+Three buses & 4 & \(4^4=256\) & 8\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Each nonreference bus contributes its real and imaginary voltage coordinates. Each gets two qubits. A measured bit string selects one joint voltage point.
+\end{columns}
+\smallskip
+\contextnote{The unary column illustrates four levels. The classical runs use their configured resolution. The hardware path still evaluates the full voltage grid classically before sampling.}
+\end{frame}
+
+

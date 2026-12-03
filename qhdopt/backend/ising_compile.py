@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Solver backend connecting the common QHD interface to a specific sampler or simulator.
+# Reading entry points: compile_backend_to_ising, estimate_unary_penalty_coefficient, ising_to_qubo, ising_energy.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 """
 Shared, backend-agnostic Hamiltonian -> Ising/QUBO compilation utilities.
 

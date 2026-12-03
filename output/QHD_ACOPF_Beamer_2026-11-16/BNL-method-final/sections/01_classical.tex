@@ -1,0 +1,30 @@
+\section{Model and Classical Results}
+
+\begin{frame}{From the AC equations to a quadratic search}
+\small
+\textbf{\color{BNLTeal}Why the reformulation matters}\par
+Alternating-current optimal power flow (ACOPF) minimizes generation cost subject to nonlinear network equations and operating limits. Squaring the original quadratic residuals would produce terms of degree four.
+\medskip
+\begin{enumerate}
+\item \textbf{Build a quadratic subproblem.} The linearized augmented Lagrangian method (LALM) linearizes the rectangular-coordinate residuals before squaring them. A proximal term limits the step.
+\item \textbf{Propose a point.} Classical simulated bifurcation (SB) searches the unary-encoded subproblem. For the hardware study, quantum Hamiltonian descent (QHD) samples a reduced voltage grid.
+\item \textbf{Refine and update.} TNC refines the candidate on the nonlinear model. The outer loop updates its multipliers from the original residuals at the accepted point.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Polishing improves feasibility on the 14-bus case}
+\small
+\renewcommand{\arraystretch}{1.42}
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{3.7cm}Y@{}}
+\toprule
+\textbf{Comparison} & \textbf{Original-model result}\\
+\midrule
+Five cases, five seeds each & \keyresult{25/25} ended below \(r_2=10^{-4}\). At \(10^{-5}\), 20 reached the threshold and 14 met it at the final point.\\
+14-bus polishing & The median best \(r_2\) fell from \(1.54\times10^{-4}\) to \(1.22\times10^{-5}\), a \keyresult{12.7-fold} improvement.\\
+14-bus refinement ablation & With beam width 10, refinement lowered the best \(r_\infty\) from \(6.21\times10^{-1}\) to \(6.80\times10^{-4}\).\\
+30-bus scale test & The best \(r_\infty\) was \(9.56\times10^{-4}\). The study did not resolve the cause of the plateau.\\
+\bottomrule
+\end{tabularx}
+\contextnote{\(r_2\) is the Euclidean norm of the original equality residuals. \(r_\infty\) is their maximum absolute value. The 14-bus checkpoint comparison supports the combined penalty and ranking change.}
+\end{frame}
+

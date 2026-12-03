@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Qiskit QAOA backend, distinct from the QHD evolution circuits in qhdopt_ibm.
+# Reading entry points: IBMQBackend, __init__, _resolved_penalty_coefficient, compile, _build_cost_operator.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 """
 Gate-model QAOA backend targeting IBM Quantum, via Qiskit + either Qiskit
 Aer (local simulator) or Qiskit Runtime (real IBM hardware).

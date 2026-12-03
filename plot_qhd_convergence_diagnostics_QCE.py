@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Visualization script reading saved numerical results or logs and plotting convergence/comparisons.
+# Reading entry points: parse_qce_coarse_log, _series, _positive, add_bound_shrink_history, write_qce_history_csv.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 
 """Create coarse-only QCE convergence diagnostics for QHD/Simbi ACOPF logs."""
 

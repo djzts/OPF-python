@@ -1,0 +1,1 @@
+The user approved replacing the attachment-only stopping tolerance with uniform KKT<=1e-7 acceptance. The two active local pilot processes and their supervisor were stopped; complete accepted iterations remain in search.pkl. Unaccepted work after the latest checkpoint was discarded. These pilots are excluded from the final matrix.

@@ -1,4 +1,8 @@
 #!/usr/bin/env python
+# HANDOVER-NOTE: Result processing: read experiment records, compute metrics, and generate tables, figures, or reports.
+# Reading entry points: StandardAnswer, IterationRecord, _floats_from_line, parse_standard_answer, parse_qhd_log.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 """Compare QHD/Simbi ACOPF logs against standard answer files.
 
 The script parses the repository's answer text files and QHD iteration logs,

@@ -1,0 +1,1820 @@
+{"task": [2, "sb", "on", 3], "slurm_job": "441457", "array_id": 24, "gpu": "NVIDIA A100-SXM4-80GB"}
+Log file: /direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/2bus/sb_on/init_3/attempt_0/search/Buses-2_11-23-2026_19-43-24.txt
+Alpha mode: adaptive
+Beam refine: enabled for selected candidates via TNC_orig
+Refined objective keep M: 1
+Linearization beam width N: 1
+Bound continuation: factor=0.5, minimum=0.098% of original width, start iteration=2, requires residual improvement=True
+Adaptive alpha/rho start: alpha=5.0, rho=64.0
+
+===== Start Multi-Point Linear ALM Beam Loop =====
+
+[QHD stage] high_residual: resolution=15, agents=1024, max_steps=15000
+
+--- Outer Iteration 0 ---
+linearization points = 1, alpha = 5.000000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.06666667 0.2        0.73333333 0.93333333 0.         0.46666667
+ 0.46666667 0.2        0.53333333 0.46666667 0.53333333 0.46666667
+ 0.         0.        ]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=1025, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.78662036
+[beam] solver samples=1025, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=7.41273738615, coarse_obj=0.266733333, refined_obj=0.340266212 <-- active, objective/h(x)
+[evaluation] objective=0.340266212, ||h(x)||=6.763127e-02, step=7.745792e-01
+[bounds] unchanged: warm-up (1/2 rounds); cumulative factor=1
+[best objective] iter=0, objective=0.340266212, ||h||=6.763127e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 1 ---
+linearization points = 1, alpha = 5.000000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.04 0.16 0.96 0.96 0.2  0.48 0.44 0.52 0.52 0.44 0.48 0.52 0.   0.  ]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.501812987
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=3.45445747143, coarse_obj=0.160024, refined_obj=0.370465244 <-- active, objective/h(x)
+[evaluation] objective=0.370465244, ||h(x)||=5.895749e-02, step=3.310396e-02
+[adaptive] Lambda growth too fast, alpha -> 4.250000e+00
+[bounds] unchanged: warm-up (2/2 rounds); cumulative factor=1
+[best objective] iter=1, objective=0.370465244, ||h||=5.895749e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 2 ---
+linearization points = 1, alpha = 4.250000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.04 0.16 0.04 0.96 0.08 0.48 0.48 0.6  0.52 0.44 0.48 0.52 0.   0.  ]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.51775607
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=3.48789723575, coarse_obj=0.160024, refined_obj=0.390315457 <-- active, objective/h(x)
+[evaluation] objective=0.390315457, ||h(x)||=5.406146e-02, step=1.331009e-02
+[bounds] accepted residual improvement; shrink #1 around objective-best solution; width factor=0.5, cumulative~=0.5
+[best objective] iter=2, objective=0.390315457, ||h||=5.406146e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 3 ---
+linearization points = 1, alpha = 4.250000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.12 0.36 0.96 0.88 0.8  0.52 0.52 0.44 0.48 0.52 0.52 0.48 0.   0.  ]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.52959799
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=1.47669866679, coarse_obj=0.720486, refined_obj=0.4053188 <-- active, objective/h(x)
+[evaluation] objective=0.4053188, ||h(x)||=5.035911e-02, step=1.003777e-02
+[bounds] accepted residual improvement; shrink #2 around objective-best solution; width factor=0.5, cumulative~=0.25
+[best objective] iter=3, objective=0.4053188, ||h||=5.035911e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 4 ---
+linearization points = 1, alpha = 4.250000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.36 0.52 0.84 0.76 0.24 0.52 0.52 0.44 0.48 0.52 0.52 0.48 0.04 0.04]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.539919796
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.737440982151, coarse_obj=0.6003375, refined_obj=0.418956477 <-- active, objective/h(x)
+[evaluation] objective=0.418956477, ||h(x)||=4.699329e-02, step=9.144569e-03
+[bounds] accepted residual improvement; shrink #3 around objective-best solution; width factor=0.5, cumulative~=0.125
+[best objective] iter=4, objective=0.418956477, ||h||=4.699329e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 5 ---
+linearization points = 1, alpha = 4.250000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.44 0.52 0.   0.52 0.36 0.52 0.52 0.36 0.48 0.52 0.52 0.48 0.04 0.08]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.548911325
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.590158195644, coarse_obj=0.509034742, refined_obj=0.431656915 <-- active, objective/h(x)
+[evaluation] objective=0.431656915, ||h(x)||=4.385964e-02, step=8.522667e-03
+[adaptive] Stable improvement detected, alpha -> 4.377500e+00
+[bounds] accepted residual improvement; shrink #4 around objective-best solution; width factor=0.5, cumulative~=0.0625
+[best objective] iter=5, objective=0.431656915, ||h||=4.385964e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 6 ---
+linearization points = 1, alpha = 4.377500e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.04 0.48 0.88 0.48 0.52 0.28 0.56 0.48 0.52 0.48 0.12 0.16]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.556743639
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.59586800757, coarse_obj=0.536752199, refined_obj=0.443533102 <-- active, objective/h(x)
+[evaluation] objective=0.443533102, ||h(x)||=4.092910e-02, step=7.999962e-03
+[bounds] accepted residual improvement; shrink #5 around objective-best solution; width factor=0.5, cumulative~=0.03125
+[best objective] iter=6, objective=0.443533102, ||h||=4.092910e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 7 ---
+linearization points = 1, alpha = 4.377500e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.72 0.52 0.52 0.48 0.08 0.48 0.48 0.28 0.56 0.48 0.52 0.48 0.24 0.32]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.563763973
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.572361393343, coarse_obj=0.496079328, refined_obj=0.454877081 <-- active, objective/h(x)
+[evaluation] objective=0.454877081, ||h(x)||=3.813071e-02, step=7.639980e-03
+[bounds] accepted residual improvement; shrink #6 around objective-best solution; width factor=0.5, cumulative~=0.015625
+[best objective] iter=7, objective=0.454877081, ||h||=3.813071e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 8 ---
+linearization points = 1, alpha = 4.377500e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.72 0.52 0.08 0.48 0.4  0.48 0.52 0.32 0.56 0.48 0.52 0.48 0.48 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.569853536
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.571454388208, coarse_obj=0.483652367, refined_obj=0.465496827 <-- active, objective/h(x)
+[evaluation] objective=0.465496827, ||h(x)||=3.551146e-02, step=7.158208e-03
+[bounds] accepted residual improvement; shrink #7 around objective-best solution; width factor=0.5, cumulative~=0.0078125
+[best objective] iter=8, objective=0.465496827, ||h||=3.551146e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 9 ---
+linearization points = 1, alpha = 4.377500e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.76 0.52 0.12 0.48 0.   0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.575134764
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.575406132615, coarse_obj=0.481135688, refined_obj=0.4753811 <-- active, objective/h(x)
+[evaluation] objective=0.4753811, ||h(x)||=3.307387e-02, step=6.687806e-03
+[adaptive] Stable improvement detected, alpha -> 4.508825e+00
+[bounds] accepted residual improvement; shrink #8 around objective-best solution; width factor=0.5, cumulative~=0.00390625
+[best objective] iter=9, objective=0.4753811, ||h||=3.307387e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 10 ---
+linearization points = 1, alpha = 4.508825e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [1.   0.52 0.56 0.48 0.56 0.44 0.6  0.28 0.64 0.44 0.52 0.52 0.56 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.579715304
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.579767653308, coarse_obj=0.483200617, refined_obj=0.484586041 <-- active, objective/h(x)
+[evaluation] objective=0.484586041, ||h(x)||=3.080413e-02, step=6.230028e-03
+[bounds] accepted residual improvement; shrink #9 around objective-best solution; width factor=0.5, cumulative~=0.00195312
+[best objective] iter=10, objective=0.484586041, ||h||=3.080413e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 11 ---
+linearization points = 1, alpha = 4.508825e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [1.   0.52 0.   0.48 0.2  0.44 0.44 0.24 0.64 0.44 0.52 0.48 0.56 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.583804174
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.583871811598, coarse_obj=0.488495853, refined_obj=0.49341832 <-- active, objective/h(x)
+[evaluation] objective=0.49341832, ||h(x)||=2.862668e-02, step=5.978047e-03
+[bounds] accepted residual improvement; shrink #10 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=11, objective=0.49341832, ||h||=2.862668e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 12 ---
+linearization points = 1, alpha = 4.508825e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [1.   0.52 0.56 0.48 0.28 0.48 0.48 0.4  0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.587333895
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.587440299448, coarse_obj=0.495373255, refined_obj=0.501721686 <-- active, objective/h(x)
+[evaluation] objective=0.501721686, ||h(x)||=2.657988e-02, step=5.625926e-03
+[bounds] accepted residual improvement; shrink #11 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=12, objective=0.501721686, ||h||=2.657988e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 13 ---
+linearization points = 1, alpha = 4.508825e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [1.   0.52 1.   0.48 0.12 0.48 0.4  0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.590378818
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.590468350219, coarse_obj=0.503676651, refined_obj=0.509279475 <-- active, objective/h(x)
+[evaluation] objective=0.509279475, ||h(x)||=2.471699e-02, step=5.137700e-03
+[adaptive] Stable improvement detected, alpha -> 4.644090e+00
+[bounds] accepted residual improvement; shrink #12 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=13, objective=0.509279475, ||h||=2.471699e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 14 ---
+linearization points = 1, alpha = 4.644090e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.96 0.52 0.84 0.48 0.2  0.48 0.6  0.4  0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.593010437
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.593089235835, coarse_obj=0.511078068, refined_obj=0.516463311 <-- active, objective/h(x)
+[evaluation] objective=0.516463311, ||h(x)||=2.294660e-02, step=4.876894e-03
+[bounds] accepted residual improvement; shrink #13 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=14, objective=0.516463311, ||h||=2.294660e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 15 ---
+linearization points = 1, alpha = 4.644090e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.96 0.52 0.84 0.48 0.24 0.48 0.6  0.36 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.595346283
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.595416058609, coarse_obj=0.518261929, refined_obj=0.523207652 <-- active, objective/h(x)
+[evaluation] objective=0.523207652, ||h(x)||=2.128458e-02, step=4.590789e-03
+[bounds] accepted residual improvement; shrink #14 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=15, objective=0.523207652, ||h||=2.128458e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 16 ---
+linearization points = 1, alpha = 4.644090e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.96 0.52 0.84 0.48 0.2  0.48 0.6  0.4  0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.597354718
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.597415277412, coarse_obj=0.525006292, refined_obj=0.529458022 <-- active, objective/h(x)
+[evaluation] objective=0.529458022, ||h(x)||=1.974442e-02, step=4.257750e-03
+[bounds] accepted residual improvement; shrink #15 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=16, objective=0.529458022, ||h||=1.974442e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 17 ---
+linearization points = 1, alpha = 4.644090e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.92 0.52 1.   0.48 0.12 0.48 0.4  0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.599081958
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.599134885132, coarse_obj=0.531256683, refined_obj=0.535282516 <-- active, objective/h(x)
+[evaluation] objective=0.535282516, ||h(x)||=1.830934e-02, step=3.970222e-03
+[adaptive] Stable improvement detected, alpha -> 4.783412e+00
+[bounds] accepted residual improvement; shrink #16 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=17, objective=0.535282516, ||h||=1.830934e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 18 ---
+linearization points = 1, alpha = 4.783412e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.88 0.52 0.96 0.48 0.16 0.48 0.36 0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.600566713
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.600612748224, coarse_obj=0.537081196, refined_obj=0.540698685 <-- active, objective/h(x)
+[evaluation] objective=0.540698685, ||h(x)||=1.697502e-02, step=3.692998e-03
+[bounds] accepted residual improvement; shrink #17 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=18, objective=0.540698685, ||h||=1.697502e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 19 ---
+linearization points = 1, alpha = 4.783412e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.84 0.52 0.6  0.48 0.04 0.48 0.56 0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.601879938
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.601921944746, coarse_obj=0.542497384, refined_obj=0.545861831 <-- active, objective/h(x)
+[evaluation] objective=0.545861831, ||h(x)||=1.570311e-02, step=3.525627e-03
+[bounds] accepted residual improvement; shrink #18 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=19, objective=0.545861831, ||h||=1.570311e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 20 ---
+linearization points = 1, alpha = 4.783412e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.88 0.52 0.96 0.48 0.16 0.48 0.36 0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.603003059
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.603039908833, coarse_obj=0.547660548, refined_obj=0.550647452 <-- active, objective/h(x)
+[evaluation] objective=0.550647452, ||h(x)||=1.452430e-02, step=3.266637e-03
+[bounds] accepted residual improvement; shrink #19 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=20, objective=0.550647452, ||h||=1.452430e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 21 ---
+linearization points = 1, alpha = 4.783412e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.84 0.52 0.6  0.48 0.04 0.48 0.56 0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.603963738
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.603996152698, coarse_obj=0.552446184, refined_obj=0.555087191 <-- active, objective/h(x)
+[evaluation] objective=0.555087191, ||h(x)||=1.343077e-02, step=3.036962e-03
+[adaptive] Stable improvement detected, alpha -> 4.926915e+00
+[bounds] accepted residual improvement; shrink #20 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=21, objective=0.555087191, ||h||=1.343077e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 22 ---
+linearization points = 1, alpha = 4.926915e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.84 0.52 0.6  0.48 0.04 0.48 0.56 0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.604785242
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.604813934806, coarse_obj=0.556885938, refined_obj=0.559187459 <-- active, objective/h(x)
+[evaluation] objective=0.559187459, ||h(x)||=1.242091e-02, step=2.805130e-03
+[bounds] accepted residual improvement; shrink #21 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=22, objective=0.559187459, ||h||=1.242091e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 23 ---
+linearization points = 1, alpha = 4.926915e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.8  0.52 0.76 0.48 0.04 0.48 0.44 0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.605508313
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.605534929335, coarse_obj=0.56098622, refined_obj=0.563080273 <-- active, objective/h(x)
+[evaluation] objective=0.563080273, ||h(x)||=1.146219e-02, step=2.663160e-03
+[bounds] accepted residual improvement; shrink #22 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=23, objective=0.563080273, ||h||=1.146219e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 24 ---
+linearization points = 1, alpha = 4.926915e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.8  0.52 0.76 0.48 0.04 0.48 0.44 0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.606123702
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.606146402233, coarse_obj=0.564722632, refined_obj=0.566669393 <-- active, objective/h(x)
+[evaluation] objective=0.566669393, ||h(x)||=1.057848e-02, step=2.451026e-03
+[bounds] accepted residual improvement; shrink #23 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=24, objective=0.566669393, ||h||=1.057848e-02
+[QHD stage] mid_residual: resolution=25, agents=2048, max_steps=25000
+
+--- Outer Iteration 25 ---
+linearization points = 1, alpha = 4.926915e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.8  0.52 0.76 0.48 0.04 0.48 0.44 0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=2049, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.606647634
+[beam] solver samples=2049, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.606668206183, coarse_obj=0.568311762, refined_obj=0.570014606 <-- active, objective/h(x)
+[evaluation] objective=0.570014606, ||h(x)||=9.754584e-03, step=2.298809e-03
+[adaptive] Stable improvement detected, alpha -> 5.074722e+00
+[bounds] accepted residual improvement; shrink #24 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=25, objective=0.570014606, ||h||=9.754584e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 26 ---
+linearization points = 1, alpha = 5.074722e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.76 0.52 0.12 0.48 0.6  0.48 0.4  0.2  0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.607093261
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.607111924619, coarse_obj=0.571656986, refined_obj=0.573066054 <-- active, objective/h(x)
+[evaluation] objective=0.573066054, ||h(x)||=9.003200e-03, step=2.089472e-03
+[bounds] accepted residual improvement; shrink #25 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=26, objective=0.573066054, ||h||=9.003200e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 27 ---
+linearization points = 1, alpha = 5.074722e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.76 0.52 0.12 0.48 0.6  0.48 0.4  0.2  0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.607483781
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60750002274, coarse_obj=0.574552025, refined_obj=0.575982938 <-- active, objective/h(x)
+[evaluation] objective=0.575982938, ||h(x)||=8.284990e-03, step=2.001337e-03
+[bounds] accepted residual improvement; shrink #26 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=27, objective=0.575982938, ||h||=8.284990e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 28 ---
+linearization points = 1, alpha = 5.074722e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.72 0.52 0.68 0.48 0.4  0.48 0.56 0.44 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.607814306
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60782924326, coarse_obj=0.577468917, refined_obj=0.578657256 <-- active, objective/h(x)
+[evaluation] objective=0.578657256, ||h(x)||=7.626517e-03, step=1.833365e-03
+[bounds] accepted residual improvement; shrink #27 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=28, objective=0.578657256, ||h||=7.626517e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 29 ---
+linearization points = 1, alpha = 5.074722e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.76 0.52 0.12 0.48 0.6  0.48 0.4  0.2  0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.608094293
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.608108201713, coarse_obj=0.580143242, refined_obj=0.581141772 <-- active, objective/h(x)
+[evaluation] objective=0.581141772, ||h(x)||=7.014830e-03, step=1.702812e-03
+[adaptive] Stable improvement detected, alpha -> 5.226964e+00
+[bounds] accepted residual improvement; shrink #28 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=29, objective=0.581141772, ||h||=7.014830e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 30 ---
+linearization points = 1, alpha = 5.226964e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.76 0.52 0.12 0.48 0.6  0.48 0.4  0.2  0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.608331192
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.608342880615, coarse_obj=0.582471345, refined_obj=0.583413023 <-- active, objective/h(x)
+[evaluation] objective=0.583413023, ||h(x)||=6.455661e-03, step=1.562130e-03
+[bounds] accepted residual improvement; shrink #29 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=30, objective=0.583413023, ||h||=6.455661e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 31 ---
+linearization points = 1, alpha = 5.226964e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.72 0.48 0.08 0.48 0.76 0.4  0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.608537684
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.608548785747, coarse_obj=0.584742601, refined_obj=0.585566015 <-- active, objective/h(x)
+[evaluation] objective=0.585566015, ||h(x)||=5.925622e-03, step=1.474957e-03
+[bounds] accepted residual improvement; shrink #30 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=31, objective=0.585566015, ||h||=5.925622e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 32 ---
+linearization points = 1, alpha = 5.226964e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.08 0.48 0.88 0.48 0.44 0.04 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.608711556
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.608722073166, coarse_obj=0.586895599, refined_obj=0.587547662 <-- active, objective/h(x)
+[evaluation] objective=0.587547662, ||h(x)||=5.437722e-03, step=1.367597e-03
+[bounds] accepted residual improvement; shrink #31 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=32, objective=0.587547662, ||h||=5.437722e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 33 ---
+linearization points = 1, alpha = 5.226964e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.608857954
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.608868093207, coarse_obj=0.588877251, refined_obj=0.589377086 <-- active, objective/h(x)
+[evaluation] objective=0.589377086, ||h(x)||=4.987399e-03, step=1.254149e-03
+[adaptive] Stable improvement detected, alpha -> 5.383773e+00
+[bounds] accepted residual improvement; shrink #32 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=33, objective=0.589377086, ||h||=4.987399e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 34 ---
+linearization points = 1, alpha = 5.383773e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.608981196
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.608989480327, coarse_obj=0.590550256, refined_obj=0.59104224 <-- active, objective/h(x)
+[evaluation] objective=0.59104224, ||h(x)||=4.577493e-03, step=1.145840e-03
+[bounds] accepted residual improvement; shrink #33 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=34, objective=0.59104224, ||h||=4.577493e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 35 ---
+linearization points = 1, alpha = 5.383773e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609088031
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609096118465, coarse_obj=0.592215414, refined_obj=0.592603315 <-- active, objective/h(x)
+[evaluation] objective=0.592603315, ||h(x)||=4.193160e-03, step=1.074288e-03
+[bounds] accepted residual improvement; shrink #34 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=35, objective=0.592603315, ||h||=4.193160e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 36 ---
+linearization points = 1, alpha = 5.383773e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60917758
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609185510523, coarse_obj=0.593776493, refined_obj=0.594042885 <-- active, objective/h(x)
+[evaluation] objective=0.594042885, ||h(x)||=3.838798e-03, step=9.893719e-04
+[bounds] accepted residual improvement; shrink #35 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=36, objective=0.594042885, ||h||=3.838798e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 37 ---
+linearization points = 1, alpha = 5.383773e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60925261
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609260446046, coarse_obj=0.595216066, refined_obj=0.595347836 <-- active, objective/h(x)
+[evaluation] objective=0.595347836, ||h(x)||=3.517624e-03, step=8.932928e-04
+[adaptive] Stable improvement detected, alpha -> 5.545286e+00
+[bounds] accepted residual improvement; shrink #36 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=37, objective=0.595347836, ||h||=3.517624e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 38 ---
+linearization points = 1, alpha = 5.545286e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609315538
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609323369785, coarse_obj=0.596521019, refined_obj=0.596569516 <-- active, objective/h(x)
+[evaluation] objective=0.596569516, ||h(x)||=3.216877e-03, step=8.437083e-04
+[bounds] accepted residual improvement; shrink #37 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=38, objective=0.596569516, ||h||=3.216877e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 39 ---
+linearization points = 1, alpha = 5.545286e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.6  0.48 0.12 0.48 0.6  0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609369708
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609376026784, coarse_obj=0.597586278, refined_obj=0.597706889 <-- active, objective/h(x)
+[evaluation] objective=0.597706889, ||h(x)||=2.936919e-03, step=7.838548e-04
+[bounds] accepted residual improvement; shrink #38 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=39, objective=0.597706889, ||h||=2.936919e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 40 ---
+linearization points = 1, alpha = 5.545286e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.6  0.48 0.12 0.48 0.6  0.28 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609414837
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609421100612, coarse_obj=0.598723653, refined_obj=0.598773785 <-- active, objective/h(x)
+[evaluation] objective=0.598773785, ||h(x)||=2.674301e-03, step=7.361970e-04
+[bounds] accepted residual improvement; shrink #39 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=40, objective=0.598773785, ||h||=2.674301e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 41 ---
+linearization points = 1, alpha = 5.545286e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609452327
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609458582075, coarse_obj=0.599790551, refined_obj=0.599709733 <-- active, objective/h(x)
+[evaluation] objective=0.599709733, ||h(x)||=2.443966e-03, step=6.434208e-04
+[adaptive] Stable improvement detected, alpha -> 5.711645e+00
+[bounds] accepted residual improvement; shrink #40 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=41, objective=0.599709733, ||h||=2.443966e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 42 ---
+linearization points = 1, alpha = 5.711645e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609483616
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609487316483, coarse_obj=0.600257223, refined_obj=0.60057224 <-- active, objective/h(x)
+[evaluation] objective=0.60057224, ||h(x)||=2.231640e-03, step=5.918710e-04
+[bounds] accepted residual improvement; shrink #41 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=42, objective=0.60057224, ||h||=2.231640e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 43 ---
+linearization points = 1, alpha = 5.711645e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609510451
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60951404367, coarse_obj=0.600963305, refined_obj=0.601382608 <-- active, objective/h(x)
+[evaluation] objective=0.601382608, ||h(x)||=2.032212e-03, step=5.572459e-04
+[bounds] accepted residual improvement; shrink #42 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=43, objective=0.601382608, ||h||=2.032212e-03
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 44 ---
+linearization points = 1, alpha = 5.711645e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609532676
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609536174005, coarse_obj=0.601773674, refined_obj=0.602124708 <-- active, objective/h(x)
+[evaluation] objective=0.602124708, ||h(x)||=1.849563e-03, step=5.103066e-04
+[bounds] accepted residual improvement; shrink #43 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 45 ---
+linearization points = 1, alpha = 5.711645e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609551105
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609557008228, coarse_obj=0.601733642, refined_obj=0.602783468 <-- active, objective/h(x)
+[evaluation] objective=0.602783468, ||h(x)||=1.687317e-03, step=4.524773e-04
+[adaptive] Stable improvement detected, alpha -> 5.882994e+00
+[bounds] accepted residual improvement; shrink #44 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 46 ---
+linearization points = 1, alpha = 5.882994e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609566372
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609572874664, coarse_obj=0.602235975, refined_obj=0.603390468 <-- active, objective/h(x)
+[evaluation] objective=0.603390468, ||h(x)||=1.537932e-03, step=4.228982e-04
+[bounds] accepted residual improvement; shrink #45 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 47 ---
+linearization points = 1, alpha = 5.882994e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60957941
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609587244665, coarse_obj=0.602686549, refined_obj=0.603973584 <-- active, objective/h(x)
+[evaluation] objective=0.603973584, ||h(x)||=1.394485e-03, step=3.991724e-04
+[bounds] accepted residual improvement; shrink #46 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 48 ---
+linearization points = 1, alpha = 5.882994e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.64 0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60959012
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609597710923, coarse_obj=0.603269664, refined_obj=0.604517059 <-- active, objective/h(x)
+[evaluation] objective=0.604517059, ||h(x)||=1.260757e-03, step=3.727793e-04
+[bounds] accepted residual improvement; shrink #47 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 49 ---
+linearization points = 1, alpha = 5.882994e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.12 0.48 0.08 0.48 0.44 0.12 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609598902
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609606156429, coarse_obj=0.603813138, refined_obj=0.60498094 <-- active, objective/h(x)
+[evaluation] objective=0.60498094, ||h(x)||=1.146536e-03, step=3.201432e-04
+[adaptive] Stable improvement detected, alpha -> 6.059484e+00
+[bounds] accepted residual improvement; shrink #48 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 50 ---
+linearization points = 1, alpha = 6.059484e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60960615
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60961318637, coarse_obj=0.604277018, refined_obj=0.605415889 <-- active, objective/h(x)
+[evaluation] objective=0.605415889, ||h(x)||=1.039491e-03, step=2.995671e-04
+[bounds] accepted residual improvement; shrink #49 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 51 ---
+linearization points = 1, alpha = 6.059484e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609612281
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.6096191467, coarse_obj=0.604711967, refined_obj=0.605811214 <-- active, objective/h(x)
+[evaluation] objective=0.605811214, ||h(x)||=9.422102e-04, step=2.703477e-04
+[bounds] accepted residual improvement; shrink #50 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 52 ---
+linearization points = 1, alpha = 6.059484e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.6  0.52 0.52 0.48 0.   0.48 0.56 0.24 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609617305
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609624055552, coarse_obj=0.605107291, refined_obj=0.606177713 <-- active, objective/h(x)
+[evaluation] objective=0.606177713, ||h(x)||=8.520313e-04, step=2.526931e-04
+[bounds] accepted residual improvement; shrink #51 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 53 ---
+linearization points = 1, alpha = 6.059484e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.44 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609621407
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609628023001, coarse_obj=0.60547379, refined_obj=0.606524831 <-- active, objective/h(x)
+[evaluation] objective=0.606524831, ||h(x)||=7.666376e-04, step=2.406740e-04
+[adaptive] Stable improvement detected, alpha -> 6.241268e+00
+[bounds] accepted residual improvement; shrink #52 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 54 ---
+linearization points = 1, alpha = 6.241268e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609624744
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609631106065, coarse_obj=0.605820908, refined_obj=0.606823291 <-- active, objective/h(x)
+[evaluation] objective=0.606823291, ||h(x)||=6.931905e-04, step=2.062381e-04
+[bounds] accepted residual improvement; shrink #53 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 55 ---
+linearization points = 1, alpha = 6.241268e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609627554
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60963382071, coarse_obj=0.606119367, refined_obj=0.607090804 <-- active, objective/h(x)
+[evaluation] objective=0.607090804, ||h(x)||=6.273467e-04, step=1.847498e-04
+[bounds] accepted residual improvement; shrink #54 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 56 ---
+linearization points = 1, alpha = 6.241268e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609629846
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609636026892, coarse_obj=0.606386879, refined_obj=0.607349137 <-- active, objective/h(x)
+[evaluation] objective=0.607349137, ||h(x)||=5.637276e-04, step=1.756846e-04
+[bounds] accepted residual improvement; shrink #55 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 57 ---
+linearization points = 1, alpha = 6.241268e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.6096317
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609637698875, coarse_obj=0.606645212, refined_obj=0.607577107 <-- active, objective/h(x)
+[evaluation] objective=0.607577107, ||h(x)||=5.076672e-04, step=1.581323e-04
+[adaptive] Stable improvement detected, alpha -> 6.428506e+00
+[bounds] accepted residual improvement; shrink #56 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 58 ---
+linearization points = 1, alpha = 6.428506e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609633205
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609639163262, coarse_obj=0.606873182, refined_obj=0.607781123 <-- active, objective/h(x)
+[evaluation] objective=0.607781123, ||h(x)||=4.574551e-04, step=1.401918e-04
+[bounds] accepted residual improvement; shrink #57 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 59 ---
+linearization points = 1, alpha = 6.428506e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609634464
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609640365485, coarse_obj=0.607077198, refined_obj=0.607969008 <-- active, objective/h(x)
+[evaluation] objective=0.607969008, ||h(x)||=4.112126e-04, step=1.292741e-04
+[bounds] accepted residual improvement; shrink #58 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 60 ---
+linearization points = 1, alpha = 6.428506e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609635481
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609641309699, coarse_obj=0.607265082, refined_obj=0.608138306 <-- active, objective/h(x)
+[evaluation] objective=0.608138306, ||h(x)||=3.695476e-04, step=1.165164e-04
+[bounds] accepted residual improvement; shrink #59 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 61 ---
+linearization points = 1, alpha = 6.428506e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609636302
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609642067659, coarse_obj=0.60743438, refined_obj=0.608290529 <-- active, objective/h(x)
+[evaluation] objective=0.608290529, ||h(x)||=3.320807e-04, step=1.048495e-04
+[adaptive] Stable improvement detected, alpha -> 6.621362e+00
+[bounds] accepted residual improvement; shrink #60 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 62 ---
+linearization points = 1, alpha = 6.621362e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609636964
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609642670767, coarse_obj=0.607586603, refined_obj=0.608427407 <-- active, objective/h(x)
+[evaluation] objective=0.608427407, ||h(x)||=2.983934e-04, step=9.420943e-05
+[bounds] accepted residual improvement; shrink #61 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 63 ---
+linearization points = 1, alpha = 6.621362e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609637515
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609643181615, coarse_obj=0.60772348, refined_obj=0.608553583 <-- active, objective/h(x)
+[evaluation] objective=0.608553583, ||h(x)||=2.673415e-04, step=8.684105e-05
+[bounds] accepted residual improvement; shrink #62 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 64 ---
+linearization points = 1, alpha = 6.621362e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609637957
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609643580234, coarse_obj=0.607849657, refined_obj=0.608666992 <-- active, objective/h(x)
+[evaluation] objective=0.608666992, ||h(x)||=2.394266e-04, step=7.804815e-05
+[bounds] accepted residual improvement; shrink #63 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 65 ---
+linearization points = 1, alpha = 6.621362e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609638311
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609643887081, coarse_obj=0.607963065, refined_obj=0.60876857 <-- active, objective/h(x)
+[evaluation] objective=0.60876857, ||h(x)||=2.144291e-04, step=6.999332e-05
+[adaptive] Stable improvement detected, alpha -> 6.820002e+00
+[bounds] accepted residual improvement; shrink #64 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 66 ---
+linearization points = 1, alpha = 6.820002e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609638595
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644135391, coarse_obj=0.608064643, refined_obj=0.608859574 <-- active, objective/h(x)
+[evaluation] objective=0.608859574, ||h(x)||=1.920313e-04, step=6.258580e-05
+[bounds] accepted residual improvement; shrink #65 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 67 ---
+linearization points = 1, alpha = 6.820002e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609638829
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644346153, coarse_obj=0.608155647, refined_obj=0.608943253 <-- active, objective/h(x)
+[evaluation] objective=0.608943253, ||h(x)||=1.714328e-04, step=5.756719e-05
+[bounds] accepted residual improvement; shrink #66 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 68 ---
+linearization points = 1, alpha = 6.820002e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639015
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644499886, coarse_obj=0.608239326, refined_obj=0.60901843 <-- active, objective/h(x)
+[evaluation] objective=0.60901843, ||h(x)||=1.529320e-04, step=5.169792e-05
+[bounds] accepted residual improvement; shrink #67 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 69 ---
+linearization points = 1, alpha = 6.820002e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639164
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644616234, coarse_obj=0.608314503, refined_obj=0.609085079 <-- active, objective/h(x)
+[evaluation] objective=0.609085079, ||h(x)||=1.365245e-04, step=4.583647e-05
+[adaptive] Stable improvement detected, alpha -> 7.024602e+00
+[bounds] accepted residual improvement; shrink #68 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 70 ---
+linearization points = 1, alpha = 7.024602e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639282
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644707702, coarse_obj=0.608381152, refined_obj=0.609145201 <-- active, objective/h(x)
+[evaluation] objective=0.609145201, ||h(x)||=1.217299e-04, step=4.120664e-05
+[bounds] accepted residual improvement; shrink #69 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 71 ---
+linearization points = 1, alpha = 7.024602e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639379
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644794805, coarse_obj=0.608441273, refined_obj=0.609200061 <-- active, objective/h(x)
+[evaluation] objective=0.609200061, ||h(x)||=1.082246e-04, step=3.767594e-05
+[bounds] accepted residual improvement; shrink #70 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 72 ---
+linearization points = 1, alpha = 7.024602e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639455
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644848675, coarse_obj=0.608496133, refined_obj=0.60924879 <-- active, objective/h(x)
+[evaluation] objective=0.60924879, ||h(x)||=9.623388e-05, step=3.353480e-05
+[bounds] accepted residual improvement; shrink #71 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=72, objective=0.60924879, ||h||=9.623388e-05
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 73 ---
+linearization points = 1, alpha = 7.024602e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639516
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644892848, coarse_obj=0.608544863, refined_obj=0.609292072 <-- active, objective/h(x)
+[evaluation] objective=0.609292072, ||h(x)||=8.558170e-05, step=2.981964e-05
+[adaptive] Stable improvement detected, alpha -> 7.235341e+00
+[bounds] accepted residual improvement; shrink #72 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 74 ---
+linearization points = 1, alpha = 7.235341e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639564
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644925111, coarse_obj=0.608588145, refined_obj=0.609330494 <-- active, objective/h(x)
+[evaluation] objective=0.609330494, ||h(x)||=7.612695e-05, step=2.654742e-05
+[bounds] accepted residual improvement; shrink #73 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 75 ---
+linearization points = 1, alpha = 7.235341e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639602
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60964495285, coarse_obj=0.608626567, refined_obj=0.609365882 <-- active, objective/h(x)
+[evaluation] objective=0.609365882, ||h(x)||=6.741898e-05, step=2.425409e-05
+[bounds] accepted residual improvement; shrink #74 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 76 ---
+linearization points = 1, alpha = 7.235341e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639633
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644971965, coarse_obj=0.608661954, refined_obj=0.609397149 <-- active, objective/h(x)
+[evaluation] objective=0.609397149, ||h(x)||=5.972372e-05, step=2.152141e-05
+[bounds] accepted residual improvement; shrink #75 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 77 ---
+linearization points = 1, alpha = 7.235341e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639657
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609644983877, coarse_obj=0.608693222, refined_obj=0.609424867 <-- active, objective/h(x)
+[evaluation] objective=0.609424867, ||h(x)||=5.290114e-05, step=1.902423e-05
+[adaptive] Stable improvement detected, alpha -> 7.452401e+00
+[bounds] accepted residual improvement; shrink #76 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 78 ---
+linearization points = 1, alpha = 7.452401e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639676
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646405955, coarse_obj=0.608564511, refined_obj=0.609449663 <-- active, objective/h(x)
+[evaluation] objective=0.609449663, ||h(x)||=4.680040e-05, step=1.700270e-05
+[bounds] accepted residual improvement; shrink #77 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 79 ---
+linearization points = 1, alpha = 7.452401e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639691
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646400149, coarse_obj=0.608589307, refined_obj=0.609471181 <-- active, objective/h(x)
+[evaluation] objective=0.609471181, ||h(x)||=4.153697e-05, step=1.500939e-05
+[bounds] accepted residual improvement; shrink #78 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 80 ---
+linearization points = 1, alpha = 7.452401e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639703
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646412176, coarse_obj=0.608610825, refined_obj=0.609491541 <-- active, objective/h(x)
+[evaluation] objective=0.609491541, ||h(x)||=3.654248e-05, step=1.384910e-05
+[bounds] accepted residual improvement; shrink #79 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 81 ---
+linearization points = 1, alpha = 7.452401e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639712
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646392795, coarse_obj=0.608631185, refined_obj=0.60950872 <-- active, objective/h(x)
+[evaluation] objective=0.60950872, ||h(x)||=3.232616e-05, step=1.170982e-05
+[adaptive] Stable improvement detected, alpha -> 7.675973e+00
+[bounds] accepted residual improvement; shrink #80 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 82 ---
+linearization points = 1, alpha = 7.675973e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639719
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646404242, coarse_obj=0.608648364, refined_obj=0.609523897 <-- active, objective/h(x)
+[evaluation] objective=0.609523897, ||h(x)||=2.858543e-05, step=1.110796e-05
+[bounds] accepted residual improvement; shrink #81 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 83 ---
+linearization points = 1, alpha = 7.675973e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639725
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646394162, coarse_obj=0.608663541, refined_obj=0.609535908 <-- active, objective/h(x)
+[evaluation] objective=0.609535908, ||h(x)||=2.569956e-05, step=9.433722e-06
+[bounds] accepted residual improvement; shrink #82 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 84 ---
+linearization points = 1, alpha = 7.675973e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60963973
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646432406, coarse_obj=0.608675552, refined_obj=0.609547776 <-- active, objective/h(x)
+[evaluation] objective=0.609547776, ||h(x)||=2.343219e-05, step=9.854332e-06
+[bounds] accepted residual improvement; shrink #83 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 85 ---
+linearization points = 1, alpha = 7.675973e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639733
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646419312, coarse_obj=0.60868742, refined_obj=0.609561085 <-- active, objective/h(x)
+[evaluation] objective=0.609561085, ||h(x)||=1.941485e-05, step=1.083691e-05
+[adaptive] Stable improvement detected, alpha -> 7.906252e+00
+[bounds] accepted residual improvement; shrink #84 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 86 ---
+linearization points = 1, alpha = 7.906252e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639735
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646409284, coarse_obj=0.608700729, refined_obj=0.609572027 <-- active, objective/h(x)
+[evaluation] objective=0.609572027, ||h(x)||=1.671503e-05, step=7.177837e-06
+[bounds] accepted residual improvement; shrink #85 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 87 ---
+linearization points = 1, alpha = 7.906252e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639737
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646394108, coarse_obj=0.608711671, refined_obj=0.609579719 <-- active, objective/h(x)
+[evaluation] objective=0.609579719, ||h(x)||=1.490718e-05, step=5.633282e-06
+[bounds] accepted residual improvement; shrink #86 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 88 ---
+linearization points = 1, alpha = 7.906252e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639739
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646402027, coarse_obj=0.608719363, refined_obj=0.60958628 <-- active, objective/h(x)
+[evaluation] objective=0.60958628, ||h(x)||=1.332354e-05, step=5.607348e-06
+[bounds] accepted residual improvement; shrink #87 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 89 ---
+linearization points = 1, alpha = 7.906252e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60963974
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60964641595, coarse_obj=0.608725924, refined_obj=0.609594024 <-- active, objective/h(x)
+[evaluation] objective=0.609594024, ||h(x)||=1.147277e-05, step=5.383019e-06
+[adaptive] Stable improvement detected, alpha -> 8.000000e+00
+[bounds] accepted residual improvement; shrink #88 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 90 ---
+linearization points = 1, alpha = 8.000000e+00, rho = 6.400000e+01
+[QHD] linearization 1/1
+Minimizer: [0.56 0.52 0.32 0.48 0.4  0.48 0.48 0.32 0.52 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639741
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609646392636, coarse_obj=0.608733668, refined_obj=0.609600295 <-- active, objective/h(x)
+[evaluation] objective=0.609600295, ||h(x)||=9.790732e-06, step=5.144463e-06
+[bounds] accepted residual improvement; shrink #89 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+
+Converged!
+
+===== End Loop =====
+
+Final log file: /direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/2bus/sb_on/init_3/attempt_0/search/Buses-2_11-23-2026_19-43-24.txt
+Best objective iteration: 72 objective=0.60924879 l2_norm_h=9.623388e-05
+Objective history plot: /direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/2bus/sb_on/init_3/attempt_0/search/Buses-2_11-23-2026_19-43-24-Obj.png
+Log file: /direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/2bus/sb_on/init_3/attempt_0/polish/Buses-2_11-23-2026_19-53-07.txt
+Alpha mode: adaptive
+Beam refine: enabled for selected candidates via TNC_orig
+Refined objective keep M: 1
+Linearization beam width N: 1
+Bound continuation: factor=0.5, minimum=0.098% of original width, start iteration=2, requires residual improvement=True
+Adaptive alpha/rho start: alpha=5.0, rho=4096.0
+
+===== Start Multi-Point Linear ALM Beam Loop =====
+
+Resuming from iteration 91: /direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/2bus/sb_on/init_3/polish.pkl
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 91 ---
+linearization points = 1, alpha = 8.000000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.08 0.48 0.24 0.48 0.44 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639754
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.6097989962, coarse_obj=0.610304224, refined_obj=0.609639012 <-- active, objective/h(x)
+[evaluation] objective=0.609639012, ||h(x)||=1.028716e-06, step=2.697261e-05
+[bounds] accepted residual improvement; shrink #90 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=91, objective=0.609639012, ||h||=1.028716e-06
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 92 ---
+linearization points = 1, alpha = 8.000000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 0.76 0.52 0.76 0.52 0.52 0.76 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639728
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804528913, coarse_obj=0.608935084, refined_obj=0.609643955 <-- active, objective/h(x)
+[evaluation] objective=0.609643955, ||h(x)||=1.359811e-06, step=5.882567e-06
+[adaptive] Residual worsened, alpha -> 6.400000e+00
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 93 ---
+linearization points = 1, alpha = 6.400000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 0.76 0.52 0.76 0.52 0.52 0.76 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639726
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804529296, coarse_obj=0.608935084, refined_obj=0.609638774 <-- active, objective/h(x)
+[evaluation] objective=0.609638774, ||h(x)||=9.298661e-07, step=3.807439e-06
+[bounds] accepted residual improvement; shrink #91 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=93, objective=0.609638774, ||h||=9.298661e-07
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 94 ---
+linearization points = 1, alpha = 6.400000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.32 0.48 0.2  0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639743
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609805420165, coarse_obj=0.610342703, refined_obj=0.609639983 <-- active, objective/h(x)
+[evaluation] objective=0.609639983, ||h(x)||=8.002741e-07, step=3.975660e-06
+[bounds] accepted residual improvement; shrink #92 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[best objective] iter=94, objective=0.609639983, ||h||=8.002741e-07
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 95 ---
+linearization points = 1, alpha = 6.400000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60963972
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804836447, coarse_obj=0.608936055, refined_obj=0.609644782 <-- active, objective/h(x)
+[evaluation] objective=0.609644782, ||h(x)||=1.680417e-06, step=5.891759e-06
+[adaptive] Residual worsened, alpha -> 5.120000e+00
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 96 ---
+linearization points = 1, alpha = 5.120000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639717
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804836891, coarse_obj=0.608936055, refined_obj=0.609639445 <-- active, objective/h(x)
+[evaluation] objective=0.609639445, ||h(x)||=1.119695e-06, step=3.602580e-06
+[bounds] accepted residual improvement; shrink #93 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 97 ---
+linearization points = 1, alpha = 5.120000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.   0.48 0.32 0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639758
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804633232, coarse_obj=0.610343373, refined_obj=0.609638662 <-- active, objective/h(x)
+[evaluation] objective=0.609638662, ||h(x)||=1.103959e-06, step=6.783705e-06
+[bounds] accepted residual improvement; shrink #94 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 98 ---
+linearization points = 1, alpha = 5.120000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 0.96 0.52 0.48 0.52 0.52 0.64 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639718
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60980471402, coarse_obj=0.608934734, refined_obj=0.609639536 <-- active, objective/h(x)
+[evaluation] objective=0.609639536, ||h(x)||=1.060087e-06, step=6.580430e-06
+[bounds] accepted residual improvement; shrink #95 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 99 ---
+linearization points = 1, alpha = 5.120000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.04 0.48 0.36 0.48 0.56 0.32 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639757
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609805400659, coarse_obj=0.610343464, refined_obj=0.609636682 <-- active, objective/h(x)
+[evaluation] objective=0.609636682, ||h(x)||=1.266219e-06, step=6.380032e-06
+[adaptive] Residual worsened, alpha -> 4.096000e+00
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 100 ---
+linearization points = 1, alpha = 4.096000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.04 0.48 0.36 0.48 0.56 0.32 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639756
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609805400648, coarse_obj=0.610343464, refined_obj=0.609639204 <-- active, objective/h(x)
+[evaluation] objective=0.609639204, ||h(x)||=9.822138e-07, step=1.964557e-06
+[bounds] accepted residual improvement; shrink #96 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 101 ---
+linearization points = 1, alpha = 4.096000e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639718
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804784136, coarse_obj=0.608935276, refined_obj=0.609642182 <-- active, objective/h(x)
+[evaluation] objective=0.609642182, ||h(x)||=1.285989e-06, step=6.572916e-06
+[adaptive] Residual worsened, alpha -> 3.276800e+00
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 102 ---
+linearization points = 1, alpha = 3.276800e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639716
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804784809, coarse_obj=0.608935276, refined_obj=0.609640164 <-- active, objective/h(x)
+[evaluation] objective=0.609640164, ||h(x)||=1.083714e-06, step=1.326672e-06
+[bounds] accepted residual improvement; shrink #97 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 103 ---
+linearization points = 1, alpha = 3.276800e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.   0.48 0.32 0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639758
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804754336, coarse_obj=0.610344092, refined_obj=0.609639181 <-- active, objective/h(x)
+[evaluation] objective=0.609639181, ||h(x)||=1.076715e-06, step=6.567684e-06
+[bounds] accepted residual improvement; shrink #98 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 104 ---
+linearization points = 1, alpha = 3.276800e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 0.96 0.52 0.48 0.52 0.52 0.64 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639719
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804616609, coarse_obj=0.608935253, refined_obj=0.609642351 <-- active, objective/h(x)
+[evaluation] objective=0.609642351, ||h(x)||=1.206086e-06, step=6.726956e-06
+[adaptive] Residual worsened, alpha -> 2.621440e+00
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 105 ---
+linearization points = 1, alpha = 2.621440e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 0.96 0.52 0.48 0.52 0.52 0.64 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639719
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804617531, coarse_obj=0.608935253, refined_obj=0.609636001 <-- active, objective/h(x)
+[evaluation] objective=0.609636001, ||h(x)||=1.415567e-06, step=4.926331e-06
+[adaptive] Residual worsened, alpha -> 2.097152e+00
+[adaptive] Repeated worsening, rho -> 4.096000e+03
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 106 ---
+linearization points = 1, alpha = 2.097152e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 0.96 0.52 0.48 0.52 0.52 0.64 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639721
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804614812, coarse_obj=0.608935253, refined_obj=0.609634762 <-- active, objective/h(x)
+[evaluation] objective=0.609634762, ||h(x)||=1.673631e-06, step=1.088382e-06
+[adaptive] Residual worsened, alpha -> 1.677722e+00
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 107 ---
+linearization points = 1, alpha = 1.677722e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 0.96 0.52 0.48 0.52 0.52 0.64 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639718
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804614781, coarse_obj=0.608935253, refined_obj=0.60963839 <-- active, objective/h(x)
+[evaluation] objective=0.60963839, ||h(x)||=1.088250e-06, step=2.668180e-06
+[bounds] accepted residual improvement; shrink #99 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 108 ---
+linearization points = 1, alpha = 1.677722e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.04 0.48 0.36 0.48 0.56 0.32 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639757
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609805070607, coarse_obj=0.610342319, refined_obj=0.609639256 <-- active, objective/h(x)
+[evaluation] objective=0.609639256, ||h(x)||=1.194433e-06, step=6.048991e-06
+[adaptive] Residual worsened, alpha -> 1.342177e+00
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 109 ---
+linearization points = 1, alpha = 1.342177e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.04 0.48 0.36 0.48 0.56 0.32 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639756
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609805069791, coarse_obj=0.610342319, refined_obj=0.609638701 <-- active, objective/h(x)
+[evaluation] objective=0.609638701, ||h(x)||=1.034087e-06, step=7.734298e-07
+[bounds] accepted residual improvement; shrink #100 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 110 ---
+linearization points = 1, alpha = 1.342177e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639717
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804745262, coarse_obj=0.608934773, refined_obj=0.609640673 <-- active, objective/h(x)
+[evaluation] objective=0.609640673, ||h(x)||=1.184905e-06, step=6.458248e-06
+[adaptive] Residual worsened, alpha -> 1.073742e+00
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 111 ---
+linearization points = 1, alpha = 1.073742e+00, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639717
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60980474586, coarse_obj=0.608934773, refined_obj=0.609637846 <-- active, objective/h(x)
+[evaluation] objective=0.609637846, ||h(x)||=1.230560e-06, step=1.996800e-06
+[adaptive] Residual worsened, alpha -> 8.589935e-01
+[adaptive] Repeated worsening, rho -> 4.096000e+03
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 112 ---
+linearization points = 1, alpha = 8.589935e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639716
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.60980474467, coarse_obj=0.608934773, refined_obj=0.609638457 <-- active, objective/h(x)
+[evaluation] objective=0.609638457, ||h(x)||=1.137936e-06, step=5.197984e-07
+[bounds] accepted residual improvement; shrink #101 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 113 ---
+linearization points = 1, alpha = 8.589935e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.   0.48 0.32 0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639758
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804451441, coarse_obj=0.610342386, refined_obj=0.609639545 <-- active, objective/h(x)
+[evaluation] objective=0.609639545, ||h(x)||=1.232354e-06, step=7.277371e-06
+[adaptive] Residual worsened, alpha -> 6.871948e-01
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 114 ---
+linearization points = 1, alpha = 6.871948e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.   0.48 0.32 0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639758
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804450182, coarse_obj=0.610342386, refined_obj=0.609638501 <-- active, objective/h(x)
+[evaluation] objective=0.609638501, ||h(x)||=1.267522e-06, step=1.465915e-06
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 115 ---
+linearization points = 1, alpha = 6.871948e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.   0.48 0.32 0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639758
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804450713, coarse_obj=0.610342386, refined_obj=0.609638925 <-- active, objective/h(x)
+[evaluation] objective=0.609638925, ||h(x)||=1.118782e-06, step=6.428662e-07
+[bounds] accepted residual improvement; shrink #102 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 116 ---
+linearization points = 1, alpha = 6.871948e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639716
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804599126, coarse_obj=0.608934997, refined_obj=0.609639195 <-- active, objective/h(x)
+[evaluation] objective=0.609639195, ||h(x)||=1.071660e-06, step=6.491572e-06
+[bounds] accepted residual improvement; shrink #103 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 117 ---
+linearization points = 1, alpha = 6.871948e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.   0.48 0.32 0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60963976
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804628177, coarse_obj=0.610343124, refined_obj=0.609639043 <-- active, objective/h(x)
+[evaluation] objective=0.609639043, ||h(x)||=1.535229e-06, step=7.664872e-06
+[adaptive] Residual worsened, alpha -> 5.497558e-01
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 118 ---
+linearization points = 1, alpha = 5.497558e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.   0.48 0.32 0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639758
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804627173, coarse_obj=0.610343124, refined_obj=0.609638848 <-- active, objective/h(x)
+[evaluation] objective=0.609638848, ||h(x)||=1.150367e-06, step=1.736649e-06
+[bounds] accepted residual improvement; shrink #104 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 119 ---
+linearization points = 1, alpha = 5.497558e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.32 0.48 1.   0.52 0.68 0.52 0.44 0.68 0.44 0.52 0.48 0.52 0.48 0.48]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.609639716
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804572256, coarse_obj=0.60893492, refined_obj=0.609639185 <-- active, objective/h(x)
+[evaluation] objective=0.609639185, ||h(x)||=1.082656e-06, step=6.477824e-06
+[bounds] accepted residual improvement; shrink #105 around objective-best solution; width factor=0.5, cumulative~=0.000976562
+[QHD stage] low_residual: resolution=25, agents=4096, max_steps=42000
+
+--- Outer Iteration 120 ---
+linearization points = 1, alpha = 5.497558e-01, rho = 4.096000e+03
+[QHD] linearization 1/1
+Minimizer: [0.68 0.52 0.   0.48 0.32 0.48 0.56 0.28 0.56 0.48 0.52 0.48 0.52 0.52]
+[precision] simbi_solution=torch.float64
+[local beam 1] raw=4097, distinct selected=1/1
+[beam refine] refining 1/1 coarse-ranked candidates with TNC_orig
+[refine:TNC_orig] success=True, status=1, fun=0.60963976
+[beam] solver samples=4097, candidate pool=1, global distinct selected=1, active merit/diverse top-M=1, evaluation energy rank=1
+  #01 energy=0.609804577412, coarse_obj=0.610343114, refined_obj=0.609634817 <-- active, objective/h(x)
+[evaluation] objective=0.609634817, ||h(x)||=1.634701e-06, step=7.020322e-06
+[adaptive] Residual worsened, alpha -> 4.398047e-01
+[bounds] unchanged: nonlinear residual did not improve enough; cumulative factor=0.000976562
+
+===== End Loop =====
+
+Stopped without satisfying the convergence test.
+Final log file: /direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/2bus/sb_on/init_3/attempt_0/polish/Buses-2_11-23-2026_19-53-07.txt
+Best objective iteration: 94 objective=0.609639983 l2_norm_h=8.002741e-07
+Objective history plot: /direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/2bus/sb_on/init_3/attempt_0/polish/Buses-2_11-23-2026_19-53-07-Obj.png
+{"bus": 2, "proposal": "sb", "refine": "on", "initial_index": 3, "rounds": 121, "search_rounds": 91, "polish_rounds": 30, "best_r2": 8.002740915696635e-07, "final_r2": 1.6347007164803827e-06, "final_objective": 0.6096348170071394, "final_x": [0.30464339425794784, 0.07947578071646211, 0.999999, 0.9677320039106811, -3.6000255112831325e-07, -0.05190620179460529, 0.9999981708851129, 0.9391993629019968, 0.30464402309784067, -0.29999939459165975, 0.07947581977767726, -0.09999991415957142, 0.0991244295467073, 0.09999962087222514], "seconds_per_round": 7.637695412251575, "tnc_nfev_per_round": 29.198347107438018, "max_kkt": null, "kkt_above_1e7": 0, "qp_unsuccessful_rounds": 0, "history_sha256": "d74c846a4920f60e6a357e028fff8101a6cf228ce9873f44ca33b63a2688a031", "checkpoint_sha256": "c4c1283719f11a9dc97041f7b44b7f57466a222893c58425f91337f3cd833698", "rounds_to_0.0001": 73, "rounds_to_1e-05": 91}

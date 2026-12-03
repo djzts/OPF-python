@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Result object retaining coarse/refined minimizers, objective values, and runtime metadata.
+# Reading entry points: Response, __init__, get_percentage_in_embedding_subspace, get_success_probability, print_solver_info.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 class Response:
     def __init__(self, info,
                  coarse_samples=None, coarse_minimum=None, coarse_minimizer=None,

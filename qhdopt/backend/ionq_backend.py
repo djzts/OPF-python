@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Solver backend connecting the common QHD interface to a specific sampler or simulator.
+# Reading entry points: IonQBackend, __init__, ionq_state_prep_one_hot, compile, exec.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import time
 
 from simuq import hlist_sum

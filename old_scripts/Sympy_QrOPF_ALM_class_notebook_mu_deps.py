@@ -1,5 +1,8 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: ensure_1d_decision_vector, extract_qhd_solution_vector.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 
 """Small compatibility helpers for Sympy_QrOPF_ALM_class_notebook_mu.py."""
 
@@ -42,6 +45,7 @@ def extract_qhd_solution_vector(response, prefer_refined=True, expected_len=None
 
     If refined minimization is unavailable, fall back to the coarse minimizer.
     """
+    # HANDOVER-CORE: With refine=False, refined fields may be empty. Fall back according to the explicit field priority and check vector dimension before model evaluation.
     if prefer_refined:
         candidate_names = ["refined_minimizer", "minimizer", "coarse_minimizer"]
     else:

@@ -1,0 +1,13 @@
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
+\usepackage{booktabs,tabularx,amsmath,graphicx}
+\definecolor{bnlblue}{RGB}{0,83,155}
+\definecolor{bnlgreen}{RGB}{77,166,74}
+\definecolor{bnlorange}{RGB}{245,130,32}
+\definecolor{softblue}{RGB}{225,239,250}
+\tikzset{box/.style={draw=bnlblue,rounded corners,fill=softblue,align=center,minimum height=8mm,font=\scriptsize},arr/.style={-Latex,thick,bnlblue},bad/.style={draw=red!70!black,fill=red!10,rounded corners,align=center,font=\scriptsize},good/.style={draw=bnlgreen!70!black,fill=green!10,rounded corners,align=center,font=\scriptsize}}
+\newcommand{\metricbox}[3]{\begin{tikzpicture}\node[draw=bnlblue,rounded corners,fill=softblue,text width=3.35cm,minimum height=1.25cm,align=center]{\scriptsize #1\\[-1mm]\Large\textbf{#2}\\[-1mm]\tiny #3};\end{tikzpicture}}
+\newcommand{\fullfig}[2][.82\textheight]{\includegraphics[width=.96\linewidth,height=#1,keepaspectratio]{assets/#2}}
+\newcommand{\halffig}[2][.62\textheight]{\includegraphics[width=.98\linewidth,height=#1,keepaspectratio]{assets/#2}}
+\newcommand{\sourcefoot}[1]{\vfill{\tiny\color{gray}Repository source: #1}}
+\newcommand{\napill}[1]{{\scriptsize\color{white}\colorbox{gray}{\strut N/A: #1}}}

@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Result processing: read experiment records, compute metrics, and generate tables, figures, or reports.
+# Reading entry points: p, heading, page, eq, image.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 from pathlib import Path
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor

@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Solver backend connecting the common QHD interface to a specific sampler or simulator.
+# Reading entry points: GurobiBackend, __init__, _validate_solver_mode, _compile_to_ising, _calc_penalty_coefficient.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 from __future__ import annotations
 
 from typing import Dict, List, Optional, Tuple

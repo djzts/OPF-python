@@ -1,0 +1,30 @@
+\section{Journal Manuscript}
+
+\begin{frame}{Three contributions and the evidence for each}
+\small
+\renewcommand{\arraystretch}{1.55}
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{3.35cm}YY@{}}
+\toprule
+\textbf{Contribution} & \textbf{What the paper explains} & \textbf{Evidence}\\
+\midrule
+Quadratic interface for ACOPF & How the rectangular residual model produces explicit convex quadratic subproblems, and how those subproblems are encoded. & Derivation, coefficient formulas, and variable and encoding counts.\\
+Nonlinear refinement and polishing & How continuous correction restores feasibility on the original network model. & Refinement ablation, repeated runs, and continuations from the same 14-bus checkpoint.\\
+Reduced IBM closed loop & How measured voltage samples enter the classical reconstruction, refinement, and multiplier update. & Fixed-grid sampling controls, Figure 4, and the ten rows of Table VIII.\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Conclusion and next experiments}
+\small
+\begin{block}{Proposed paper conclusion}
+The study connects the nonlinear ACOPF model to a quadratic sampler and evaluates the accepted points on the original network equations. Classical refinement and polishing improve feasibility on the tested cases. The reduced IBM circuits can supply candidates to a closed loop that meets the original residual and cost targets on two and three buses.
+\end{block}
+
+\textbf{\color{BNLTeal}Next experiments}
+\begin{itemize}
+\item Compare QHD proposals with direct classical quadratic solves inside the same outer loop and at matched computational budgets.
+\item Repeat hardware runs to measure variability. Test more efficient grid and circuit constructions before extending hardware experiments to larger cases.
+\end{itemize}
+\contextnote{Sources: current ACOPF journal draft, especially the numerical results and hardware sections, and the archived IBM experiment records.}
+\end{frame}
+

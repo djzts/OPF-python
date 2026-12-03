@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: OpenJij backend for simulated annealing or simulated quantum annealing of the encoded objective.
+# Reading entry points: OpenJijBackend, __init__, _log, _compile_to_ising, _calc_penalty_coefficient.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 from __future__ import annotations
 
 from typing import Tuple, List, Dict
@@ -162,6 +165,7 @@ class OpenJijBackend(Backend):
           J_dense: NxN symmetric, zero diagonal
           h_vec:   length N
         """
+        # HANDOVER-CORE: Symmetric storage duplicates each coupling. The matrix subsequently passed to SB needs a factor of 0.5 to preserve the original Ising energy.
         h = np.asarray(self.h, dtype=float)
         n = len(h)
 

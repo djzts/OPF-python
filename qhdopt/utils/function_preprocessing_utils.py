@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Symbolic preprocessing: affine box transformations, variable-group decomposition, and encoding preparation.
+# Reading entry points: gen_affine_transformation, gen_new_func_with_affine_trans, decompose_function, quad_to_gen, generate_bounds.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import numpy as np
 from sympy import lambdify, expand, N, symbols
 

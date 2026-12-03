@@ -1,0 +1,180 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage[UTF8,fontset=fandol]{ctex}
+\usepackage{booktabs,tabularx,array,graphicx,amsmath}
+\definecolor{Navy}{HTML}{13304A}
+\definecolor{Teal}{HTML}{086960}
+\definecolor{Ink}{HTML}{202E3B}
+\definecolor{Muted}{HTML}{526274}
+\definecolor{Rule}{HTML}{BCC9D3}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{Teal}\raisebox{.2ex}{\scriptsize\(\blacktriangleright\)}}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{frametitle}{fg=Navy}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{footline}{fg=Muted}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=3.1ex,dp=1.25ex,leftskip=8mm,rightskip=8mm]{footline}%
+  \scriptsize ACOPF 项目进展\hfill \insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\keyresult}[1]{\textcolor{Teal}{\textbf{#1}}}
+\newcommand{\smallnote}[1]{\par\smallskip{\footnotesize\color{Muted}#1\par}}
+\newcommand{\rr}{r_2}
+
+\begin{document}
+
+\begin{frame}[plain]
+\vspace*{1.5cm}
+{\color{Navy}\bfseries\fontsize{25}{34}\selectfont 交流最优潮流的量子混合求解\par}
+\vspace{.32cm}
+{\large 从经典数值实验到 IBM 真机闭环\par}
+\vspace{.85cm}
+{\color{Muted}Zhongqi Zhao\par 2026 年 10 月 1 日至 11 月 16 日\par}
+\end{frame}
+
+\begin{frame}{两个降维算例完成了 IBM 真机闭环}
+\begin{columns}[T,onlytextwidth]
+\column{.46\textwidth}
+{\color{Teal}\bfseries\fontsize{30}{35}\selectfont 25/25\par}
+\medskip
+在 2、3、5、9、14 母线算例上，经典运行的最终等式残差均低于 \(10^{-4}\)。
+\column{.48\textwidth}
+{\color{Teal}\bfseries\fontsize{30}{35}\selectfont 10 / 14 轮\par}
+\medskip
+2、3 母线加经典截断牛顿法（TNC）后，分别在第 10、14 轮满足残差、成本和边界容差。
+\end{columns}
+\vspace{.55cm}
+交流最优潮流（ACOPF）求解仍使用完整的电网模型。受资源限制，量子电路只采样降维后的电压子问题。
+\end{frame}
+
+\begin{frame}{10 月至今的实验进展}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\textwidth}{@{}p{2.15cm}YY@{}}
+\toprule
+\textbf{时间} & \textbf{工作} & \textbf{得到的结果}\\
+\midrule
+10 月中旬 & 完成矩形坐标模型的经典对照和多种子实验。 & 9、14 母线出现精度平台。加入按原模型残差排序的后处理。\\
+10 月下旬 & 测试量子哈密顿量下降（QHD）的网格、演化步数与紧凑编码。完成首批 IBM 采样。 & 部分深电路的噪声模拟在预算内未返回计数。真机实验转向电压降维。\\
+11 月上旬 & 在 2 母线上对照粗采样与每轮 TNC 精修。 & 4 比特真机闭环完成。带精修的运行第 10 轮达标。\\
+11 月中旬 & 在 3 母线上完成 50 轮粗采样，再补做带精修的真机和本机闭环。 & 8 比特真机精修组第 14 轮达标。结果汇入论文 Table VIII 和 Figure 4。\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{每一轮在二次模型上选点，在原模型上验收}
+\begin{enumerate}
+  \item 用矩形电压坐标写出交流残差。在线性化增广拉格朗日方法（LALM）中先线性化残差，再形成平方罚项，得到凸二次子问题。
+  \item 经典实验用模拟分岔（SB）在一元编码上选点。真机实验只编码非参考母线的电压分量，其余变量由经典有界二次优化恢复。
+  \item TNC 在原非线性模型上精修。外层用接受点的原始残差更新乘子。
+\end{enumerate}
+\medskip
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{真机子问题} & \textbf{电压分量} & \textbf{网格点} & \textbf{量子比特}\\
+\midrule
+2 母线 & 2 & 16 & 4\\
+3 母线 & 4 & 256 & 8\\
+\bottomrule
+\end{tabularx}
+\smallnote{每个电压分量取 4 个网格点。所有残差和成本均在完整重建点上评估。}
+\end{frame}
+
+\begin{frame}{经典实验中，14 母线的后处理收益最明显}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\textwidth}{@{}p{3.55cm}Y@{}}
+\toprule
+\textbf{对照} & \textbf{原模型结果}\\
+\midrule
+5 个算例，每个 5 个种子 & 最终 \(r_2<10^{-4}\) 为 25/25。20 次曾达到 \(10^{-5}\)，14 次在终点满足该阈值。\\
+14 母线，搜索后做后处理 & 最佳 \(r_2\) 的种子中位数从 \(1.54\times10^{-4}\) 降至 \(1.22\times10^{-5}\)，改善 \keyresult{12.7 倍}。\\
+14 母线，宽度 10 的精修对照 & 最佳最大绝对残差由 \(6.21\times10^{-1}\) 降至 \(6.80\times10^{-4}\)。\\
+30 母线扩展试验 & 最佳最大绝对残差为 \(9.56\times10^{-4}\)，仍高于 \(10^{-4}\)。\\
+\bottomrule
+\end{tabularx}
+\smallnote{\(r_2=\|h(x)\|_2\)。14 母线检查点对照支持固定罚参数与残差排序的组合。最大绝对残差与 \(r_2\) 分别报告。}
+\end{frame}
+
+\begin{frame}{真机在固定网格上更常采到低能量点}
+每条电路采样 1,024 次。表中百分比为该算例定义的低能量命中率。
+\vspace{.28cm}
+
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{@{}lYrrr@{}}
+\toprule
+\textbf{算例} & \textbf{命中定义} & \textbf{QHD} & \textbf{均匀} & \textbf{关势能}\\
+\midrule
+2 母线 & 网格上的唯一最低能量点 & \keyresult{24.32\%} & 5.66\% & 5.86\%\\
+3 母线 & 原始二次能量最低的 26 点之一 & \keyresult{50.00\%} & 11.33\% & 11.91\%\\
+\bottomrule
+\end{tabularx}
+\vspace{.42cm}
+
+QHD 的命中率约为各自较强对照的 \keyresult{4.2 倍}。这里衡量的是二次子问题的候选质量。闭环实验再检查交流等式残差和成本。
+\smallnote{电路深度有差异。3 母线的固定网格经过理想模拟筛选。结果限于这两个子问题。}
+\end{frame}
+
+\begin{frame}{2、3 母线的精修闭环都达到联合容差}
+\begin{columns}[T,onlytextwidth]
+\column{.70\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/ibm_reduced_trajectories.pdf}
+\column{.28\textwidth}
+\small
+左列为等式残差，右列为相对成本差。
+\medskip\par
+蓝线是 IBM 粗采样，橙线是本机粗采样。带 TNC 的本机与真机轨迹重合，共用绿线。
+\medskip\par
+菱形是最佳粗采样检查点。2 母线的蓝线画到第 11 轮。
+\end{columns}
+\smallnote{论文 Figure 4。点线表示 \(10^{-5}\) 残差容差和 \(0.001\%\) 成本差容差。左上灰色虚线标记 \(10^{-3}\)。2 母线粗采样的终点见下一页。}
+\end{frame}
+
+\begin{frame}{粗采样的最佳点和最终点需要分别看}
+\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\textwidth}{@{}lYYrr@{}}
+\toprule
+\textbf{算例} & \textbf{粗采样最佳 \(r_2\)} & \textbf{粗采样最终 \(r_2\)} & \textbf{精修最终 \(r_2\)} & \textbf{精修成本差}\\
+\midrule
+2 母线 & \(6.92\times10^{-4}\)（11 轮） & \(8.07\times10^{-3}\)（25 轮） & \(1.50\times10^{-6}\) & 0.000310\%\\
+3 母线 & \(1.83\times10^{-5}\)（44 轮） & \(3.02\times10^{-5}\)（50 轮） & \(2.13\times10^{-7}\) & 0.000164\%\\
+\bottomrule
+\end{tabularx}
+\medskip
+
+\begin{itemize}
+\item \textbf{2 母线。} 粗采样在第 11 轮低于 \(10^{-3}\)，之后残差回升。精修组在第 10 轮达标，均匀采样和关势能对照加 TNC 后也在第 10 轮达标。
+\item \textbf{3 母线。} 第 50 轮的 257 个候选中，最小可能残差仍为 \(2.52\times10^{-5}\)。增加该固定网格的采样次数无法达标。精修组在第 14 轮达标。
+\end{itemize}
+\smallnote{成本差按各算例自己的数值参考解计算。联合通过条件为 \(r_2<10^{-5}\)、成本差 \(\leq 0.001\%\)、边界违反 \(<10^{-8}\)。}
+\end{frame}
+
+\begin{frame}{论文的三项贡献及其证据}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}YY@{}}
+\toprule
+\textbf{拟写贡献} & \textbf{论文中怎么讲} & \textbf{用什么支撑}\\
+\midrule
+二次建模与编码 & 从原始交流方程推导每轮的凸二次子问题。交代经典编码与真机降维的区别。 & 显式系数、编码和规模推导。\\
+非线性精修与后处理 & 解释候选怎样返回原模型，怎样用精修点更新乘子。 & 关闭精修的对照、多种子结果、从同一检查点续跑。\\
+降维真机闭环 & 先看量子采样能否集中到低能量点，再看完整闭环能否满足物理容差。 & 固定网格对照检验采样。Table VIII 与 Figure 4 检验闭环。\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{结论与下一步}
+\begin{itemize}
+\item 线性化后的二次子问题把原始交流方程接到离散候选生成器。连续精修改善了测试算例的原模型可行性。
+\item 在资源受限的 2、3 母线实验中，IBM 处理降维后的电压子问题，经典端恢复完整解并精修。两个算例都通过联合容差。
+\item 下一步检验更大的网格与电路构造，并在相同计算预算下比较量子采样和直接求解经典二次子问题。
+\end{itemize}
+\vspace{.35cm}
+\smallnote{资料：现行论文的数值实验与真机实验章节，Table VIII，Figure 4，以及 QHDOPT\_IBM 实验交接记录。}
+\end{frame}
+
+\end{document}
+
+

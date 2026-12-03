@@ -1,0 +1,22 @@
+2-bus init 0: KKT=7.676e-10, attempts=2
+2-bus init 1: KKT=9.470e-11, attempts=2
+2-bus init 2: KKT=5.348e-10, attempts=2
+2-bus init 3: KKT=1.146e-10, attempts=2
+2-bus init 4: KKT=8.622e-10, attempts=2
+3-bus init 0: KKT=1.981e-08, attempts=2
+3-bus init 1: KKT=4.282e-09, attempts=2
+3-bus init 2: KKT=9.546e-09, attempts=2
+3-bus init 3: KKT=6.883e-09, attempts=2
+3-bus init 4: KKT=2.154e-09, attempts=2
+Traceback (most recent call last):
+  File "/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/verify_exactqp_first_boxes.py", line 33, in <module>
+    if __name__ == "__main__": main()
+  File "/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/verify_exactqp_first_boxes.py", line 24, in main
+    candidates, info = proposal_candidates(expr, variables, bounds, point, qhd_config, 0)
+  File "/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/exact_qp_ablation.py", line 97, in proposal_candidates
+    x, _, info = exact_proposal(H, g, lo, D, np.asarray(center),
+  File "/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/exact_qp_ablation.py", line 79, in exact_proposal
+    z, kkt, info = solve_box_qp(Hh, gh, z0, return_info=True)
+  File "/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/exact_qp_ablation.py", line 61, in solve_box_qp
+    raise RuntimeError(f"QP failed uniform KKT<=1e-7 acceptance: {attempts}")
+RuntimeError: QP failed uniform KKT<=1e-7 acceptance: [{'kkt': 0.9525959552213097, 'success': True, 'status': 0, 'nfev': 369, 'nit': 347, 'message': 'CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH'}, {'kkt': 5.247362423688173e-05, 'success': True, 'status': 0, 'nfev': 7159, 'nit': 6710, 'message': 'CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH'}, {'kkt': 1.4713034035551686e-06, 'success': False, 'status': 1, 'nfev': 10524, 'nit': 10000, 'message': 'STOP: TOTAL NO. of ITERATIONS REACHED LIMIT'}, {'kkt': 1.7314800061285496e-05, 'success': False, 'status': 1, 'nfev': 10551, 'nit': 10000, 'message': 'STOP: TOTAL NO. of ITERATIONS REACHED LIMIT'}, {'kkt': 5.4923235438764095e-05, 'success': False, 'status': 1, 'nfev': 10569, 'nit': 10000, 'message': 'STOP: TOTAL NO. of ITERATIONS REACHED LIMIT'}]

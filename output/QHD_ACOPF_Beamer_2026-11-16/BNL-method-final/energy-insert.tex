@@ -1,0 +1,21 @@
+\begin{frame}{Grid energies set the phases in the QHD circuit}
+\small
+A binary basis state \(\lvert v\rangle\) labels one joint voltage point. The potential step changes its phase using the energy assigned to that point:
+\[
+ \lvert v\rangle\ \longmapsto\ e^{-i\tau V_k(v)}\lvert v\rangle .
+\]
+Here \(V_k\) is the scaled circuit potential and \(\tau\) is the time weight for that step. The kinetic step mixes amplitudes across the grid.
+
+\medskip
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+\textbf{Case} & \textbf{Circuit potential} & \textbf{Circuit construction}\\
+\midrule
+Two buses & Normalize the 16 original profiled energies. & Combine 128 split steps in a \(16\times16\) unitary, then synthesize the circuit.\\
+Three buses & Keep the constant and single-bit terms of the Walsh expansion of the 256 energies. & Use four split steps. The single-bit phases use one-qubit rotations.\\
+\bottomrule
+\end{tabularx}
+\contextnote{The three-bus approximation is used for sampling. The classical selection step ranks measured candidates by the original profiled energies \(F_k\).}
+\end{frame}
+
+

@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Solver backend connecting the common QHD interface to a specific sampler or simulator.
+# Reading entry points: DWaveBackend, __init__, calc_penalty_coefficient_and_chain_strength, compile, exec.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 from typing import Tuple, List
 
 from simuq import QSystem, Qubit

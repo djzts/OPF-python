@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Solver backend connecting the common QHD interface to a specific sampler or simulator.
+# Reading entry points: QuTiPBackend, __init__, compile, exec, print_compilation_info.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import time
 import random
 

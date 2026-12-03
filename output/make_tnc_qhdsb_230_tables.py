@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: read_csv, write_csv, as_float, fmt_float, markdown_table.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 
 """
 Build focused comparison tables for the rerun TNC trajectory and QHD-SB

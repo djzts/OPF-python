@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Visualization script reading saved numerical results or logs and plotting convergence/comparisons.
+# Reading entry points: read_csv, as_float, reference_objective, apply_style, format_axes.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 
 """
 Matplotlib version of the focused TNC vs QHD-SB comparison figures.

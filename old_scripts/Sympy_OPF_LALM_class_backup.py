@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Rectangular-coordinate ACOPF model: variables, bounds, generation cost, nonlinear residuals, Jacobian, and LALM subproblems.
+# Reading entry points: SympyACOPFModel, create_qhd_acopf_log_file, _build_qhd_acopf_log_filename, initialize_qhd_acopf_log, format_qhd_acopf_results.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import sympy as sp
 import numpy as np
 import gurobipy as gp
@@ -754,6 +757,7 @@ class SympyACOPFModel:
           c_{ij}^S (∀ lines),
           c^{ref} ].
         """
+        # HANDOVER-CORE: Symbolic constraints must match build_h_func ordering. Multiplier entries, Jacobian rows, and logged metrics depend on this order.
         nb = self.n_buses
         na = self.n_arcs
         ng = self.n_gens
@@ -896,6 +900,7 @@ class SympyACOPFModel:
 
         这里 J(x^k) 用 SymPy 的解析求导得到，而不是数值差分。
         """
+        # HANDOVER-CORE: Linearize h before squaring to obtain a quadratic surrogate. Squaring original h(x) instead creates full nonlinear ALM. Retain variable_list ordering.
         x_syms = self.variable_list
         nvar = len(x_syms)
 
@@ -1196,6 +1201,7 @@ class SympyACOPFModel:
         lambda_new  : 1D array, 更新后的 λ^{k+1} (扁平形式)
         h_x         : 1D array, 当前约束残差 h(x^{k+1})
         """
+        # HANDOVER-CORE: Update multipliers using original nonlinear h(x) at the accepted point, not the linearized residual. Alpha and rho may be configured separately.
         x_vec = np.asarray(x, dtype=float)
 
         # 当前 λ（扁平）和约束残差

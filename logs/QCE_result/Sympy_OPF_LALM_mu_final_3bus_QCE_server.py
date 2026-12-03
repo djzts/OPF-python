@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: ACOPF experiment driver: case selection, LALM/SB/TNC configuration, candidates, windows, multipliers, stopping, and logging.
+# Reading entry points: SolverConfig, load_matpower_json, build_model, apply_reference_voltage_bounds, reference_voltage_bound_indices.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 
 import json
 import time
@@ -118,6 +122,7 @@ def apply_reference_voltage_bounds(
     vr_bound=REF_VR_BOUND,
     vi_bound=REF_VI_BOUND,
 ) -> int:
+    # HANDOVER-CORE: The reference-voltage narrow/fixed box is part of the model. Changing it affects degrees of freedom, feasibility, and reference comparability.
     if ref_bus_id is None:
         ref_bus_id = model.bus_ids[0]
 
@@ -764,6 +769,7 @@ def save_objective_plot(
 
 def run_linear_alm(model: SympyACOPFModel, config: SolverConfig):
     """Run coarse-only QCE as an N-point linearization beam search."""
+    # HANDOVER-CORE: The outer loop manages candidates, multipliers, windows, and stopping. Resume all these states, not only the last primal vector.
     validate_config(config)
 
     h_func = model.build_h_func()

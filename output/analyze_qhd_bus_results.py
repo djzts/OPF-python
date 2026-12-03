@@ -1,4 +1,8 @@
 #!/usr/bin/env python
+# HANDOVER-NOTE: Result processing: read experiment records, compute metrics, and generate tables, figures, or reports.
+# Reading entry points: safe_float, safe_int, parse_case_from_name, parse_datetime_from_name, parse_created_at.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 from __future__ import annotations
 
 import csv

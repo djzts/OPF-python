@@ -1,0 +1,861 @@
+QHD ACOPF / ALM Iteration Log
+Created at: 2026-11-23 20:42:50
+Number of buses: 5
+Number of lines: 6
+Number of generators: 2
+Solver used: QHD with simbi solver
+========================================================================================================================
+
+[step 2026-11-23 20:42:50] run_start n_bus=5, N=1, beam_refine=True, refine_method=TNC_orig, beam_refine_keep=1, beam_refine_limit=1, candidate_ranking_mode=residual_only, feasibility_first_threshold=0.0001, feasibility_objective_weight=0.001, adaptive_qhd_stages=True, rho_plateau_multiplier=2, beam_merit_penalty=100, beam_residual_band_width=0.01, beam_min_normalized_distance=0.02, alpha_mode=adaptive, alpha=5, rho=4096, rho_max=4096, bound_shrink_factor=0.5, bound_min_factor=0.0009765625, bound_start_iter=2, bound_requires_residual_improvement=True
+[step 2026-11-23 20:42:50] resume checkpoint=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl, next_iteration=141
+[step 2026-11-23 20:42:50] qhd_stage iter=141, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:42:50] iteration_start iter=141, parents=1, alpha=7.43078240378, rho=4096
+[step 2026-11-23 20:42:50] qhd_start iter=141, parent=1/1, center=<checkpoint-vector n=55 min=-1.272474656 max=3 sha256=77968004bcf2e85b>
+[step 2026-11-23 20:42:53] local_beam_complete iter=141, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:42:53] local_candidate iter=141, parent=1, rank=1, energy=9.19507936111016, x=<checkpoint-vector n=55 min=-1.272476475 max=3 sha256=d4f5c3392c92e276>
+[step 2026-11-23 20:42:53] beam_refine_start iter=141, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:42:55] beam_refined_candidate iter=141, energy_rank=1, parent=1, coarse_objective=9.19507876278962, refined_objective=9.19507876279101, x=<checkpoint-vector n=55 min=-1.272476475 max=3 sha256=e3d458b4212a91ee>
+[step 2026-11-23 20:42:55] global_beam_complete iter=141, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:42:55] global_candidate iter=141, rank=1, parent=1, energy=9.19507936111016, coarse_objective=9.19507876278962, objective=9.19507876279101, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272476475 max=3 sha256=d4f5c3392c92e276>, x=<checkpoint-vector n=55 min=-1.272476475 max=3 sha256=e3d458b4212a91ee>
+[step 2026-11-23 20:42:55] evaluation iter=141, rank=1, objective=9.19507876279101, lalm_energy=9.19507936111016, l2_norm_h=1.00458738309195e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000364257263831947, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272476475 max=3 sha256=e3d458b4212a91ee>
+[step 2026-11-23 20:42:55] adaptive_update iter=141, alpha_used=7.43078240377724, rho_used=4096, next_alpha=7.43078240377724, next_rho=4096, lambda_inf=2.016847184499, stable_count=2, plateau_count=0, worsen_count=0
+[step 2026-11-23 20:42:55] bounds_shrink iter=141, applied=True, shrink_count=138, factor=0.5, cumulative_factor=0.0009765625, center=<checkpoint-vector n=55 min=-1.272476475 max=3 sha256=e3d458b4212a91ee>
+[step 2026-11-23 20:42:55] best_objective_update iter=141, objective=9.19507876279101, l2_norm_h=1.00458738309195e-06, feasible=True, x=<checkpoint-vector n=55 min=-1.272476475 max=3 sha256=e3d458b4212a91ee>
+========================================================================================================================
+Update time: 2026-11-23 20:42:55
+Iteration: 141
+rho: 4096
+alpha: 7.4307824
+objective_value: 9.19507876279
+lalm_energy: 9.19507936111
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.004587383092e-06
+lambda_inf_norm: 2.016847184499e+00
+lambda_l2_norm: 8.303499253466e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	-0.000000	1.000001	1.703846	0.827361	0.000000	0.000000
+2	0.995706	-0.002165	0.995709	0.000000	0.000000	1.000000	0.400000
+3	0.999226	0.007432	0.999253	3.000000	0.858027	1.500000	0.500000
+4	0.993379	-0.009738	0.993427	0.000000	0.000000	1.000000	0.400000
+5	0.995700	-0.007803	0.995731	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091423	-0.091341	0.136576	-0.149940	0.027011	0.030825	0.000081	-0.013364
+2	1	4	0.338719	-0.338267	0.177380	-0.185938	0.146194	0.148997	0.000452	-0.008557
+3	1	5	1.273705	-1.272476	0.513404	-0.563376	1.885907	1.936589	0.001228	-0.049972
+4	2	3	-0.908659	0.909617	-0.250060	0.222785	0.888191	0.877036	0.000958	-0.027275
+5	3	4	0.590383	-0.589287	0.135242	-0.137656	0.366843	0.366208	0.001097	-0.002415
+6	4	5	-0.072446	0.072476	-0.076406	0.063376	0.011086	0.009269	0.000030	-0.013030
+
+Summary
+Total Pg           : 4.703846
+Total Qg           : 1.685387
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003846
+Total Reactive Loss: -0.114613
+Total Load Supplied: 99.999998%
+
+[step 2026-11-23 20:42:55] iteration_result_written iter=141, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:42:55] checkpoint_written next_iteration=142, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:42:55] qhd_stage iter=142, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:42:55] iteration_start iter=142, parents=1, alpha=7.43078240378, rho=4096
+[step 2026-11-23 20:42:55] qhd_start iter=142, parent=1/1, center=<checkpoint-vector n=55 min=-1.272476475 max=3 sha256=e3d458b4212a91ee>
+[step 2026-11-23 20:42:58] local_beam_complete iter=142, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:42:58] local_candidate iter=142, parent=1, rank=1, energy=9.19507922895958, x=<checkpoint-vector n=55 min=-1.272476262 max=3 sha256=c66fcc19d96548ec>
+[step 2026-11-23 20:42:58] beam_refine_start iter=142, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:01] beam_refined_candidate iter=142, energy_rank=1, parent=1, coarse_objective=9.1950788492912, refined_objective=9.19507884929109, x=<checkpoint-vector n=55 min=-1.272476262 max=3 sha256=b83a987c7354b300>
+[step 2026-11-23 20:43:01] global_beam_complete iter=142, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:01] global_candidate iter=142, rank=1, parent=1, energy=9.19507922895958, coarse_objective=9.1950788492912, objective=9.19507884929109, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272476262 max=3 sha256=c66fcc19d96548ec>, x=<checkpoint-vector n=55 min=-1.272476262 max=3 sha256=b83a987c7354b300>
+[step 2026-11-23 20:43:01] evaluation iter=142, rank=1, objective=9.19507884929109, lalm_energy=9.19507922895958, l2_norm_h=1.00329458320934e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000363174303636729, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272476262 max=3 sha256=b83a987c7354b300>
+[step 2026-11-23 20:43:01] adaptive_update iter=142, alpha_used=7.43078240377724, rho_used=4096, next_alpha=7.43078240377724, next_rho=4096, lambda_inf=2.01684724843006, stable_count=0, plateau_count=1, worsen_count=0
+[step 2026-11-23 20:43:01] bounds_shrink iter=142, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:01] best_objective_update iter=142, objective=9.19507884929109, l2_norm_h=1.00329458320934e-06, feasible=True, x=<checkpoint-vector n=55 min=-1.272476262 max=3 sha256=b83a987c7354b300>
+========================================================================================================================
+Update time: 2026-11-23 20:43:01
+Iteration: 142
+rho: 4096
+alpha: 7.4307824
+objective_value: 9.19507884929
+lalm_energy: 9.19507922896
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.003294583209e-06
+lambda_inf_norm: 2.016847248430e+00
+lambda_l2_norm: 8.303499532493e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	-0.000000	1.000001	1.703846	0.827183	0.000000	0.000000
+2	0.995709	-0.002166	0.995711	0.000000	0.000000	1.000000	0.400000
+3	0.999230	0.007431	0.999257	3.000000	0.858203	1.500000	0.500000
+4	0.993380	-0.009738	0.993428	0.000000	0.000000	1.000000	0.400000
+5	0.995700	-0.007803	0.995731	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091423	-0.091342	0.136480	-0.149845	0.026985	0.030797	0.000081	-0.013365
+2	1	4	0.338719	-0.338267	0.177336	-0.185894	0.146179	0.148981	0.000452	-0.008558
+3	1	5	1.273704	-1.272476	0.513367	-0.563339	1.885868	1.936547	0.001228	-0.049973
+4	2	3	-0.908658	0.909616	-0.250155	0.222881	0.888238	0.877078	0.000958	-0.027275
+5	3	4	0.590384	-0.589287	0.135322	-0.137736	0.366865	0.366230	0.001097	-0.002414
+6	4	5	-0.072446	0.072476	-0.076369	0.063339	0.011081	0.009265	0.000030	-0.013030
+
+Summary
+Total Pg           : 4.703846
+Total Qg           : 1.685386
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003846
+Total Reactive Loss: -0.114614
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:43:01] iteration_result_written iter=142, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:01] checkpoint_written next_iteration=143, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:01] qhd_stage iter=143, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:01] iteration_start iter=143, parents=1, alpha=7.43078240378, rho=4096
+[step 2026-11-23 20:43:01] qhd_start iter=143, parent=1/1, center=<checkpoint-vector n=55 min=-1.272476262 max=3 sha256=b83a987c7354b300>
+[step 2026-11-23 20:43:03] local_beam_complete iter=143, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:03] local_candidate iter=143, parent=1, rank=1, energy=9.19507909746853, x=<checkpoint-vector n=55 min=-1.272476014 max=3 sha256=372e2100b3f2383d>
+[step 2026-11-23 20:43:03] beam_refine_start iter=143, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:07] beam_refined_candidate iter=143, energy_rank=1, parent=1, coarse_objective=9.19507871883647, refined_objective=9.19507871883576, x=<checkpoint-vector n=55 min=-1.272476014 max=3 sha256=cc082f7fdd99297e>
+[step 2026-11-23 20:43:07] global_beam_complete iter=143, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:07] global_candidate iter=143, rank=1, parent=1, energy=9.19507909746853, coarse_objective=9.19507871883647, objective=9.19507871883576, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272476014 max=3 sha256=372e2100b3f2383d>, x=<checkpoint-vector n=55 min=-1.272476014 max=3 sha256=cc082f7fdd99297e>
+[step 2026-11-23 20:43:07] evaluation iter=143, rank=1, objective=9.19507871883576, lalm_energy=9.19507909746853, l2_norm_h=1.00323027545351e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000362481384779451, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272476014 max=3 sha256=cc082f7fdd99297e>
+[step 2026-11-23 20:43:07] adaptive_update iter=143, alpha_used=7.43078240377724, rho_used=4096, next_alpha=7.43078240377724, next_rho=4096, lambda_inf=2.0168473126201, stable_count=0, plateau_count=2, worsen_count=0
+[step 2026-11-23 20:43:07] bounds_shrink iter=143, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:07] best_objective_update iter=143, objective=9.19507871883576, l2_norm_h=1.00323027545351e-06, feasible=True, x=<checkpoint-vector n=55 min=-1.272476014 max=3 sha256=cc082f7fdd99297e>
+========================================================================================================================
+Update time: 2026-11-23 20:43:07
+Iteration: 143
+rho: 4096
+alpha: 7.4307824
+objective_value: 9.19507871884
+lalm_energy: 9.19507909747
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.003230275454e-06
+lambda_inf_norm: 2.016847312620e+00
+lambda_l2_norm: 8.303499810817e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	-0.000000	1.000001	1.703846	0.827006	0.000000	0.000000
+2	0.995712	-0.002166	0.995714	0.000000	0.000000	1.000000	0.400000
+3	0.999233	0.007431	0.999261	3.000000	0.858379	1.500000	0.500000
+4	0.993382	-0.009738	0.993429	0.000000	0.000000	1.000000	0.400000
+5	0.995700	-0.007803	0.995731	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091423	-0.091342	0.136384	-0.149750	0.026959	0.030768	0.000081	-0.013366
+2	1	4	0.338719	-0.338267	0.177292	-0.185851	0.146163	0.148965	0.000452	-0.008558
+3	1	5	1.273704	-1.272476	0.513330	-0.563303	1.885830	1.936505	0.001228	-0.049973
+4	2	3	-0.908658	0.909616	-0.250250	0.222976	0.888285	0.877120	0.000958	-0.027274
+5	3	4	0.590384	-0.589287	0.135403	-0.137817	0.366887	0.366253	0.001097	-0.002414
+6	4	5	-0.072446	0.072476	-0.076333	0.063303	0.011075	0.009260	0.000030	-0.013030
+
+Summary
+Total Pg           : 4.703846
+Total Qg           : 1.685385
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003846
+Total Reactive Loss: -0.114615
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:43:07] iteration_result_written iter=143, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:07] checkpoint_written next_iteration=144, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:07] qhd_stage iter=144, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:07] iteration_start iter=144, parents=1, alpha=7.43078240378, rho=4096
+[step 2026-11-23 20:43:07] qhd_start iter=144, parent=1/1, center=<checkpoint-vector n=55 min=-1.272476014 max=3 sha256=cc082f7fdd99297e>
+[step 2026-11-23 20:43:10] local_beam_complete iter=144, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:10] local_candidate iter=144, parent=1, rank=1, energy=9.19507896649383, x=<checkpoint-vector n=55 min=-1.272475766 max=3 sha256=4fa9b390264d259b>
+[step 2026-11-23 20:43:10] beam_refine_start iter=144, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:12] beam_refined_candidate iter=144, energy_rank=1, parent=1, coarse_objective=9.19507858468346, refined_objective=9.19507858468346, x=<checkpoint-vector n=55 min=-1.272475766 max=3 sha256=e4a230ab326b2768>
+[step 2026-11-23 20:43:12] global_beam_complete iter=144, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:12] global_candidate iter=144, rank=1, parent=1, energy=9.19507896649383, coarse_objective=9.19507858468346, objective=9.19507858468346, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272475766 max=3 sha256=4fa9b390264d259b>, x=<checkpoint-vector n=55 min=-1.272475766 max=3 sha256=e4a230ab326b2768>
+[step 2026-11-23 20:43:12] evaluation iter=144, rank=1, objective=9.19507858468346, lalm_energy=9.19507896649383, l2_norm_h=1.00328994176203e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000361707524657226, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272475766 max=3 sha256=e4a230ab326b2768>
+[step 2026-11-23 20:43:12] adaptive_update iter=144, alpha_used=7.43078240377724, rho_used=4096, next_alpha=7.43078240377724, next_rho=4096, lambda_inf=2.01684737775776, stable_count=0, plateau_count=3, worsen_count=0
+[step 2026-11-23 20:43:12] bounds_shrink iter=144, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:12] iteration_summary iter=144, objective=9.19507858468346, l2_norm_h=1.00328994176203e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684737775776, rho=4096, alpha=7.43078240377724, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:12] iteration_result_written iter=144, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:12] checkpoint_written next_iteration=145, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:12] qhd_stage iter=145, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:12] iteration_start iter=145, parents=1, alpha=7.43078240378, rho=4096
+[step 2026-11-23 20:43:12] qhd_start iter=145, parent=1/1, center=<checkpoint-vector n=55 min=-1.272475766 max=3 sha256=e4a230ab326b2768>
+[step 2026-11-23 20:43:15] local_beam_complete iter=145, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:15] local_candidate iter=145, parent=1, rank=1, energy=9.19507883606313, x=<checkpoint-vector n=55 min=-1.27247552 max=3 sha256=6235d7c868af0307>
+[step 2026-11-23 20:43:15] beam_refine_start iter=145, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:18] beam_refined_candidate iter=145, energy_rank=1, parent=1, coarse_objective=9.19507845997811, refined_objective=9.19507845996875, x=<checkpoint-vector n=55 min=-1.27247552 max=3 sha256=77f729f952059ab4>
+[step 2026-11-23 20:43:18] global_beam_complete iter=145, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:18] global_candidate iter=145, rank=1, parent=1, energy=9.19507883606313, coarse_objective=9.19507845997811, objective=9.19507845996875, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.27247552 max=3 sha256=6235d7c868af0307>, x=<checkpoint-vector n=55 min=-1.27247552 max=3 sha256=77f729f952059ab4>
+[step 2026-11-23 20:43:18] evaluation iter=145, rank=1, objective=9.19507845996875, lalm_energy=9.19507883606313, l2_norm_h=1.00317181024707e-06, max_abs_h=9.99999999917733e-07, step_norm=0.00036100034755214, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.27247552 max=3 sha256=77f729f952059ab4>
+[step 2026-11-23 20:43:18] adaptive_update iter=145, alpha_used=7.43078240377724, rho_used=4096, next_alpha=7.43078240377724, next_rho=4096, lambda_inf=2.01684744220728, stable_count=0, plateau_count=4, worsen_count=0
+[step 2026-11-23 20:43:18] bounds_shrink iter=145, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:18] best_objective_update iter=145, objective=9.19507845996875, l2_norm_h=1.00317181024707e-06, feasible=True, x=<checkpoint-vector n=55 min=-1.27247552 max=3 sha256=77f729f952059ab4>
+========================================================================================================================
+Update time: 2026-11-23 20:43:18
+Iteration: 145
+rho: 4096
+alpha: 7.4307824
+objective_value: 9.19507845997
+lalm_energy: 9.19507883606
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.003171810247e-06
+lambda_inf_norm: 2.016847442207e+00
+lambda_l2_norm: 8.303500368766e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	-0.000000	1.000001	1.703846	0.826653	0.000000	0.000000
+2	0.995717	-0.002166	0.995719	0.000000	0.000000	1.000000	0.400000
+3	0.999241	0.007430	0.999268	3.000000	0.858730	1.500000	0.500000
+4	0.993384	-0.009738	0.993432	0.000000	0.000000	1.000000	0.400000
+5	0.995701	-0.007803	0.995732	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091424	-0.091343	0.136192	-0.149560	0.026907	0.030712	0.000081	-0.013367
+2	1	4	0.338719	-0.338267	0.177205	-0.185764	0.146132	0.148933	0.000451	-0.008559
+3	1	5	1.273704	-1.272476	0.513256	-0.563229	1.885752	1.936421	0.001228	-0.049973
+4	2	3	-0.908657	0.909615	-0.250440	0.223166	0.888379	0.877204	0.000958	-0.027274
+5	3	4	0.590385	-0.589288	0.135564	-0.137976	0.366931	0.366297	0.001097	-0.002412
+6	4	5	-0.072445	0.072476	-0.076260	0.063229	0.011064	0.009251	0.000030	-0.013031
+
+Summary
+Total Pg           : 4.703846
+Total Qg           : 1.685383
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003846
+Total Reactive Loss: -0.114617
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:43:18] iteration_result_written iter=145, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:18] checkpoint_written next_iteration=146, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:18] qhd_stage iter=146, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:18] iteration_start iter=146, parents=1, alpha=7.43078240378, rho=4096
+[step 2026-11-23 20:43:18] qhd_start iter=146, parent=1/1, center=<checkpoint-vector n=55 min=-1.27247552 max=3 sha256=77f729f952059ab4>
+[step 2026-11-23 20:43:21] local_beam_complete iter=146, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:21] local_candidate iter=146, parent=1, rank=1, energy=9.19507870615076, x=<checkpoint-vector n=55 min=-1.272475273 max=3 sha256=109a3d9d82297417>
+[step 2026-11-23 20:43:21] beam_refine_start iter=146, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:23] beam_refined_candidate iter=146, energy_rank=1, parent=1, coarse_objective=9.19507832400226, refined_objective=9.19507832399706, x=<checkpoint-vector n=55 min=-1.272475273 max=3 sha256=415344d3a3cb6eea>
+[step 2026-11-23 20:43:23] global_beam_complete iter=146, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:23] global_candidate iter=146, rank=1, parent=1, energy=9.19507870615076, coarse_objective=9.19507832400226, objective=9.19507832399706, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272475273 max=3 sha256=109a3d9d82297417>, x=<checkpoint-vector n=55 min=-1.272475273 max=3 sha256=415344d3a3cb6eea>
+[step 2026-11-23 20:43:23] evaluation iter=146, rank=1, objective=9.19507832399706, lalm_energy=9.19507870615076, l2_norm_h=1.00310913826899e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000360260532466611, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272475273 max=3 sha256=415344d3a3cb6eea>
+[step 2026-11-23 20:43:23] adaptive_update iter=146, alpha_used=7.43078240377724, rho_used=4096, next_alpha=7.43078240377724, next_rho=4096, lambda_inf=2.01684750722365, stable_count=0, plateau_count=5, worsen_count=0
+[step 2026-11-23 20:43:23] bounds_shrink iter=146, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:23] best_objective_update iter=146, objective=9.19507832399706, l2_norm_h=1.00310913826899e-06, feasible=True, x=<checkpoint-vector n=55 min=-1.272475273 max=3 sha256=415344d3a3cb6eea>
+========================================================================================================================
+Update time: 2026-11-23 20:43:23
+Iteration: 146
+rho: 4096
+alpha: 7.4307824
+objective_value: 9.195078324
+lalm_energy: 9.19507870615
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.003109138269e-06
+lambda_inf_norm: 2.016847507224e+00
+lambda_l2_norm: 8.303500650958e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	-0.000000	1.000001	1.703846	0.826477	0.000000	0.000000
+2	0.995720	-0.002167	0.995722	0.000000	0.000000	1.000000	0.400000
+3	0.999244	0.007430	0.999272	3.000000	0.858905	1.500000	0.500000
+4	0.993386	-0.009739	0.993433	0.000000	0.000000	1.000000	0.400000
+5	0.995701	-0.007803	0.995732	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091424	-0.091343	0.136097	-0.149465	0.026881	0.030683	0.000081	-0.013368
+2	1	4	0.338719	-0.338267	0.177161	-0.185721	0.146116	0.148917	0.000451	-0.008560
+3	1	5	1.273703	-1.272475	0.513219	-0.563193	1.885714	1.936379	0.001228	-0.049974
+4	2	3	-0.908657	0.909615	-0.250535	0.223261	0.888426	0.877245	0.000958	-0.027274
+5	3	4	0.590385	-0.589288	0.135644	-0.138056	0.366954	0.366320	0.001097	-0.002412
+6	4	5	-0.072445	0.072475	-0.076223	0.063193	0.011058	0.009246	0.000030	-0.013031
+
+Summary
+Total Pg           : 4.703846
+Total Qg           : 1.685382
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003846
+Total Reactive Loss: -0.114618
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:43:23] iteration_result_written iter=146, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:23] checkpoint_written next_iteration=147, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:23] qhd_stage iter=147, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:23] iteration_start iter=147, parents=1, alpha=7.43078240378, rho=4096
+[step 2026-11-23 20:43:23] qhd_start iter=147, parent=1/1, center=<checkpoint-vector n=55 min=-1.272475273 max=3 sha256=415344d3a3cb6eea>
+[step 2026-11-23 20:43:26] local_beam_complete iter=147, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:26] local_candidate iter=147, parent=1, rank=1, energy=9.19507857676721, x=<checkpoint-vector n=55 min=-1.272475025 max=3 sha256=fd413462ca1d671d>
+[step 2026-11-23 20:43:26] beam_refine_start iter=147, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:29] beam_refined_candidate iter=147, energy_rank=1, parent=1, coarse_objective=9.19507817467903, refined_objective=9.19507817472179, x=<checkpoint-vector n=55 min=-1.272475025 max=3 sha256=622570a3cae84e60>
+[step 2026-11-23 20:43:29] global_beam_complete iter=147, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:29] global_candidate iter=147, rank=1, parent=1, energy=9.19507857676721, coarse_objective=9.19507817467903, objective=9.19507817472179, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272475025 max=3 sha256=fd413462ca1d671d>, x=<checkpoint-vector n=55 min=-1.272475025 max=3 sha256=622570a3cae84e60>
+[step 2026-11-23 20:43:29] evaluation iter=147, rank=1, objective=9.19507817472179, lalm_energy=9.19507857676721, l2_norm_h=1.00329637460098e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000358754821779295, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272475025 max=3 sha256=622570a3cae84e60>
+[step 2026-11-23 20:43:29] adaptive_update iter=147, alpha_used=7.43078240377724, rho_used=4096, next_alpha=6.68770416339951, next_rho=4096, lambda_inf=2.01684757909123, stable_count=0, plateau_count=0, worsen_count=0
+[step 2026-11-23 20:43:29] bounds_shrink iter=147, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:29] iteration_summary iter=147, objective=9.19507817472179, l2_norm_h=1.00329637460098e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684757909123, rho=4096, alpha=7.43078240377724, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:29] iteration_result_written iter=147, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:29] checkpoint_written next_iteration=148, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:29] qhd_stage iter=148, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:29] iteration_start iter=148, parents=1, alpha=6.6877041634, rho=4096
+[step 2026-11-23 20:43:29] qhd_start iter=148, parent=1/1, center=<checkpoint-vector n=55 min=-1.272475025 max=3 sha256=622570a3cae84e60>
+[step 2026-11-23 20:43:31] local_beam_complete iter=148, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:31] local_candidate iter=148, parent=1, rank=1, energy=9.19507844818414, x=<checkpoint-vector n=55 min=-1.272474783 max=3 sha256=6b653f5fa1fb9b45>
+[step 2026-11-23 20:43:31] beam_refine_start iter=148, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:34] beam_refined_candidate iter=148, energy_rank=1, parent=1, coarse_objective=9.19507806580546, refined_objective=9.19507806582091, x=<checkpoint-vector n=55 min=-1.272474783 max=3 sha256=287fda54520ada22>
+[step 2026-11-23 20:43:34] global_beam_complete iter=148, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:34] global_candidate iter=148, rank=1, parent=1, energy=9.19507844818414, coarse_objective=9.19507806580546, objective=9.19507806582091, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272474783 max=3 sha256=6b653f5fa1fb9b45>, x=<checkpoint-vector n=55 min=-1.272474783 max=3 sha256=287fda54520ada22>
+[step 2026-11-23 20:43:34] evaluation iter=148, rank=1, objective=9.19507806582091, lalm_energy=9.19507844818414, l2_norm_h=1.00317069794967e-06, max_abs_h=9.99999999917733e-07, step_norm=0.00035872779816526, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272474783 max=3 sha256=287fda54520ada22>
+[step 2026-11-23 20:43:34] adaptive_update iter=148, alpha_used=6.68770416339951, rho_used=4096, next_alpha=6.68770416339951, next_rho=4096, lambda_inf=2.01684763705258, stable_count=0, plateau_count=1, worsen_count=0
+[step 2026-11-23 20:43:34] bounds_shrink iter=148, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:34] iteration_summary iter=148, objective=9.19507806582091, l2_norm_h=1.00317069794967e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684763705258, rho=4096, alpha=6.68770416339951, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:34] iteration_result_written iter=148, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:34] checkpoint_written next_iteration=149, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:34] qhd_stage iter=149, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:34] iteration_start iter=149, parents=1, alpha=6.6877041634, rho=4096
+[step 2026-11-23 20:43:34] qhd_start iter=149, parent=1/1, center=<checkpoint-vector n=55 min=-1.272474783 max=3 sha256=287fda54520ada22>
+[step 2026-11-23 20:43:37] local_beam_complete iter=149, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:37] local_candidate iter=149, parent=1, rank=1, energy=9.19507831987006, x=<checkpoint-vector n=55 min=-1.272474538 max=3 sha256=6f8c456ced94c128>
+[step 2026-11-23 20:43:37] beam_refine_start iter=149, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:40] beam_refined_candidate iter=149, energy_rank=1, parent=1, coarse_objective=9.19507793658085, refined_objective=9.19507793658085, x=<checkpoint-vector n=55 min=-1.272474538 max=3 sha256=338d9e61ad447757>
+[step 2026-11-23 20:43:40] global_beam_complete iter=149, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:40] global_candidate iter=149, rank=1, parent=1, energy=9.19507831987006, coarse_objective=9.19507793658085, objective=9.19507793658085, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272474538 max=3 sha256=6f8c456ced94c128>, x=<checkpoint-vector n=55 min=-1.272474538 max=3 sha256=338d9e61ad447757>
+[step 2026-11-23 20:43:40] evaluation iter=149, rank=1, objective=9.19507793658085, lalm_energy=9.19507831987006, l2_norm_h=1.00323541188624e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000358016404471549, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272474538 max=3 sha256=338d9e61ad447757>
+[step 2026-11-23 20:43:40] adaptive_update iter=149, alpha_used=6.68770416339951, rho_used=4096, next_alpha=6.68770416339951, next_rho=4096, lambda_inf=2.01684769623323, stable_count=0, plateau_count=2, worsen_count=0
+[step 2026-11-23 20:43:40] bounds_shrink iter=149, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:40] iteration_summary iter=149, objective=9.19507793658085, l2_norm_h=1.00323541188624e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684769623323, rho=4096, alpha=6.68770416339951, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:40] iteration_result_written iter=149, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:40] checkpoint_written next_iteration=150, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:40] qhd_stage iter=150, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:40] iteration_start iter=150, parents=1, alpha=6.6877041634, rho=4096
+[step 2026-11-23 20:43:40] qhd_start iter=150, parent=1/1, center=<checkpoint-vector n=55 min=-1.272474538 max=3 sha256=338d9e61ad447757>
+[step 2026-11-23 20:43:43] local_beam_complete iter=150, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:43] local_candidate iter=150, parent=1, rank=1, energy=9.19507819206942, x=<checkpoint-vector n=55 min=-1.272474294 max=3 sha256=b8d8801cedf2c346>
+[step 2026-11-23 20:43:43] beam_refine_start iter=150, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:46] beam_refined_candidate iter=150, energy_rank=1, parent=1, coarse_objective=9.19507780538596, refined_objective=9.1950778053849, x=<checkpoint-vector n=55 min=-1.272474294 max=3 sha256=83daabc37fc3f67f>
+[step 2026-11-23 20:43:46] global_beam_complete iter=150, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:46] global_candidate iter=150, rank=1, parent=1, energy=9.19507819206942, coarse_objective=9.19507780538596, objective=9.1950778053849, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272474294 max=3 sha256=b8d8801cedf2c346>, x=<checkpoint-vector n=55 min=-1.272474294 max=3 sha256=83daabc37fc3f67f>
+[step 2026-11-23 20:43:46] evaluation iter=150, rank=1, objective=9.1950778053849, lalm_energy=9.19507819206942, l2_norm_h=1.00317033099571e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000357353449445453, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272474294 max=3 sha256=83daabc37fc3f67f>
+[step 2026-11-23 20:43:46] adaptive_update iter=150, alpha_used=6.68770416339951, rho_used=4096, next_alpha=6.68770416339951, next_rho=4096, lambda_inf=2.0168477566955, stable_count=0, plateau_count=3, worsen_count=0
+[step 2026-11-23 20:43:46] bounds_shrink iter=150, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+========================================================================================================================
+Update time: 2026-11-23 20:43:46
+Iteration: 150
+rho: 4096
+alpha: 6.6877042
+objective_value: 9.19507780538
+lalm_energy: 9.19507819207
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.003170330996e-06
+lambda_inf_norm: 2.016847756696e+00
+lambda_l2_norm: 8.303501720013e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	-0.000000	1.000001	1.703846	0.825777	0.000000	0.000000
+2	0.995730	-0.002168	0.995733	0.000000	0.000000	1.000000	0.400000
+3	0.999259	0.007428	0.999287	3.000000	0.859601	1.500000	0.500000
+4	0.993391	-0.009739	0.993439	0.000000	0.000000	1.000000	0.400000
+5	0.995702	-0.007803	0.995733	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091425	-0.091344	0.135717	-0.149089	0.026778	0.030571	0.000081	-0.013371
+2	1	4	0.338718	-0.338267	0.176987	-0.185549	0.146055	0.148853	0.000451	-0.008562
+3	1	5	1.273702	-1.272474	0.513072	-0.563047	1.885560	1.936213	0.001228	-0.049975
+4	2	3	-0.908656	0.909614	-0.250911	0.223638	0.888612	0.877412	0.000958	-0.027273
+5	3	4	0.590386	-0.589289	0.135963	-0.138372	0.367041	0.366408	0.001097	-0.002410
+6	4	5	-0.072444	0.072474	-0.076078	0.063047	0.011036	0.009227	0.000030	-0.013031
+
+Summary
+Total Pg           : 4.703846
+Total Qg           : 1.685378
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003846
+Total Reactive Loss: -0.114622
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:43:46] iteration_result_written iter=150, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:46] checkpoint_written next_iteration=151, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:46] qhd_stage iter=151, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:46] iteration_start iter=151, parents=1, alpha=6.6877041634, rho=4096
+[step 2026-11-23 20:43:46] qhd_start iter=151, parent=1/1, center=<checkpoint-vector n=55 min=-1.272474294 max=3 sha256=83daabc37fc3f67f>
+[step 2026-11-23 20:43:49] local_beam_complete iter=151, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:49] local_candidate iter=151, parent=1, rank=1, energy=9.1950780647634, x=<checkpoint-vector n=55 min=-1.27247405 max=3 sha256=bcd18b46d1b66cac>
+[step 2026-11-23 20:43:49] beam_refine_start iter=151, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:51] beam_refined_candidate iter=151, energy_rank=1, parent=1, coarse_objective=9.19507767830643, refined_objective=9.195077678309, x=<checkpoint-vector n=55 min=-1.27247405 max=3 sha256=e95868a7905b2ae9>
+[step 2026-11-23 20:43:51] global_beam_complete iter=151, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:51] global_candidate iter=151, rank=1, parent=1, energy=9.1950780647634, coarse_objective=9.19507767830643, objective=9.195077678309, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.27247405 max=3 sha256=bcd18b46d1b66cac>, x=<checkpoint-vector n=55 min=-1.27247405 max=3 sha256=e95868a7905b2ae9>
+[step 2026-11-23 20:43:51] evaluation iter=151, rank=1, objective=9.195077678309, lalm_energy=9.1950780647634, l2_norm_h=1.00316188268335e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000356648712325056, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.27247405 max=3 sha256=e95868a7905b2ae9>
+[step 2026-11-23 20:43:51] adaptive_update iter=151, alpha_used=6.68770416339951, rho_used=4096, next_alpha=6.68770416339951, next_rho=4096, lambda_inf=2.01684781570174, stable_count=0, plateau_count=4, worsen_count=0
+[step 2026-11-23 20:43:51] bounds_shrink iter=151, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:51] iteration_summary iter=151, objective=9.195077678309, l2_norm_h=1.00316188268335e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684781570174, rho=4096, alpha=6.68770416339951, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:51] iteration_result_written iter=151, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:51] checkpoint_written next_iteration=152, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:51] qhd_stage iter=152, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:51] iteration_start iter=152, parents=1, alpha=6.6877041634, rho=4096
+[step 2026-11-23 20:43:51] qhd_start iter=152, parent=1/1, center=<checkpoint-vector n=55 min=-1.27247405 max=3 sha256=e95868a7905b2ae9>
+[step 2026-11-23 20:43:54] local_beam_complete iter=152, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:54] local_candidate iter=152, parent=1, rank=1, energy=9.19507793796545, x=<checkpoint-vector n=55 min=-1.272473808 max=3 sha256=cf82a3be27b60617>
+[step 2026-11-23 20:43:54] beam_refine_start iter=152, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:43:57] beam_refined_candidate iter=152, energy_rank=1, parent=1, coarse_objective=9.19507755639484, refined_objective=9.19507755639383, x=<checkpoint-vector n=55 min=-1.272473808 max=3 sha256=6927ae8767c39af5>
+[step 2026-11-23 20:43:57] global_beam_complete iter=152, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:43:57] global_candidate iter=152, rank=1, parent=1, energy=9.19507793796545, coarse_objective=9.19507755639484, objective=9.19507755639383, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272473808 max=3 sha256=cf82a3be27b60617>, x=<checkpoint-vector n=55 min=-1.272473808 max=3 sha256=6927ae8767c39af5>
+[step 2026-11-23 20:43:57] evaluation iter=152, rank=1, objective=9.19507755639383, lalm_energy=9.19507793796545, l2_norm_h=1.00315959758324e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000355768536583422, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272473808 max=3 sha256=6927ae8767c39af5>
+[step 2026-11-23 20:43:57] adaptive_update iter=152, alpha_used=6.68770416339951, rho_used=4096, next_alpha=6.68770416339951, next_rho=4096, lambda_inf=2.01684787537004, stable_count=0, plateau_count=5, worsen_count=0
+[step 2026-11-23 20:43:57] bounds_shrink iter=152, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:43:57] iteration_summary iter=152, objective=9.19507755639383, l2_norm_h=1.00315959758324e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684787537004, rho=4096, alpha=6.68770416339951, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:57] iteration_result_written iter=152, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:43:57] checkpoint_written next_iteration=153, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:43:57] qhd_stage iter=153, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:43:57] iteration_start iter=153, parents=1, alpha=6.6877041634, rho=4096
+[step 2026-11-23 20:43:57] qhd_start iter=153, parent=1/1, center=<checkpoint-vector n=55 min=-1.272473808 max=3 sha256=6927ae8767c39af5>
+[step 2026-11-23 20:43:59] local_beam_complete iter=153, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:43:59] local_candidate iter=153, parent=1, rank=1, energy=9.19507781173629, x=<checkpoint-vector n=55 min=-1.272473564 max=3 sha256=ef071920eb9a9451>
+[step 2026-11-23 20:43:59] beam_refine_start iter=153, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:02] beam_refined_candidate iter=153, energy_rank=1, parent=1, coarse_objective=9.19507742041121, refined_objective=9.19507742041123, x=<checkpoint-vector n=55 min=-1.272473564 max=3 sha256=480c7d46b92a9504>
+[step 2026-11-23 20:44:02] global_beam_complete iter=153, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:02] global_candidate iter=153, rank=1, parent=1, energy=9.19507781173629, coarse_objective=9.19507742041121, objective=9.19507742041123, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272473564 max=3 sha256=ef071920eb9a9451>, x=<checkpoint-vector n=55 min=-1.272473564 max=3 sha256=480c7d46b92a9504>
+[step 2026-11-23 20:44:02] evaluation iter=153, rank=1, objective=9.19507742041123, lalm_energy=9.19507781173629, l2_norm_h=1.0032314592535e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000355534640997069, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272473564 max=3 sha256=480c7d46b92a9504>
+[step 2026-11-23 20:44:02] adaptive_update iter=153, alpha_used=6.68770416339951, rho_used=4096, next_alpha=6.01893374705956, next_rho=4096, lambda_inf=2.01684793678058, stable_count=0, plateau_count=0, worsen_count=0
+[step 2026-11-23 20:44:02] bounds_shrink iter=153, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:02] iteration_summary iter=153, objective=9.19507742041123, l2_norm_h=1.0032314592535e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684793678058, rho=4096, alpha=6.68770416339951, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:02] iteration_result_written iter=153, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:02] checkpoint_written next_iteration=154, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:02] qhd_stage iter=154, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:02] iteration_start iter=154, parents=1, alpha=6.01893374706, rho=4096
+[step 2026-11-23 20:44:02] qhd_start iter=154, parent=1/1, center=<checkpoint-vector n=55 min=-1.272473564 max=3 sha256=480c7d46b92a9504>
+[step 2026-11-23 20:44:05] local_beam_complete iter=154, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:05] local_candidate iter=154, parent=1, rank=1, energy=9.1950776858447, x=<checkpoint-vector n=55 min=-1.272473322 max=3 sha256=a50db14daf797fdc>
+[step 2026-11-23 20:44:05] beam_refine_start iter=154, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:07] beam_refined_candidate iter=154, energy_rank=1, parent=1, coarse_objective=9.19507729729368, refined_objective=9.1950772972948, x=<checkpoint-vector n=55 min=-1.272473322 max=3 sha256=ab9fcff64e2c7091>
+[step 2026-11-23 20:44:07] global_beam_complete iter=154, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:07] global_candidate iter=154, rank=1, parent=1, energy=9.1950776858447, coarse_objective=9.19507729729368, objective=9.1950772972948, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272473322 max=3 sha256=a50db14daf797fdc>, x=<checkpoint-vector n=55 min=-1.272473322 max=3 sha256=ab9fcff64e2c7091>
+[step 2026-11-23 20:44:07] evaluation iter=154, rank=1, objective=9.1950772972948, lalm_energy=9.1950776858447, l2_norm_h=1.00305432960494e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000354459794707711, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272473322 max=3 sha256=ab9fcff64e2c7091>
+[step 2026-11-23 20:44:07] adaptive_update iter=154, alpha_used=6.01893374705956, rho_used=4096, next_alpha=6.01893374705956, next_rho=4096, lambda_inf=2.01684799090372, stable_count=0, plateau_count=1, worsen_count=0
+[step 2026-11-23 20:44:07] bounds_shrink iter=154, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:07] best_objective_update iter=154, objective=9.1950772972948, l2_norm_h=1.00305432960494e-06, feasible=True, x=<checkpoint-vector n=55 min=-1.272473322 max=3 sha256=ab9fcff64e2c7091>
+========================================================================================================================
+Update time: 2026-11-23 20:44:07
+Iteration: 154
+rho: 4096
+alpha: 6.0189337
+objective_value: 9.19507729729
+lalm_energy: 9.19507768584
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.003054329605e-06
+lambda_inf_norm: 2.016847990904e+00
+lambda_l2_norm: 8.303502730716e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	-0.000000	1.000001	1.703845	0.825082	0.000000	0.000000
+2	0.995741	-0.002169	0.995743	0.000000	0.000000	1.000000	0.400000
+3	0.999274	0.007426	0.999301	3.000000	0.860292	1.500000	0.500000
+4	0.993396	-0.009740	0.993444	0.000000	0.000000	1.000000	0.400000
+5	0.995703	-0.007803	0.995734	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091426	-0.091345	0.135341	-0.148715	0.026676	0.030460	0.000080	-0.013374
+2	1	4	0.338718	-0.338267	0.176815	-0.185379	0.145994	0.148790	0.000451	-0.008564
+3	1	5	1.273701	-1.272473	0.512927	-0.562903	1.885408	1.936048	0.001228	-0.049976
+4	2	3	-0.908655	0.909613	-0.251285	0.224013	0.888797	0.877577	0.000958	-0.027272
+5	3	4	0.590387	-0.589290	0.136279	-0.138687	0.367129	0.366496	0.001097	-0.002408
+6	4	5	-0.072443	0.072473	-0.075935	0.062903	0.011014	0.009209	0.000030	-0.013032
+
+Summary
+Total Pg           : 4.703845
+Total Qg           : 1.685374
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003845
+Total Reactive Loss: -0.114626
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:44:07] iteration_result_written iter=154, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:07] checkpoint_written next_iteration=155, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:07] qhd_stage iter=155, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:07] iteration_start iter=155, parents=1, alpha=6.01893374706, rho=4096
+[step 2026-11-23 20:44:07] qhd_start iter=155, parent=1/1, center=<checkpoint-vector n=55 min=-1.272473322 max=3 sha256=ab9fcff64e2c7091>
+[step 2026-11-23 20:44:10] local_beam_complete iter=155, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:10] local_candidate iter=155, parent=1, rank=1, energy=9.19507756058749, x=<checkpoint-vector n=55 min=-1.272473081 max=3 sha256=ef5845ad84dff60b>
+[step 2026-11-23 20:44:10] beam_refine_start iter=155, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:14] beam_refined_candidate iter=155, energy_rank=1, parent=1, coarse_objective=9.19507717271745, refined_objective=9.19507717271695, x=<checkpoint-vector n=55 min=-1.272473081 max=3 sha256=94589985f923321f>
+[step 2026-11-23 20:44:14] global_beam_complete iter=155, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:14] global_candidate iter=155, rank=1, parent=1, energy=9.19507756058749, coarse_objective=9.19507717271745, objective=9.19507717271695, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272473081 max=3 sha256=ef5845ad84dff60b>, x=<checkpoint-vector n=55 min=-1.272473081 max=3 sha256=94589985f923321f>
+[step 2026-11-23 20:44:14] evaluation iter=155, rank=1, objective=9.19507717271695, lalm_energy=9.19507756058749, l2_norm_h=1.00307843672155e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000353738205402065, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272473081 max=3 sha256=94589985f923321f>
+[step 2026-11-23 20:44:14] adaptive_update iter=155, alpha_used=6.01893374705956, rho_used=4096, next_alpha=6.01893374705956, next_rho=4096, lambda_inf=2.01684804527943, stable_count=0, plateau_count=2, worsen_count=0
+[step 2026-11-23 20:44:14] bounds_shrink iter=155, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:14] iteration_summary iter=155, objective=9.19507717271695, l2_norm_h=1.00307843672155e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684804527943, rho=4096, alpha=6.01893374705956, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:14] iteration_result_written iter=155, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:14] checkpoint_written next_iteration=156, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:14] qhd_stage iter=156, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:14] iteration_start iter=156, parents=1, alpha=6.01893374706, rho=4096
+[step 2026-11-23 20:44:14] qhd_start iter=156, parent=1/1, center=<checkpoint-vector n=55 min=-1.272473081 max=3 sha256=94589985f923321f>
+[step 2026-11-23 20:44:16] local_beam_complete iter=156, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:16] local_candidate iter=156, parent=1, rank=1, energy=9.19507743583811, x=<checkpoint-vector n=55 min=-1.27247284 max=3 sha256=a80141316865d6b3>
+[step 2026-11-23 20:44:16] beam_refine_start iter=156, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:19] beam_refined_candidate iter=156, energy_rank=1, parent=1, coarse_objective=9.19507704417155, refined_objective=9.19507704417457, x=<checkpoint-vector n=55 min=-1.272472839 max=3 sha256=fb54216108271f35>
+[step 2026-11-23 20:44:19] global_beam_complete iter=156, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:19] global_candidate iter=156, rank=1, parent=1, energy=9.19507743583811, coarse_objective=9.19507704417155, objective=9.19507704417457, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.27247284 max=3 sha256=a80141316865d6b3>, x=<checkpoint-vector n=55 min=-1.272472839 max=3 sha256=fb54216108271f35>
+[step 2026-11-23 20:44:19] evaluation iter=156, rank=1, objective=9.19507704417457, lalm_energy=9.19507743583811, l2_norm_h=1.00303322535443e-06, max_abs_h=9.99999999917733e-07, step_norm=0.0003529035665016, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472839 max=3 sha256=fb54216108271f35>
+[step 2026-11-23 20:44:19] adaptive_update iter=156, alpha_used=6.01893374705956, rho_used=4096, next_alpha=6.01893374705956, next_rho=4096, lambda_inf=2.01684810092633, stable_count=0, plateau_count=3, worsen_count=0
+[step 2026-11-23 20:44:19] bounds_shrink iter=156, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:19] best_objective_update iter=156, objective=9.19507704417457, l2_norm_h=1.00303322535443e-06, feasible=True, x=<checkpoint-vector n=55 min=-1.272472839 max=3 sha256=fb54216108271f35>
+========================================================================================================================
+Update time: 2026-11-23 20:44:19
+Iteration: 156
+rho: 4096
+alpha: 6.0189337
+objective_value: 9.19507704417
+lalm_energy: 9.19507743584
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.003033225354e-06
+lambda_inf_norm: 2.016848100926e+00
+lambda_l2_norm: 8.303503202486e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	-0.000000	1.000001	1.703845	0.824737	0.000000	0.000000
+2	0.995746	-0.002169	0.995749	0.000000	0.000000	1.000000	0.400000
+3	0.999281	0.007425	0.999309	3.000000	0.860635	1.500000	0.500000
+4	0.993399	-0.009740	0.993446	0.000000	0.000000	1.000000	0.400000
+5	0.995704	-0.007804	0.995734	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091426	-0.091346	0.135153	-0.148529	0.026625	0.030405	0.000080	-0.013376
+2	1	4	0.338718	-0.338267	0.176729	-0.185294	0.145963	0.148759	0.000451	-0.008565
+3	1	5	1.273701	-1.272473	0.512854	-0.562831	1.885333	1.935966	0.001228	-0.049976
+4	2	3	-0.908654	0.909612	-0.251471	0.224199	0.888889	0.877660	0.000959	-0.027272
+5	3	4	0.590388	-0.589290	0.136436	-0.138843	0.367172	0.366540	0.001098	-0.002407
+6	4	5	-0.072443	0.072473	-0.075863	0.062831	0.011003	0.009200	0.000030	-0.013032
+
+Summary
+Total Pg           : 4.703845
+Total Qg           : 1.685372
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003845
+Total Reactive Loss: -0.114628
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:44:19] iteration_result_written iter=156, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:19] checkpoint_written next_iteration=157, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:19] qhd_stage iter=157, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:19] iteration_start iter=157, parents=1, alpha=6.01893374706, rho=4096
+[step 2026-11-23 20:44:19] qhd_start iter=157, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472839 max=3 sha256=fb54216108271f35>
+[step 2026-11-23 20:44:21] local_beam_complete iter=157, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:21] local_candidate iter=157, parent=1, rank=1, energy=9.19507731163468, x=<checkpoint-vector n=55 min=-1.272472599 max=3 sha256=037d78877029e34a>
+[step 2026-11-23 20:44:21] beam_refine_start iter=157, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:24] beam_refined_candidate iter=157, energy_rank=1, parent=1, coarse_objective=9.19507692104504, refined_objective=9.19507692104489, x=<checkpoint-vector n=55 min=-1.272472599 max=3 sha256=402d0cb6162913c3>
+[step 2026-11-23 20:44:24] global_beam_complete iter=157, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:24] global_candidate iter=157, rank=1, parent=1, energy=9.19507731163468, coarse_objective=9.19507692104504, objective=9.19507692104489, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472599 max=3 sha256=037d78877029e34a>, x=<checkpoint-vector n=55 min=-1.272472599 max=3 sha256=402d0cb6162913c3>
+[step 2026-11-23 20:44:24] evaluation iter=157, rank=1, objective=9.19507692104489, lalm_energy=9.19507731163468, l2_norm_h=1.0030922521373e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000352357900656039, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472599 max=3 sha256=402d0cb6162913c3>
+[step 2026-11-23 20:44:24] adaptive_update iter=157, alpha_used=6.01893374705956, rho_used=4096, next_alpha=6.01893374705956, next_rho=4096, lambda_inf=2.01684815605915, stable_count=0, plateau_count=4, worsen_count=0
+[step 2026-11-23 20:44:24] bounds_shrink iter=157, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:24] iteration_summary iter=157, objective=9.19507692104489, l2_norm_h=1.0030922521373e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684815605915, rho=4096, alpha=6.01893374705956, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:24] iteration_result_written iter=157, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:24] checkpoint_written next_iteration=158, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:24] qhd_stage iter=158, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:24] iteration_start iter=158, parents=1, alpha=6.01893374706, rho=4096
+[step 2026-11-23 20:44:24] qhd_start iter=158, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472599 max=3 sha256=402d0cb6162913c3>
+[step 2026-11-23 20:44:26] local_beam_complete iter=158, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:26] local_candidate iter=158, parent=1, rank=1, energy=9.1950771887433, x=<checkpoint-vector n=55 min=-1.272472376 max=3 sha256=067ea57b3825fe2d>
+[step 2026-11-23 20:44:26] beam_refine_start iter=158, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:29] beam_refined_candidate iter=158, energy_rank=1, parent=1, coarse_objective=9.19507676387554, refined_objective=9.1950767637892, x=<checkpoint-vector n=55 min=-1.272472375 max=3 sha256=9b49f1d93c94146c>
+[step 2026-11-23 20:44:29] global_beam_complete iter=158, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:29] global_candidate iter=158, rank=1, parent=1, energy=9.1950771887433, coarse_objective=9.19507676387554, objective=9.1950767637892, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472376 max=3 sha256=067ea57b3825fe2d>, x=<checkpoint-vector n=55 min=-1.272472375 max=3 sha256=9b49f1d93c94146c>
+[step 2026-11-23 20:44:29] evaluation iter=158, rank=1, objective=9.1950767637892, lalm_energy=9.1950771887433, l2_norm_h=1.00330222736761e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000309925842609911, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472375 max=3 sha256=9b49f1d93c94146c>
+[step 2026-11-23 20:44:29] adaptive_update iter=158, alpha_used=6.01893374705956, rho_used=4096, next_alpha=6.01893374705956, next_rho=4096, lambda_inf=2.01684822165287, stable_count=0, plateau_count=5, worsen_count=0
+[step 2026-11-23 20:44:29] bounds_shrink iter=158, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:29] iteration_summary iter=158, objective=9.1950767637892, l2_norm_h=1.00330222736761e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684822165287, rho=4096, alpha=6.01893374705956, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:29] iteration_result_written iter=158, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:29] checkpoint_written next_iteration=159, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:29] qhd_stage iter=159, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:29] iteration_start iter=159, parents=1, alpha=6.01893374706, rho=4096
+[step 2026-11-23 20:44:29] qhd_start iter=159, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472375 max=3 sha256=9b49f1d93c94146c>
+[step 2026-11-23 20:44:32] local_beam_complete iter=159, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:32] local_candidate iter=159, parent=1, rank=1, energy=9.19507714060029, x=<checkpoint-vector n=55 min=-1.272472247 max=3 sha256=a3b460bdafd41e28>
+[step 2026-11-23 20:44:32] beam_refine_start iter=159, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:34] beam_refined_candidate iter=159, energy_rank=1, parent=1, coarse_objective=9.19507609744192, refined_objective=9.19507609743198, x=<checkpoint-vector n=55 min=-1.272472247 max=3 sha256=6343346c7405eaa9>
+[step 2026-11-23 20:44:34] global_beam_complete iter=159, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:34] global_candidate iter=159, rank=1, parent=1, energy=9.19507714060029, coarse_objective=9.19507609744192, objective=9.19507609743198, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472247 max=3 sha256=a3b460bdafd41e28>, x=<checkpoint-vector n=55 min=-1.272472247 max=3 sha256=6343346c7405eaa9>
+[step 2026-11-23 20:44:34] evaluation iter=159, rank=1, objective=9.19507609743198, lalm_energy=9.19507714060029, l2_norm_h=1.06269238740623e-06, max_abs_h=9.99999999917733e-07, step_norm=2.04652767062162e-06, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472247 max=3 sha256=6343346c7405eaa9>
+[step 2026-11-23 20:44:34] adaptive_update iter=159, alpha_used=6.01893374705956, rho_used=4096, next_alpha=4.81514699764765, next_rho=4096, lambda_inf=2.01684841896807, stable_count=0, plateau_count=0, worsen_count=1
+[step 2026-11-23 20:44:34] bounds_shrink iter=159, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:34] iteration_summary iter=159, objective=9.19507609743198, l2_norm_h=1.06269238740623e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684841896807, rho=4096, alpha=6.01893374705956, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:34] iteration_result_written iter=159, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:34] checkpoint_written next_iteration=160, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:34] qhd_stage iter=160, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:34] iteration_start iter=160, parents=1, alpha=4.81514699765, rho=4096
+[step 2026-11-23 20:44:34] qhd_start iter=160, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472247 max=3 sha256=6343346c7405eaa9>
+[step 2026-11-23 20:44:37] local_beam_complete iter=160, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:37] local_candidate iter=160, parent=1, rank=1, energy=9.19507714060498, x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=21fa047b057b832d>
+[step 2026-11-23 20:44:37] beam_refine_start iter=160, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:39] beam_refined_candidate iter=160, energy_rank=1, parent=1, coarse_objective=9.1950760815281, refined_objective=9.19507608153074, x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=9c21b803b87a30ad>
+[step 2026-11-23 20:44:39] global_beam_complete iter=160, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:39] global_candidate iter=160, rank=1, parent=1, energy=9.19507714060498, coarse_objective=9.1950760815281, objective=9.19507608153074, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=21fa047b057b832d>, x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=9c21b803b87a30ad>
+[step 2026-11-23 20:44:39] evaluation iter=160, rank=1, objective=9.19507608153074, lalm_energy=9.19507714060498, l2_norm_h=1.06630965094231e-06, max_abs_h=9.99999999917733e-07, step_norm=4.96427482389114e-08, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=9c21b803b87a30ad>
+[step 2026-11-23 20:44:39] adaptive_update iter=160, alpha_used=4.81514699764765, rho_used=4096, next_alpha=4.81514699764765, next_rho=4096, lambda_inf=2.01684857988893, stable_count=0, plateau_count=1, worsen_count=0
+[step 2026-11-23 20:44:39] bounds_shrink iter=160, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:39] iteration_summary iter=160, objective=9.19507608153074, l2_norm_h=1.06630965094231e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684857988893, rho=4096, alpha=4.81514699764765, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:39] iteration_result_written iter=160, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:39] checkpoint_written next_iteration=161, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:39] qhd_stage iter=161, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:39] iteration_start iter=161, parents=1, alpha=4.81514699765, rho=4096
+[step 2026-11-23 20:44:39] qhd_start iter=161, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=9c21b803b87a30ad>
+[step 2026-11-23 20:44:42] local_beam_complete iter=161, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:42] local_candidate iter=161, parent=1, rank=1, energy=9.19507714060503, x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=55506b461ce4be9f>
+[step 2026-11-23 20:44:42] beam_refine_start iter=161, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:45] beam_refined_candidate iter=161, energy_rank=1, parent=1, coarse_objective=9.19507607944644, refined_objective=9.19507607955112, x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=8dbf2b7a1b43738a>
+[step 2026-11-23 20:44:45] global_beam_complete iter=161, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:45] global_candidate iter=161, rank=1, parent=1, energy=9.19507714060503, coarse_objective=9.19507607944644, objective=9.19507607955112, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=55506b461ce4be9f>, x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=8dbf2b7a1b43738a>
+[step 2026-11-23 20:44:45] evaluation iter=161, rank=1, objective=9.19507607955112, lalm_energy=9.19507714060503, l2_norm_h=1.06245274219873e-06, max_abs_h=9.99999999917733e-07, step_norm=1.47243953517537e-07, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=8dbf2b7a1b43738a>
+[step 2026-11-23 20:44:45] adaptive_update iter=161, alpha_used=4.81514699764765, rho_used=4096, next_alpha=4.81514699764765, next_rho=4096, lambda_inf=2.01684874322768, stable_count=0, plateau_count=2, worsen_count=0
+[step 2026-11-23 20:44:45] bounds_shrink iter=161, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:45] iteration_summary iter=161, objective=9.19507607955112, l2_norm_h=1.06245274219873e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684874322768, rho=4096, alpha=4.81514699764765, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:45] iteration_result_written iter=161, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:45] checkpoint_written next_iteration=162, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:45] qhd_stage iter=162, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:45] iteration_start iter=162, parents=1, alpha=4.81514699765, rho=4096
+[step 2026-11-23 20:44:45] qhd_start iter=162, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472244 max=3 sha256=8dbf2b7a1b43738a>
+[step 2026-11-23 20:44:48] local_beam_complete iter=162, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:48] local_candidate iter=162, parent=1, rank=1, energy=9.19507714061038, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=b03afd496ec41df2>
+[step 2026-11-23 20:44:48] beam_refine_start iter=162, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:50] beam_refined_candidate iter=162, energy_rank=1, parent=1, coarse_objective=9.19507608632777, refined_objective=9.19507608632003, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=31d9a978373530ae>
+[step 2026-11-23 20:44:50] global_beam_complete iter=162, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:50] global_candidate iter=162, rank=1, parent=1, energy=9.19507714061038, coarse_objective=9.19507608632777, objective=9.19507608632003, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=b03afd496ec41df2>, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=31d9a978373530ae>
+[step 2026-11-23 20:44:50] evaluation iter=162, rank=1, objective=9.19507608632003, lalm_energy=9.19507714061038, l2_norm_h=1.06229207694947e-06, max_abs_h=9.99999999917733e-07, step_norm=6.92266054622537e-09, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=31d9a978373530ae>
+[step 2026-11-23 20:44:50] adaptive_update iter=162, alpha_used=4.81514699764765, rho_used=4096, next_alpha=4.81514699764765, next_rho=4096, lambda_inf=2.01684888818309, stable_count=0, plateau_count=3, worsen_count=0
+[step 2026-11-23 20:44:50] bounds_shrink iter=162, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:50] iteration_summary iter=162, objective=9.19507608632003, l2_norm_h=1.06229207694947e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684888818309, rho=4096, alpha=4.81514699764765, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:50] iteration_result_written iter=162, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:50] checkpoint_written next_iteration=163, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:50] qhd_stage iter=163, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:50] iteration_start iter=163, parents=1, alpha=4.81514699765, rho=4096
+[step 2026-11-23 20:44:50] qhd_start iter=163, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=31d9a978373530ae>
+[step 2026-11-23 20:44:53] local_beam_complete iter=163, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:53] local_candidate iter=163, parent=1, rank=1, energy=9.19507714061571, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=69110475f1185ee5>
+[step 2026-11-23 20:44:53] beam_refine_start iter=163, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:44:55] beam_refined_candidate iter=163, energy_rank=1, parent=1, coarse_objective=9.19507608569199, refined_objective=9.1950760856828, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=a366f19055302324>
+[step 2026-11-23 20:44:55] global_beam_complete iter=163, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:44:55] global_candidate iter=163, rank=1, parent=1, energy=9.19507714061571, coarse_objective=9.19507608569199, objective=9.1950760856828, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=69110475f1185ee5>, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=a366f19055302324>
+[step 2026-11-23 20:44:55] evaluation iter=163, rank=1, objective=9.1950760856828, lalm_energy=9.19507714061571, l2_norm_h=1.06219465608044e-06, max_abs_h=9.99999999917733e-07, step_norm=2.71872780163265e-09, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=a366f19055302324>
+[step 2026-11-23 20:44:55] adaptive_update iter=163, alpha_used=4.81514699764765, rho_used=4096, next_alpha=4.81514699764765, next_rho=4096, lambda_inf=2.01684906912918, stable_count=0, plateau_count=4, worsen_count=0
+[step 2026-11-23 20:44:55] bounds_shrink iter=163, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:44:55] iteration_summary iter=163, objective=9.1950760856828, l2_norm_h=1.06219465608044e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684906912918, rho=4096, alpha=4.81514699764765, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:55] iteration_result_written iter=163, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:44:55] checkpoint_written next_iteration=164, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:44:55] qhd_stage iter=164, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:44:55] iteration_start iter=164, parents=1, alpha=4.81514699765, rho=4096
+[step 2026-11-23 20:44:55] qhd_start iter=164, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=a366f19055302324>
+[step 2026-11-23 20:44:58] local_beam_complete iter=164, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:44:58] local_candidate iter=164, parent=1, rank=1, energy=9.19507714062094, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=019f260526fd96ad>
+[step 2026-11-23 20:44:58] beam_refine_start iter=164, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:45:00] beam_refined_candidate iter=164, energy_rank=1, parent=1, coarse_objective=9.19507608661592, refined_objective=9.1950760865988, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=071724d5fced63b6>
+[step 2026-11-23 20:45:00] global_beam_complete iter=164, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:45:00] global_candidate iter=164, rank=1, parent=1, energy=9.19507714062094, coarse_objective=9.19507608661592, objective=9.1950760865988, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=019f260526fd96ad>, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=071724d5fced63b6>
+[step 2026-11-23 20:45:00] evaluation iter=164, rank=1, objective=9.1950760865988, lalm_energy=9.19507714062094, l2_norm_h=1.06193815562002e-06, max_abs_h=9.99999999917733e-07, step_norm=3.89994430804907e-09, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=071724d5fced63b6>
+[step 2026-11-23 20:45:00] adaptive_update iter=164, alpha_used=4.81514699764765, rho_used=4096, next_alpha=4.81514699764765, next_rho=4096, lambda_inf=2.0168492396748, stable_count=0, plateau_count=5, worsen_count=0
+[step 2026-11-23 20:45:00] bounds_shrink iter=164, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:45:00] iteration_summary iter=164, objective=9.1950760865988, l2_norm_h=1.06193815562002e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.0168492396748, rho=4096, alpha=4.81514699764765, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:01] iteration_result_written iter=164, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:01] checkpoint_written next_iteration=165, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:45:01] qhd_stage iter=165, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:45:01] iteration_start iter=165, parents=1, alpha=4.81514699765, rho=4096
+[step 2026-11-23 20:45:01] qhd_start iter=165, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=071724d5fced63b6>
+[step 2026-11-23 20:45:03] local_beam_complete iter=165, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:45:03] local_candidate iter=165, parent=1, rank=1, energy=9.19507714062482, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=c7d6573ede08e2cd>
+[step 2026-11-23 20:45:03] beam_refine_start iter=165, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:45:06] beam_refined_candidate iter=165, energy_rank=1, parent=1, coarse_objective=9.19507608641966, refined_objective=9.19507608619319, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=df97971dc77e8e0f>
+[step 2026-11-23 20:45:06] global_beam_complete iter=165, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:45:06] global_candidate iter=165, rank=1, parent=1, energy=9.19507714062482, coarse_objective=9.19507608641966, objective=9.19507608619319, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=c7d6573ede08e2cd>, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=df97971dc77e8e0f>
+[step 2026-11-23 20:45:06] evaluation iter=165, rank=1, objective=9.19507608619319, lalm_energy=9.19507714062482, l2_norm_h=1.06161024056582e-06, max_abs_h=9.99999999917733e-07, step_norm=4.33353951323398e-08, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=df97971dc77e8e0f>
+[step 2026-11-23 20:45:06] adaptive_update iter=165, alpha_used=4.81514699764765, rho_used=4096, next_alpha=4.33363229788288, next_rho=4096, lambda_inf=2.01684940331815, stable_count=0, plateau_count=0, worsen_count=0
+[step 2026-11-23 20:45:06] bounds_shrink iter=165, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:45:06] iteration_summary iter=165, objective=9.19507608619319, l2_norm_h=1.06161024056582e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684940331815, rho=4096, alpha=4.81514699764765, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:06] iteration_result_written iter=165, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:06] checkpoint_written next_iteration=166, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:45:06] qhd_stage iter=166, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:45:06] iteration_start iter=166, parents=1, alpha=4.33363229788, rho=4096
+[step 2026-11-23 20:45:06] qhd_start iter=166, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=df97971dc77e8e0f>
+[step 2026-11-23 20:45:08] local_beam_complete iter=166, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:45:08] local_candidate iter=166, parent=1, rank=1, energy=9.19507714063012, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=870b0af124df9377>
+[step 2026-11-23 20:45:08] beam_refine_start iter=166, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:45:11] beam_refined_candidate iter=166, energy_rank=1, parent=1, coarse_objective=9.19507608594569, refined_objective=9.19507608605616, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=dd0264beeb487308>
+[step 2026-11-23 20:45:11] global_beam_complete iter=166, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:45:11] global_candidate iter=166, rank=1, parent=1, energy=9.19507714063012, coarse_objective=9.19507608594569, objective=9.19507608605616, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=870b0af124df9377>, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=dd0264beeb487308>
+[step 2026-11-23 20:45:11] evaluation iter=166, rank=1, objective=9.19507608605616, lalm_energy=9.19507714063012, l2_norm_h=1.06158405691615e-06, max_abs_h=9.99999999917733e-07, step_norm=7.3537445058573e-09, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=dd0264beeb487308>
+[step 2026-11-23 20:45:11] adaptive_update iter=166, alpha_used=4.33363229788288, rho_used=4096, next_alpha=4.33363229788288, next_rho=4096, lambda_inf=2.016849541424, stable_count=0, plateau_count=1, worsen_count=0
+[step 2026-11-23 20:45:11] bounds_shrink iter=166, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:45:11] iteration_summary iter=166, objective=9.19507608605616, l2_norm_h=1.06158405691615e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.016849541424, rho=4096, alpha=4.33363229788288, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:11] iteration_result_written iter=166, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:11] checkpoint_written next_iteration=167, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:45:11] qhd_stage iter=167, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:45:11] iteration_start iter=167, parents=1, alpha=4.33363229788, rho=4096
+[step 2026-11-23 20:45:11] qhd_start iter=167, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472245 max=3 sha256=dd0264beeb487308>
+[step 2026-11-23 20:45:13] local_beam_complete iter=167, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:45:13] local_candidate iter=167, parent=1, rank=1, energy=9.19507714063496, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=f8c552a08085fed1>
+[step 2026-11-23 20:45:13] beam_refine_start iter=167, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:45:16] beam_refined_candidate iter=167, energy_rank=1, parent=1, coarse_objective=9.19507608986443, refined_objective=9.19507608986443, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=7c7a8a74f0c2e717>
+[step 2026-11-23 20:45:16] global_beam_complete iter=167, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:45:16] global_candidate iter=167, rank=1, parent=1, energy=9.19507714063496, coarse_objective=9.19507608986443, objective=9.19507608986443, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=f8c552a08085fed1>, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=7c7a8a74f0c2e717>
+[step 2026-11-23 20:45:16] evaluation iter=167, rank=1, objective=9.19507608986443, lalm_energy=9.19507714063496, l2_norm_h=1.0661529841452e-06, max_abs_h=9.99999999917733e-07, step_norm=1.54170724436429e-07, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=7c7a8a74f0c2e717>
+[step 2026-11-23 20:45:16] adaptive_update iter=167, alpha_used=4.33363229788288, rho_used=4096, next_alpha=4.33363229788288, next_rho=4096, lambda_inf=2.01684968702602, stable_count=0, plateau_count=2, worsen_count=0
+[step 2026-11-23 20:45:16] bounds_shrink iter=167, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:45:17] iteration_summary iter=167, objective=9.19507608986443, l2_norm_h=1.0661529841452e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684968702602, rho=4096, alpha=4.33363229788288, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:17] iteration_result_written iter=167, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:17] checkpoint_written next_iteration=168, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:45:17] qhd_stage iter=168, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:45:17] iteration_start iter=168, parents=1, alpha=4.33363229788, rho=4096
+[step 2026-11-23 20:45:17] qhd_start iter=168, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=7c7a8a74f0c2e717>
+[step 2026-11-23 20:45:19] local_beam_complete iter=168, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:45:19] local_candidate iter=168, parent=1, rank=1, energy=9.19507714063989, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=edec7bc69e130659>
+[step 2026-11-23 20:45:19] beam_refine_start iter=168, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:45:21] beam_refined_candidate iter=168, energy_rank=1, parent=1, coarse_objective=9.19507609097816, refined_objective=9.19507609097816, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=588b78b8de8a37ea>
+[step 2026-11-23 20:45:21] global_beam_complete iter=168, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:45:21] global_candidate iter=168, rank=1, parent=1, energy=9.19507714063989, coarse_objective=9.19507609097816, objective=9.19507609097816, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=edec7bc69e130659>, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=588b78b8de8a37ea>
+[step 2026-11-23 20:45:21] evaluation iter=168, rank=1, objective=9.19507609097816, lalm_energy=9.19507714063989, l2_norm_h=1.06853583665922e-06, max_abs_h=9.99999999917733e-07, step_norm=2.23705955481428e-08, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=588b78b8de8a37ea>
+[step 2026-11-23 20:45:21] adaptive_update iter=168, alpha_used=4.33363229788288, rho_used=4096, next_alpha=4.33363229788288, next_rho=4096, lambda_inf=2.0168498324631, stable_count=0, plateau_count=3, worsen_count=0
+[step 2026-11-23 20:45:21] bounds_shrink iter=168, applied=False, reason=nonlinear residual did not improve enough, shrink_count=138, cumulative_factor=0.0009765625
+[step 2026-11-23 20:45:21] iteration_summary iter=168, objective=9.19507609097816, l2_norm_h=1.06853583665922e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.0168498324631, rho=4096, alpha=4.33363229788288, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:21] iteration_result_written iter=168, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:21] checkpoint_written next_iteration=169, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:45:21] qhd_stage iter=169, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:45:21] iteration_start iter=169, parents=1, alpha=4.33363229788, rho=4096
+[step 2026-11-23 20:45:21] qhd_start iter=169, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=588b78b8de8a37ea>
+[step 2026-11-23 20:45:23] local_beam_complete iter=169, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:45:23] local_candidate iter=169, parent=1, rank=1, energy=9.19507714064483, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=df4240c220212fab>
+[step 2026-11-23 20:45:23] beam_refine_start iter=169, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:45:26] beam_refined_candidate iter=169, energy_rank=1, parent=1, coarse_objective=9.19507609097817, refined_objective=9.19507609161894, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=5eef1def32b50032>
+[step 2026-11-23 20:45:26] global_beam_complete iter=169, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:45:26] global_candidate iter=169, rank=1, parent=1, energy=9.19507714064483, coarse_objective=9.19507609097817, objective=9.19507609161894, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=df4240c220212fab>, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=5eef1def32b50032>
+[step 2026-11-23 20:45:26] evaluation iter=169, rank=1, objective=9.19507609161894, lalm_energy=9.19507714064483, l2_norm_h=1.06121248601935e-06, max_abs_h=9.99999999917733e-07, step_norm=1.76645838750434e-07, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=5eef1def32b50032>
+[step 2026-11-23 20:45:26] adaptive_update iter=169, alpha_used=4.33363229788288, rho_used=4096, next_alpha=4.33363229788288, next_rho=4096, lambda_inf=2.01684997828132, stable_count=1, plateau_count=0, worsen_count=0
+[step 2026-11-23 20:45:26] bounds_shrink iter=169, applied=True, shrink_count=139, factor=0.5, cumulative_factor=0.0009765625, center=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=5eef1def32b50032>
+[step 2026-11-23 20:45:26] iteration_summary iter=169, objective=9.19507609161894, l2_norm_h=1.06121248601935e-06, max_abs_h=9.99999999917733e-07, lambda_inf=2.01684997828132, rho=4096, alpha=4.33363229788288, feasible=True, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:26] iteration_result_written iter=169, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:26] checkpoint_written next_iteration=170, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:45:26] qhd_stage iter=170, stage=low_residual, resolution=25, agents=4096, max_steps=42000
+[step 2026-11-23 20:45:26] iteration_start iter=170, parents=1, alpha=4.33363229788, rho=4096
+[step 2026-11-23 20:45:26] qhd_start iter=170, parent=1/1, center=<checkpoint-vector n=55 min=-1.272472246 max=3 sha256=5eef1def32b50032>
+[step 2026-11-23 20:45:29] local_beam_complete iter=170, parent=1, raw=1, selected=1/1
+[step 2026-11-23 20:45:29] local_candidate iter=170, parent=1, rank=1, energy=9.19507707874463, x=<checkpoint-vector n=55 min=-1.272472147 max=3 sha256=f2618f5907745799>
+[step 2026-11-23 20:45:29] beam_refine_start iter=170, candidates=1, pool=1, method=TNC_orig
+[step 2026-11-23 20:45:31] beam_refined_candidate iter=170, energy_rank=1, parent=1, coarse_objective=9.19507668599207, refined_objective=9.19507668598973, x=<checkpoint-vector n=55 min=-1.272472146 max=3 sha256=284023ddb31c2526>
+[step 2026-11-23 20:45:31] global_beam_complete iter=170, solver_samples=1, candidate_pool=1, selected=1, active=1, evaluation_rank=1, local_counts=[1]
+[step 2026-11-23 20:45:31] global_candidate iter=170, rank=1, parent=1, energy=9.19507707874463, coarse_objective=9.19507668599207, objective=9.19507668598973, refined=True, active_choice=True, evaluation_choice=True, coarse_x=<checkpoint-vector n=55 min=-1.272472147 max=3 sha256=f2618f5907745799>, x=<checkpoint-vector n=55 min=-1.272472146 max=3 sha256=284023ddb31c2526>
+[step 2026-11-23 20:45:31] evaluation iter=170, rank=1, objective=9.19507668598973, lalm_energy=9.19507707874463, l2_norm_h=1.00097230766606e-06, max_abs_h=9.99999999917733e-07, step_norm=0.000350988829527249, feasible=True, active_candidates=1, x=<checkpoint-vector n=55 min=-1.272472146 max=3 sha256=284023ddb31c2526>
+[step 2026-11-23 20:45:31] adaptive_update iter=170, alpha_used=4.33363229788288, rho_used=4096, next_alpha=4.33363229788288, next_rho=4096, lambda_inf=2.01685001846268, stable_count=2, plateau_count=0, worsen_count=0
+[step 2026-11-23 20:45:31] bounds_shrink iter=170, applied=True, shrink_count=140, factor=0.5, cumulative_factor=0.0009765625, center=<checkpoint-vector n=55 min=-1.272472146 max=3 sha256=284023ddb31c2526>
+[step 2026-11-23 20:45:31] best_objective_update iter=170, objective=9.19507668598973, l2_norm_h=1.00097230766606e-06, feasible=True, x=<checkpoint-vector n=55 min=-1.272472146 max=3 sha256=284023ddb31c2526>
+========================================================================================================================
+Update time: 2026-11-23 20:45:31
+Iteration: 170
+rho: 4096
+alpha: 4.3336323
+objective_value: 9.19507668599
+lalm_energy: 9.19507707874
+feasible: True
+note: refined_objective_best_from_top_1_active_beam_candidates
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.000972307666e-06
+lambda_inf_norm: 2.016850018463e+00
+lambda_l2_norm: 8.303510493486e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	0.000000	1.000001	1.703845	0.824241	0.000000	0.000000
+2	0.995754	-0.002170	0.995756	0.000000	0.000000	1.000000	0.400000
+3	0.999291	0.007424	0.999319	3.000000	0.861128	1.500000	0.500000
+4	0.993402	-0.009740	0.993450	0.000000	0.000000	1.000000	0.400000
+5	0.995704	-0.007804	0.995735	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091427	-0.091347	0.134885	-0.148263	0.026553	0.030326	0.000080	-0.013378
+2	1	4	0.338718	-0.338267	0.176606	-0.185172	0.145920	0.148714	0.000451	-0.008566
+3	1	5	1.273700	-1.272472	0.512751	-0.562728	1.885224	1.935848	0.001228	-0.049977
+4	2	3	-0.908653	0.909612	-0.251737	0.224466	0.889022	0.877778	0.000959	-0.027271
+5	3	4	0.590388	-0.589291	0.136662	-0.139067	0.367235	0.366603	0.001098	-0.002405
+6	4	5	-0.072442	0.072472	-0.075761	0.062728	0.010988	0.009187	0.000030	-0.013033
+
+Summary
+Total Pg           : 4.703845
+Total Qg           : 1.685369
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003845
+Total Reactive Loss: -0.114631
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:45:31] iteration_result_written iter=170, note=refined_objective_best_from_top_1_active_beam_candidates
+[step 2026-11-23 20:45:31] checkpoint_written next_iteration=171, path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/polish.pkl
+[step 2026-11-23 20:45:31] run_end converged=False, runtime_timeout=False, completed_iterations=171, final_alpha=4.33363229788288, final_rho=4096
+========================================================================================================================
+Update time: 2026-11-23 20:45:31
+Iteration: 170
+rho: 4096
+alpha: 4.3336323
+objective_value: 9.19507668599
+feasible: True
+note: best_iteration_by_objective
+max_abs_h: 9.999999999177e-07
+l2_norm_h: 1.000972307666e-06
+lambda_inf_norm: 2.016850018463e+00
+lambda_l2_norm: 8.303510493486e+00
+------------------------------------------------------------------------------------------------------------------------
+Bus Results
+BusID	V_R		V_I		Vmag		Pg		Qg		Pl		Ql
+1	1.000001	0.000000	1.000001	1.703845	0.824241	0.000000	0.000000
+2	0.995754	-0.002170	0.995756	0.000000	0.000000	1.000000	0.400000
+3	0.999291	0.007424	0.999319	3.000000	0.861128	1.500000	0.500000
+4	0.993402	-0.009740	0.993450	0.000000	0.000000	1.000000	0.400000
+5	0.995704	-0.007804	0.995735	0.000000	0.000000	1.200000	0.500000
+
+Branch Results
+LineID	From	To	Pik		Pki		Qik		Qki		Sik_sq		Ski_sq		LossP		LossQ
+1	1	2	0.091427	-0.091347	0.134885	-0.148263	0.026553	0.030326	0.000080	-0.013378
+2	1	4	0.338718	-0.338267	0.176606	-0.185172	0.145920	0.148714	0.000451	-0.008566
+3	1	5	1.273700	-1.272472	0.512751	-0.562728	1.885224	1.935848	0.001228	-0.049977
+4	2	3	-0.908653	0.909612	-0.251737	0.224466	0.889022	0.877778	0.000959	-0.027271
+5	3	4	0.590388	-0.589291	0.136662	-0.139067	0.367235	0.366603	0.001098	-0.002405
+6	4	5	-0.072442	0.072472	-0.075761	0.062728	0.010988	0.009187	0.000030	-0.013033
+
+Summary
+Total Pg           : 4.703845
+Total Qg           : 1.685369
+Total Load P       : 4.700000
+Total Load Q       : 1.800000
+Total Active Loss  : 0.003845
+Total Reactive Loss: -0.114631
+Total Load Supplied: 99.999999%
+
+[step 2026-11-23 20:45:31] best_result_written iter=170, objective=9.19507668598973, l2_norm_h=1.00097230766606e-06, feasible=True
+[step 2026-11-23 20:45:32] objective_plot_written path=/direct/sdcc+u/zzhao3/Projects/Python_Script/OPF_exactqp_20261123_kkt1e7/results/ablation_exactqp/runs/5bus/exact_on/init_0/attempt_0/polish/Buses-5_11-23-2026_20-42-50-Obj.png

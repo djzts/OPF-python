@@ -1,0 +1,66 @@
+\section{IBM Hardware Results}
+
+\begin{frame}{Reduced circuits sample low-energy candidates}
+\small
+\textbf{\color{BNLTeal}The quantum register encodes voltage only.}
+The two-bus circuit encodes 16 grid points on four qubits. The three-bus circuit encodes 256 points on eight qubits. Classical optimization supplies the remaining variables at each grid point.
+\medskip
+
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\linewidth}{@{}lYrrr@{}}
+\toprule
+\textbf{Case} & \textbf{Hit definition} & \textbf{QHD} & \textbf{Uniform} & \textbf{Potential off}\\
+\midrule
+Two buses & Unique grid minimum & \keyresult{24.32\%} & 5.66\% & 5.86\%\\
+Three buses & One of the 26 lowest-energy grid points & \keyresult{50.00\%} & 11.33\% & 11.91\%\\
+\bottomrule
+\end{tabularx}
+\medskip
+
+QHD produced about \keyresult{4.2 times} as many hits as the stronger control in each case.
+\contextnote{Each circuit used 1,024 shots. Circuit depths differ. An ideal-simulation screen selected the three-bus grid. The hit rates apply to these two fixed subproblems.}
+\end{frame}
+
+\begin{frame}{Both refined hardware runs meet tolerance}
+\begin{columns}[T,onlytextwidth]
+\column{.72\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{assets/ibm_reduced_trajectories.pdf}
+\column{.255\textwidth}
+\footnotesize
+\textbf{\color{BNLTeal}Reading Figure 4}\par
+Left: equality residual.\par
+Right: absolute cost gap.
+
+\smallskip
+Blue: IBM coarse only.\par
+Orange: local coarse only.\par
+Green: IBM and local with TNC. The accepted iterates coincide in each case.
+
+\smallskip
+Diamonds mark the best coarse IBM checkpoints. Dots mark \(10^{-5}\) residual and \(0.001\%\) cost tolerances.
+\end{columns}
+\contextnote{Upper-left dashed line marks \(10^{-3}\). The two-bus IBM coarse run is shown to round 11. Round 25 follows.}
+\end{frame}
+
+\begin{frame}{The coarse runs stop above the residual target}
+\small
+\renewcommand{\arraystretch}{1.44}
+\begin{tabularx}{\linewidth}{@{}lYYrr@{}}
+\toprule
+\textbf{Case} & \textbf{Coarse best \(r_2\)} & \textbf{Coarse final \(r_2\)} & \textbf{TNC final \(r_2\)} & \textbf{TNC cost gap}\\
+\midrule
+Two buses & \(6.92\times10^{-4}\) (round 11) & \(8.07\times10^{-3}\) (round 25) & \(1.50\times10^{-6}\) & 0.000310\%\\
+Three buses & \(1.83\times10^{-5}\) (round 44) & \(3.02\times10^{-5}\) (round 50) & \(2.13\times10^{-7}\) & 0.000164\%\\
+\bottomrule
+\end{tabularx}
+\medskip
+
+\begin{itemize}
+\item \textbf{Two buses.} QHD with TNC passed at round 10. The two control samplers with TNC also passed in 10 rounds.
+\item \textbf{Three buses.} QHD with TNC passed at round 14. At round 50 of the coarse run, the smallest residual among all 257 candidates was \(2.52\times10^{-5}\). More shots on that fixed grid could not meet the target.
+\end{itemize}
+\contextnote{The joint target was \(r_2<10^{-5}\), absolute cost gap \(\leq0.001\%\), and bound violation \(<10^{-8}\). Each cost gap uses the numerical reference for that case.}
+\end{frame}
+
+

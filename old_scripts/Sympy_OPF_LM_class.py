@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: SympyACOPFModel, PrintQHDACOPFResults, __init__, _build_index_sets, _build_network_matrices.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import sympy as sp
 import numpy as np
 
@@ -770,6 +773,7 @@ class SympyACOPFModel:
         lambda_new  : 1D array, 更新后的 λ^{k+1} (扁平形式)
         h_x         : 1D array, 当前约束残差 h(x^{k+1})
         """
+        # HANDOVER-CORE: Update multipliers using original nonlinear h(x) at the accepted point, not the linearized residual. Alpha and rho may be configured separately.
         x_vec = np.asarray(x, dtype=float)
 
         # 当前 λ（扁平）和约束残差

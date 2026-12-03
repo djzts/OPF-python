@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: User API: construct QHD objects, configure backends, optimize, and select continuous refinement.
+# Reading entry points: canonical_acopf_refine_method, QHD, __init__, generate_affined_func, SymPy.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import time
 import warnings
 from typing import List, Tuple, Union, Optional, Callable

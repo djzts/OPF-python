@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Rectangular-coordinate ACOPF model: variables, bounds, generation cost, nonlinear residuals, Jacobian, and LALM subproblems.
+# Reading entry points: ensure_1d_decision_vector, extract_qhd_solution_vector, SympyACOPFModel, _build_qhd_acopf_log_filename, _open_file_in_vscode.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import sympy as sp
 import numpy as np
 import gurobipy as gp
@@ -37,6 +40,7 @@ def extract_qhd_solution_vector(response, prefer_refined=True, expected_len=None
     If refined minimization is unavailable (for example when refine=False),
     fall back to the coarse minimizer automatically.
     """
+    # HANDOVER-CORE: With refine=False, refined fields may be empty. Fall back according to the explicit field priority and check vector dimension before model evaluation.
     candidate_names = ["refined_minimizer", "minimizer"] if prefer_refined else ["minimizer", "refined_minimizer"]
 
     for attr in candidate_names:
@@ -442,6 +446,7 @@ class SympyACOPFModel:
         where g_ij is zero in the Pyomo notebook and b_ij stores the line
         charging susceptance attached to the (i, j) branch.
         """
+        # HANDOVER-CORE: This defines the existing branch model. Per-end versus total charging changes h and reference solutions; these comments do not change that convention.
         i, j = self.arc_collection[arc_idx]
         Gij = self.G_mat[i, j]
         Bij = self.B_mat[i, j]
@@ -823,6 +828,7 @@ class SympyACOPFModel:
           c_{ij}^S (∀ lines),
           c^{ref} ].
         """
+        # HANDOVER-CORE: Symbolic constraints must match build_h_func ordering. Multiplier entries, Jacobian rows, and logged metrics depend on this order.
         nb = self.n_buses
         na = self.n_arcs
         ng = self.n_gens
@@ -949,6 +955,7 @@ class SympyACOPFModel:
 
         这里 J(x^k) 用 SymPy 的解析求导得到，而不是数值差分。
         """
+        # HANDOVER-CORE: Linearize h before squaring to obtain a quadratic surrogate. Squaring original h(x) instead creates full nonlinear ALM. Retain variable_list ordering.
         x_syms = self.variable_list
         nvar = len(x_syms)
 
@@ -1218,6 +1225,7 @@ class SympyACOPFModel:
         lambda_new  : 1D array, 更新后的 λ^{k+1} (扁平形式)
         h_x         : 1D array, 当前约束残差 h(x^{k+1})
         """
+        # HANDOVER-CORE: Update multipliers using original nonlinear h(x) at the accepted point, not the linearized residual. Alpha and rho may be configured separately.
         x_vec = np.asarray(x, dtype=float)
 
         # 当前 λ（扁平）和约束残差

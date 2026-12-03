@@ -1,5 +1,8 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: log_step, load_matpower_json, ObjectiveFunction, MinGen_P, MaxGen_P.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 
 TOTAL_STEPS = 15
 

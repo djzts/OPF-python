@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Local classical simulated-bifurcation backend: Ising compilation, symmetric coupling matrices, torch/SB execution, and bit samples.
+# Reading entry points: _sb_minimize_worker, SimulatedBifurcationBackend, __init__, _compile_to_ising, _calc_penalty_coefficient_modified.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 # qhdopt/backend/sb_backend.py
 from __future__ import annotations
 
@@ -219,6 +222,7 @@ class SimulatedBifurcationBackend(Backend):
           J_dense: NxN symmetric, zero diagonal
           h_vec:   length N
         """
+        # HANDOVER-CORE: Symmetric storage duplicates each coupling. The matrix subsequently passed to SB needs a factor of 0.5 to preserve the original Ising energy.
         h = np.asarray(self.h, dtype=float)
         n = len(h)
 

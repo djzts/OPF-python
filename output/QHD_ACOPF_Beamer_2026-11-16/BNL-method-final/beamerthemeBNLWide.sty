@@ -1,0 +1,148 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeBNLWide}[2026/03/12 BNL widescreen-inspired beamer theme]
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{iftex}
+\mode<presentation>
+\ifPDFTeX
+  \RequirePackage[scaled=0.95]{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+\else
+  \RequirePackage{fontspec}
+  \setsansfont{Arial}
+  \renewcommand{\familydefault}{\sfdefault}
+\fi
+\definecolor{BNLTeal}{HTML}{105C78}
+\definecolor{BNLCyan}{HTML}{00ADDC}
+\definecolor{BNLLime}{HTML}{B2D33B}
+\definecolor{BNLRule}{HTML}{8EB9CB}
+\definecolor{BNLDark}{HTML}{111111}
+\definecolor{BNLOrange}{HTML}{F68B1F}
+\definecolor{BNLLight}{HTML}{EEF3F6}
+\def\BNL@normaloverlay{assets/normal-overlay.png}
+\def\BNL@blankoverlay{assets/blank-overlay.png}
+\def\BNL@titlestandard{assets/title-standard-bg.png}
+\def\BNL@titleprint{assets/title-print-bg.png}
+\def\BNL@sectionstandard{assets/section-standard-bg.png}
+\def\BNL@sectionprint{assets/section-print-bg.png}
+\def\BNL@socialwhite{assets/social-white.png}
+\def\BNL@socialdark{assets/social-dark.png}
+\newcommand{\BNLWideDepartment}[1]{\def\BNL@department{#1}}
+\newcommand{\BNL@department}{}
+\newcommand{\BNLWideUnit}[1]{\def\BNL@unit{#1}}
+\newcommand{\BNL@unit}{}
+\setbeamersize{text margin left=0.6cm,text margin right=0.6cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=BNLDark,bg=white}
+\setbeamercolor{frametitle}{fg=BNLDark,bg=white}
+\setbeamercolor{structure}{fg=BNLTeal}
+\setbeamercolor{block title}{fg=white,bg=BNLTeal}
+\setbeamercolor{block body}{fg=BNLDark,bg=BNLLight}
+\setbeamercolor{block title alerted}{fg=white,bg=BNLOrange}
+\setbeamercolor{block body alerted}{fg=BNLDark,bg=BNLOrange!12}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{section title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{footline}{size=\tiny}
+\defbeamertemplate*{background canvas}{BNLWideNormal}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[white] (current page.south west) rectangle (current page.north east);
+    \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{\BNL@normaloverlay}};
+  \end{tikzpicture}%
+}
+\defbeamertemplate*{background canvas}{BNLWideBlank}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[white] (current page.south west) rectangle (current page.north east);
+    \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{\BNL@blankoverlay}};
+  \end{tikzpicture}%
+}
+\setbeamertemplate{background canvas}[BNLWideNormal]
+\newcommand{\BNLWideNormalBackground}{\setbeamertemplate{background canvas}[BNLWideNormal]}
+\newcommand{\BNLWideNoLogoBackground}{\setbeamertemplate{background canvas}[BNLWideBlank]}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.28cm}
+  \begin{beamercolorbox}[wd=\dimexpr\paperwidth-1.45cm\relax,leftskip=0.03cm,sep=0pt]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+    \ifx\insertframesubtitle\@empty\else\\[-0.12ex]{\normalsize\color{BNLTeal!85!black}\insertframesubtitle}\fi
+  \end{beamercolorbox}
+  \vspace*{0.16cm}}
+\setbeamertemplate{footline}{%
+  \ifnum\value{framenumber}>0
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=south east,font=\usebeamerfont{footline}\color{black!70}] at ([xshift=-0.20cm,yshift=0.20cm]current page.south east) {\insertframenumber};
+    \end{tikzpicture}%
+  \fi}
+\defbeamertemplate*{title page}{BNLWideStandard}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{\BNL@titlestandard}};
+    \node[anchor=south east,inner sep=0] at ([xshift=-0.92cm,yshift=0.67cm]current page.south east) {\includegraphics[width=4.4cm]{\BNL@socialwhite}};
+  \end{tikzpicture}%
+  \vspace*{-1.75cm}
+  \hspace*{0.95cm}\begin{minipage}[t]{0.55\paperwidth}\raggedright
+    {\usebeamerfont{title}\color{white}\inserttitle\par}
+    \vspace{1.0cm}
+    {\normalsize\color{white!92}\insertauthor\par}
+    \ifx\BNL@department\@empty\else\vspace{0.1cm}{\small\color{white!92}\BNL@department\par}\fi
+    \ifx\BNL@unit\@empty\else\vspace{0.04cm}{\small\color{white!92}\BNL@unit\par}\fi
+    \vspace{0.55cm}
+    {\scriptsize\color{white!88}\insertdate\par}
+  \end{minipage}}
+\setbeamertemplate{title page}[BNLWideStandard]
+% Robust full-frame title for newer Beamer releases: keep the image on the
+% background canvas so it cannot be clipped by the title-page content box.
+\newcommand{\BNLWideTitleFrame}{%
+  {\usebackgroundtemplate{\includegraphics[width=\paperwidth,height=\paperheight]{\BNL@titlestandard}}%
+  \begin{frame}[plain]
+    \vspace*{0.85cm}
+    \hspace*{0.95cm}\begin{minipage}[t]{0.55\paperwidth}\raggedright
+      {\usebeamerfont{title}\color{white}\inserttitle\par}
+      \vspace{0.85cm}
+      {\normalsize\color{white!92}\insertauthor\par}
+      \ifx\BNL@department\@empty\else\vspace{0.1cm}{\small\color{white!92}\BNL@department\par}\fi
+      \ifx\BNL@unit\@empty\else\vspace{0.04cm}{\small\color{white!92}\BNL@unit\par}\fi
+      \vspace{0.50cm}
+      {\scriptsize\color{white!88}\insertdate\par}
+    \end{minipage}
+  \end{frame}}}
+\newcommand{\BNLWidePrintTitleFrame}{%
+  {\begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{\BNL@titleprint}};
+      \node[anchor=south east,inner sep=0] at ([xshift=-0.92cm,yshift=0.37cm]current page.south east) {\includegraphics[width=4.4cm]{\BNL@socialdark}};
+    \end{tikzpicture}%
+    \vspace*{-3.95cm}
+    \hspace*{1.15cm}\begin{minipage}[t]{0.62\paperwidth}\raggedright
+      {\usebeamerfont{title}\color{black}\inserttitle\par}
+      \vspace{1.0cm}
+      {\normalsize\color{black!85}\insertauthor\par}
+      \ifx\BNL@department\@empty\else\vspace{0.1cm}{\small\color{black!75}\BNL@department\par}\fi
+      \ifx\BNL@unit\@empty\else\vspace{0.04cm}{\small\color{black!75}\BNL@unit\par}\fi
+      \vspace{0.75cm}
+      {\scriptsize\color{black!70}\insertdate\par}
+    \end{minipage}
+  \end{frame}}}
+\newcommand{\BNLWideSectionPage}{%
+  {\usebackgroundtemplate{\includegraphics[width=\paperwidth,height=\paperheight]{\BNL@sectionstandard}}%
+  \begin{frame}[plain,noframenumbering]
+    \vspace*{0.80cm}
+    \hspace*{0.95cm}\begin{minipage}[t]{0.75\paperwidth}\raggedright
+      {\usebeamerfont{section title}\color{white}\insertsectionhead\par}
+      \ifx\insertsubsectionhead\@empty\else\vspace{0.8cm}{\large\color{white!92}\insertsubsectionhead\par}\fi
+    \end{minipage}
+  \end{frame}}}
+\newcommand{\BNLWidePrintSectionPage}{%
+  {\begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{\BNL@normaloverlay}};
+    \end{tikzpicture}%
+    \vspace*{2.5cm}
+    \hspace*{1.15cm}\begin{minipage}[t]{0.7\paperwidth}\raggedright
+      {\usebeamerfont{section title}\color{black}\insertsectionhead\par}
+      \ifx\insertsubsectionhead\@empty\else\vspace{0.75cm}{\large\color{black!78}\insertsubsectionhead\par}\fi
+    \end{minipage}
+  \end{frame}}}
+\AtBeginSection[]{\BNLWideSectionPage}
+\setbeamertemplate{itemize item}{\color{BNLTeal}\raise0.15ex\hbox{\scriptsize$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\color{BNLCyan}\raise0.15ex\hbox{\tiny$\bullet$}}
+\mode<all>

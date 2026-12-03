@@ -1,3 +1,7 @@
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: parse_args, enable_verbose_qaoa, main, ibmq_setup_verbose.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 """2-bus QHD-QAOA experiment runner.
 
 Runs Sympy_OPF_LALM_mu_final_2bus_muti_state_beam.py's beam-search linear ALM

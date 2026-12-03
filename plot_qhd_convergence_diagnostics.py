@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Visualization script reading saved numerical results or logs and plotting convergence/comparisons.
+# Reading entry points: OPFCase, load_case, parse_float_after_colon, parse_log, record_to_decision_vector.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 
 """
 Build convergence diagnostics for OPF/QHD/Simbi ALM logs.

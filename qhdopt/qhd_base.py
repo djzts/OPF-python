@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: QHD orchestration: symbolic decomposition, backend setup, compilation, sampling, and response assembly.
+# Reading entry points: QHD_Base, __init__, dwave_setup, ionq_setup, qutip_setup.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import time
 from typing import List, Dict, Union, Optional
 

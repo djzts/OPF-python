@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: tex, esc.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import ast,re,shutil
 from pathlib import Path
 root=Path(__file__).parent

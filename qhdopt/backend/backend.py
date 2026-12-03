@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Solver backend connecting the common QHD interface to a specific sampler or simulator.
+# Reading entry points: Backend, __init__, S_x, unary_penalty, H_pen.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 from abc import ABC, abstractmethod
 from typing import List, Callable, Tuple
 

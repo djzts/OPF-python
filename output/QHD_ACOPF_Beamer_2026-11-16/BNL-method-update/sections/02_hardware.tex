@@ -1,0 +1,179 @@
+\section{IBM Hardware Results}
+
+\begin{frame}{The hardware path reduces the search dimension}
+\centering
+\begin{tikzpicture}[
+  step/.style={draw=BNLRule,fill=BNLLight,align=center,text width=3.13cm,minimum height=1.33cm,inner sep=4pt,font=\small},
+  arrow/.style={-{Latex[length=2mm]},semithick,BNLTeal}
+]
+\node[anchor=west,font=\small\bfseries,text=BNLTeal] at (-1.65,1.84) {Original classical implementation};
+\node[step] (a) at (0,.78) {Quadratic model\\in all variables};
+\node[step] (b) at (4.02,.78) {Unary-encode each\\model coordinate};
+\node[step] (c) at (8.04,.78) {SB proposes\\a full point};
+\draw[arrow] (a)--(b);
+\draw[arrow] (b)--(c);
+\node[anchor=west,font=\small\bfseries,text=BNLTeal] at (-1.65,-.36) {Reduced IBM implementation};
+\node[step] (d) at (0,-1.41) {Grid only free\\voltage components \(v\)};
+\node[step] (e) at (4.02,-1.41) {At each \(v\), minimize\\over other variables \(z\)};
+\node[step] (f) at (8.04,-1.41) {QHD samples the voltage index\\of a reconstructed point};
+\draw[arrow] (d)--(e);
+\draw[arrow] (e)--(f);
+\end{tikzpicture}
+
+\smallskip
+\begin{minipage}{.95\linewidth}
+\small
+The circuit uses the profiled energy \(F_k(v)=\min_{z:\,(v,z)\in\mathcal X}q_k(v,z)\).
+Here \(q_k\) is the current quadratic subproblem, and \(\mathcal X\) gives the variable bounds.
+Both paths check the original nonlinear equations on the full point.
+\end{minipage}
+\end{frame}
+
+\begin{frame}{Two bits encode one four-point voltage coordinate}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.485\textwidth}
+\textbf{\color{BNLTeal}One-coordinate example}\par\smallskip
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}rcc@{}}
+\toprule
+\textbf{Level index} & \textbf{Ordered unary} & \textbf{Binary}\\
+\midrule
+0 & \texttt{000} & \texttt{00}\\
+1 & \texttt{001} & \texttt{01}\\
+2 & \texttt{011} & \texttt{10}\\
+3 & \texttt{111} & \texttt{11}\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Unary counts ones in an ordered string. Binary stores the index directly. All four two-bit strings map to grid points.
+
+\column{.48\textwidth}
+\textbf{\color{BNLTeal}Registers on IBM hardware}\par\smallskip
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Case} & \textbf{Axes} & \textbf{Grid} & \textbf{Qubits}\\
+\midrule
+Two buses & 2 & \(4^2=16\) & 4\\
+Three buses & 4 & \(4^4=256\) & 8\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Each nonreference bus contributes its real and imaginary voltage coordinates. Each gets two qubits. A measured bit string selects one joint voltage point.
+\end{columns}
+\smallskip
+\contextnote{The unary column illustrates four levels. The classical runs use their configured resolution. The hardware path still evaluates the full voltage grid classically before sampling.}
+\end{frame}
+
+
+
+\begin{frame}{What changes across the three sampling circuits?}
+\centering
+\begin{tikzpicture}[
+  state/.style={draw=BNLRule,fill=BNLLight,align=center,text width=2.43cm,minimum height=.86cm,inner sep=3pt,font=\footnotesize},
+  active/.style={state,fill=BNLTeal,text=white,draw=BNLTeal},
+  inactive/.style={state,fill=white,draw=BNLRule,densely dashed,text=black!65},
+  arrow/.style={-{Latex[length=1.65mm]},semithick,BNLTeal},
+  rowlabel/.style={anchor=east,font=\small\bfseries,text=BNLTeal}
+]
+\node[rowlabel] at (-1.53,0) {QHD};
+\node[state] (q0) at (0,0) {QHD initial state};
+\node[active] (q1) at (3.21,0) {Kinetic + potential\\evolution};
+\node[state] (q2) at (6.43,0) {Measure\\grid index};
+\draw[arrow] (q0)--(q1);
+\draw[arrow] (q1)--(q2);
+
+\node[rowlabel] at (-1.53,-1.17) {Uniform};
+\node[state] (u0) at (0,-1.17) {Equal superposition\\Hadamard on each qubit};
+\node[inactive] (u1) at (3.21,-1.17) {No evolution};
+\node[state] (u2) at (6.43,-1.17) {Measure\\grid index};
+\draw[arrow] (u0)--(u1);
+\draw[arrow] (u1)--(u2);
+
+\node[rowlabel] at (-1.53,-2.34) {Potential off};
+\node[state] (p0) at (0,-2.34) {Same QHD initial state};
+\node[state] (p1) at (3.21,-2.34) {Kinetic evolution only\\Potential set to zero};
+\node[state] (p2) at (6.43,-2.34) {Measure\\grid index};
+\draw[arrow] (p0)--(p1);
+\draw[arrow] (p1)--(p2);
+\end{tikzpicture}
+
+\smallskip
+\begin{minipage}{.96\linewidth}
+\footnotesize
+\textbf{Kinetic term:} mixes probability amplitudes between voltage levels.
+\quad
+\textbf{Potential term:} adds phases based on the grid energy \(F_k(v)\).
+\par\smallskip
+Uniform gives equal ideal probabilities. Potential off retains the QHD state preparation and kinetic dynamics, so its probabilities can differ from uniform.
+\end{minipage}
+\end{frame}
+
+
+
+\begin{frame}{Reduced circuits sample low-energy candidates}
+\small
+All three circuits are measured on the same voltage grid. The table reports the fraction of shots in the low-energy set for each test case.
+\medskip
+
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\linewidth}{@{}lYrrr@{}}
+\toprule
+\textbf{Case} & \textbf{Hit definition} & \textbf{QHD} & \textbf{Uniform} & \textbf{Potential off}\\
+\midrule
+Two buses & Unique grid minimum & \keyresult{24.32\%} & 5.66\% & 5.86\%\\
+Three buses & One of the 26 lowest-energy grid points & \keyresult{50.00\%} & 11.33\% & 11.91\%\\
+\bottomrule
+\end{tabularx}
+\medskip
+
+QHD produced about \keyresult{4.2 times} as many hits as the stronger control in each case.
+\contextnote{Each circuit used 1,024 shots. Circuit depths differ. An ideal-simulation screen selected the three-bus grid. The hit rates apply to these two fixed subproblems.}
+\end{frame}
+
+\begin{frame}{Both refined hardware runs meet tolerance}
+\begin{columns}[T,onlytextwidth]
+\column{.72\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{assets/ibm_reduced_trajectories.pdf}
+\column{.255\textwidth}
+\footnotesize
+\textbf{\color{BNLTeal}Reading Figure 4}\par
+Left: equality residual.\par
+Right: absolute cost gap.
+
+\smallskip
+Blue: IBM coarse only.\par
+Orange: local coarse only.\par
+Green: IBM and local with TNC. The accepted iterates coincide in each case.
+
+\smallskip
+Diamonds mark the best coarse IBM checkpoints. Dots mark \(10^{-5}\) residual and \(0.001\%\) cost tolerances.
+\end{columns}
+\contextnote{Upper-left dashed line marks \(10^{-3}\). The two-bus IBM coarse run is shown to round 11. Round 25 follows.}
+\end{frame}
+
+\begin{frame}{The coarse runs stop above the residual target}
+\small
+\renewcommand{\arraystretch}{1.44}
+\begin{tabularx}{\linewidth}{@{}lYYrr@{}}
+\toprule
+\textbf{Case} & \textbf{Coarse best \(r_2\)} & \textbf{Coarse final \(r_2\)} & \textbf{TNC final \(r_2\)} & \textbf{TNC cost gap}\\
+\midrule
+Two buses & \(6.92\times10^{-4}\) (round 11) & \(8.07\times10^{-3}\) (round 25) & \(1.50\times10^{-6}\) & 0.000310\%\\
+Three buses & \(1.83\times10^{-5}\) (round 44) & \(3.02\times10^{-5}\) (round 50) & \(2.13\times10^{-7}\) & 0.000164\%\\
+\bottomrule
+\end{tabularx}
+\medskip
+
+\begin{itemize}
+\item \textbf{Two buses.} QHD with TNC passed at round 10. The two control samplers with TNC also passed in 10 rounds.
+\item \textbf{Three buses.} QHD with TNC passed at round 14. At round 50 of the coarse run, the smallest residual among all 257 candidates was \(2.52\times10^{-5}\). More shots on that fixed grid could not meet the target.
+\end{itemize}
+\contextnote{The joint target was \(r_2<10^{-5}\), absolute cost gap \(\leq0.001\%\), and bound violation \(<10^{-8}\). Each cost gap uses the numerical reference for that case.}
+\end{frame}
+
+

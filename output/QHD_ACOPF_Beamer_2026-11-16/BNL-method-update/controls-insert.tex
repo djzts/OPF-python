@@ -1,0 +1,43 @@
+\begin{frame}{What changes across the three sampling circuits?}
+\centering
+\begin{tikzpicture}[
+  state/.style={draw=BNLRule,fill=BNLLight,align=center,text width=2.43cm,minimum height=.86cm,inner sep=3pt,font=\footnotesize},
+  active/.style={state,fill=BNLTeal,text=white,draw=BNLTeal},
+  inactive/.style={state,fill=white,draw=BNLRule,densely dashed,text=black!65},
+  arrow/.style={-{Latex[length=1.65mm]},semithick,BNLTeal},
+  rowlabel/.style={anchor=east,font=\small\bfseries,text=BNLTeal}
+]
+\node[rowlabel] at (-1.53,0) {QHD};
+\node[state] (q0) at (0,0) {QHD initial state};
+\node[active] (q1) at (3.21,0) {Kinetic + potential\\evolution};
+\node[state] (q2) at (6.43,0) {Measure\\grid index};
+\draw[arrow] (q0)--(q1);
+\draw[arrow] (q1)--(q2);
+
+\node[rowlabel] at (-1.53,-1.17) {Uniform};
+\node[state] (u0) at (0,-1.17) {Equal superposition\\Hadamard on each qubit};
+\node[inactive] (u1) at (3.21,-1.17) {No evolution};
+\node[state] (u2) at (6.43,-1.17) {Measure\\grid index};
+\draw[arrow] (u0)--(u1);
+\draw[arrow] (u1)--(u2);
+
+\node[rowlabel] at (-1.53,-2.34) {Potential off};
+\node[state] (p0) at (0,-2.34) {Same QHD initial state};
+\node[state] (p1) at (3.21,-2.34) {Kinetic evolution only\\Potential set to zero};
+\node[state] (p2) at (6.43,-2.34) {Measure\\grid index};
+\draw[arrow] (p0)--(p1);
+\draw[arrow] (p1)--(p2);
+\end{tikzpicture}
+
+\smallskip
+\begin{minipage}{.96\linewidth}
+\footnotesize
+\textbf{Kinetic term:} mixes probability amplitudes between voltage levels.
+\quad
+\textbf{Potential term:} adds phases based on the grid energy \(F_k(v)\).
+\par\smallskip
+Uniform gives equal ideal probabilities. Potential off retains the QHD state preparation and kinetic dynamics, so its probabilities can differ from uniform.
+\end{minipage}
+\end{frame}
+
+

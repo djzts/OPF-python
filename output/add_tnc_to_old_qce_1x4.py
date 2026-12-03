@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: read_qce_history, write_tnc_history, metric_row, build_standard_solution, run_tnc_from_qce_iter0.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
+# Contains a __main__ entry point; review CLI/default settings, dependencies, and the working directory before running.
 
 """Overlay first-230-step TNC diagnostics on the old 3-bus QCE 1x4 figure.
 

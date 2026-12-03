@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Solver backend connecting the common QHD interface to a specific sampler or simulator.
+# Reading entry points: IBMQGurobiBackend, __init__, _resolved_penalty_coefficient, compile, exec.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 """
 A Gurobi backend for computing exact ground-truth solutions, used to
 benchmark IBM Quantum / QAOA results against a verified-correct classical

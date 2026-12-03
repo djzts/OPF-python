@@ -1,3 +1,6 @@
+# HANDOVER-NOTE: Project helper code. Use the existing documentation, functions, parameters, and I/O calls below as the behavioral reference.
+# Reading entry points: SympyACOPFModel, _simp_make_symbol_list, _simp_resolve_ref_bus, _simp_build_variables, _simp_unpack_x.
+# I/O and run instructions: the matching file page under QHD_project_website/pages/code/.
 import sympy as sp
 import numpy as np
 import gurobipy as gp
@@ -980,6 +983,7 @@ class SympyACOPFModel:
 
         这里 J(x^k) 用 SymPy 的解析求导得到，而不是数值差分。
         """
+        # HANDOVER-CORE: Linearize h before squaring to obtain a quadratic surrogate. Squaring original h(x) instead creates full nonlinear ALM. Retain variable_list ordering.
         x_syms = self.variable_list
         nvar = len(x_syms)
 
@@ -1210,6 +1214,7 @@ class SympyACOPFModel:
         lambda_new  : 1D array, the updated λ^{k+1} (flattened form)
         h_x         : 1D array, the current constraint residual h(x^{k+1})
         """
+        # HANDOVER-CORE: Update multipliers using original nonlinear h(x) at the accepted point, not the linearized residual. Alpha and rho may be configured separately.
         x_vec = np.asarray(x, dtype=float)
 
         # 当前 λ（扁平）和约束残差
@@ -1317,6 +1322,7 @@ class SympyACOPFModel:
         6) branch thermal auxiliary constraints
         7) reference bus lifted constraint
         """
+        # HANDOVER-CORE: Symbolic constraints must match build_h_func ordering. Multiplier entries, Jacobian rows, and logged metrics depend on this order.
         nb = self.n_buses
         na = self.n_arcs
 
