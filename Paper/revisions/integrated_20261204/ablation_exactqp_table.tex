@@ -1,0 +1,36 @@
+\begin{table*}[!t]
+\caption{Matched proposal ablation, five paired starts per case. Hits count runs ever reaching $r_2\leq10^{-5}$; all other entries are medians at the actual final point or medians of per-run mean times. On/off denotes TNC. Gaps are signed percentages relative to native-model IPOPT, shown with TNC only. The full-model $r_{\mathrm{KKT}}$ is defined in \eqref{eq:opf-kkt-audit}; it is not the inner-QP residual.}
+\label{tab:exactqp-ablation}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{c|l|c|r|r|r|c|r|r}
+\hline
+Case & Proposal & Hits & \multicolumn{2}{c|}{Final $r_2$} & Gap (\%): & s/round & \multicolumn{2}{c}{Final $r_{\mathrm{KKT}}$}\\
+& & on/off & on & off & on & on/off & on & off\\\hline
+2 & SB & 5/0 & $1.02\!\times\!10^{-6}$ & $4.37\!\times\!10^{-1}$ & -0.000142 & 7.54/4.36 & $9.20\!\times\!10^{-7}$ & $2.32\!\times\!10^{-1}$\\
+2 & Exact & 5/0 & $1.01\!\times\!10^{-6}$ & $3.40\!\times\!10^{-4}$ & -7.75e-05 & 0.57/0.25 & $1.00\!\times\!10^{-6}$ & $1.72\!\times\!10^{-4}$\\
+2 & Snapped & 5/0 & $1.16\!\times\!10^{-6}$ & $4.02\!\times\!10^{-4}$ & -5.48e-05 & 0.58/0.24 & $1.00\!\times\!10^{-6}$ & $1.95\!\times\!10^{-4}$\\
+2 & Exact + pert. & 5/0 & $1.01\!\times\!10^{-6}$ & $3.40\!\times\!10^{-4}$ & -7.75e-05 & 0.57/0.25 & $1.00\!\times\!10^{-6}$ & $1.72\!\times\!10^{-4}$\\
+\hline
+3 & SB & 5/0 & $1.56\!\times\!10^{-6}$ & $1.26\!\times\!10^{-1}$ & -3.8e-05 & 32.93/6.80 & $4.06\!\times\!10^{-5}$ & $4.31\!\times\!10^{-2}$\\
+3 & Exact & 5/0 & $1.00\!\times\!10^{-6}$ & $7.85\!\times\!10^{-4}$ & 2.26e-05 & 1.74/0.84 & $1.72\!\times\!10^{-5}$ & $8.47\!\times\!10^{-3}$\\
+3 & Snapped & 5/0 & $1.88\!\times\!10^{-6}$ & $1.32\!\times\!10^{-3}$ & -0.000338 & 1.75/0.85 & $2.88\!\times\!10^{-6}$ & $7.29\!\times\!10^{-4}$\\
+3 & Exact + pert. & 5/0 & $1.00\!\times\!10^{-6}$ & $7.39\!\times\!10^{-4}$ & 2.26e-05 & 1.70/0.85 & $1.72\!\times\!10^{-5}$ & $8.47\!\times\!10^{-3}$\\
+\hline
+5 & SB & 5/0 & $5.35\!\times\!10^{-6}$ & $1.81\!\times\!10^{0}$ & 0.00436 & 89.81/12.38 & $1.00\!\times\!10^{-4}$ & $7.33\!\times\!10^{-1}$\\
+5 & Exact & 5/2 & $1.00\!\times\!10^{-6}$ & $7.22\!\times\!10^{-4}$ & 0.000328 & 5.20/2.46 & $2.48\!\times\!10^{-5}$ & $3.33\!\times\!10^{-4}$\\
+5 & Snapped & 5/0 & $5.68\!\times\!10^{-6}$ & $6.21\!\times\!10^{-2}$ & -7.65e-05 & 5.23/2.48 & $1.90\!\times\!10^{-6}$ & $2.07\!\times\!10^{-2}$\\
+5 & Exact + pert. & 5/2 & $1.00\!\times\!10^{-6}$ & $7.22\!\times\!10^{-4}$ & 0.000328 & 5.21/2.47 & $2.48\!\times\!10^{-5}$ & $3.10\!\times\!10^{-4}$\\
+\hline
+9 & SB & 5/0 & $8.87\!\times\!10^{-6}$ & $2.49\!\times\!10^{-1}$ & 0.0106 & 160.66/21.98 & $1.35\!\times\!10^{-4}$ & $9.64\!\times\!10^{-2}$\\
+9 & Exact & 0/0 & $1.28\!\times\!10^{-5}$ & $3.03\!\times\!10^{-4}$ & 0.0189 & 9.02/4.54 & $1.41\!\times\!10^{-4}$ & $1.46\!\times\!10^{-3}$\\
+9 & Snapped & 5/0 & $8.76\!\times\!10^{-6}$ & $2.74\!\times\!10^{-3}$ & 0.0116 & 9.14/4.71 & $1.01\!\times\!10^{-4}$ & $9.00\!\times\!10^{-4}$\\
+9 & Exact + pert. & 0/1 & $1.28\!\times\!10^{-5}$ & $3.27\!\times\!10^{-4}$ & 0.0189 & 9.08/4.63 & $1.41\!\times\!10^{-4}$ & $1.47\!\times\!10^{-3}$\\
+\hline
+14 & SB & 1/0 & $1.36\!\times\!10^{-5}$ & $3.02\!\times\!10^{0}$ & 0.00201 & 448.12/65.08 & $4.29\!\times\!10^{-5}$ & $8.41\!\times\!10^{-1}$\\
+14 & Exact & 1/0 & $1.07\!\times\!10^{-5}$ & $1.12\!\times\!10^{-1}$ & 0.00273 & 31.18/18.04 & $2.20\!\times\!10^{-5}$ & $1.55\!\times\!10^{-2}$\\
+14 & Snapped & 0/0 & $1.36\!\times\!10^{-5}$ & $1.09\!\times\!10^{-1}$ & 0.00247 & 31.32/18.29 & $1.21\!\times\!10^{-5}$ & $1.62\!\times\!10^{-2}$\\
+14 & Exact + pert. & 1/0 & $1.07\!\times\!10^{-5}$ & $1.13\!\times\!10^{-1}$ & 0.00273 & 30.85/17.59 & $2.20\!\times\!10^{-5}$ & $1.55\!\times\!10^{-2}$\\
+\hline
+\end{tabular}
+\end{table*}

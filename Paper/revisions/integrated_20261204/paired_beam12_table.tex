@@ -1,0 +1,25 @@
+\begin{table*}[!t]
+\caption{14-bus paired-start runs with beam widths 1 and 2 and TNC enabled. Numeric terminal metrics refer only to completed runs. The paused run has 341 completed rounds at its checkpoint. Best residual and signed IPOPT gap refer to the same best point; KKT refers to the actual final point. Solve time is completed-work time in hours. Initial point 0 is the original center.}
+\label{tab:14bus-ablation}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cc|l|r|r|r|r|r}
+\hline
+Initial & Beam & State & Rounds & Best $r_\infty$ & Best gap (\%) & Final $r_{\mathrm{KKT}}$ & Solve (h)\\\hline
+0 & 1 & Complete & 183 & $3.30\!\times\!10^{-5}$ & $0.0907$ & $5.49\!\times\!10^{-5}$ & 24.21\\
+0 & 2 & Complete & 178 & $3.38\!\times\!10^{-5}$ & $0.0931$ & $6.27\!\times\!10^{-5}$ & 46.72\\
+\hline
+1 & 1 & Complete & 182 & $2.66\!\times\!10^{-5}$ & $0.0687$ & $4.09\!\times\!10^{-5}$ & 24.02\\
+1 & 2 & Complete & 183 & $2.67\!\times\!10^{-5}$ & $0.0686$ & $8.79\!\times\!10^{-5}$ & 48.07\\
+\hline
+2 & 1 & Complete & 178 & $3.18\!\times\!10^{-5}$ & $0.0869$ & $7.49\!\times\!10^{-5}$ & 23.49\\
+2 & 2 & Complete & 182 & $2.85\!\times\!10^{-5}$ & $0.089$ & $5.81\!\times\!10^{-5}$ & 47.83\\
+\hline
+3 & 1 & Complete & 184 & $3.31\!\times\!10^{-5}$ & $0.0931$ & $8.92\!\times\!10^{-5}$ & 24.28\\
+3 & 2 & Paused & 341$^{*}$ & -- & -- & -- & --\\
+\hline
+4 & 1 & Complete & 180 & $4.48\!\times\!10^{-5}$ & $0.103$ & $8.09\!\times\!10^{-5}$ & 23.77\\
+4 & 2 & Complete & 179 & $4.26\!\times\!10^{-5}$ & $0.0996$ & $9.66\!\times\!10^{-5}$ & 46.98\\
+\hline
+\end{tabular}
+\end{table*}

@@ -1,0 +1,1 @@
+Integrated manuscript,16 pages. Open main.pdf or upload the Overleaf ZIP. Source data and KKT audits: results/paper_revision_20261129/integrated_20261204/. Baseline50/50 complete;14-bus beam1 has5/5 and beam2 has4/5, with the fifth run explicitly paused at341 rounds. All experiments remain paused. Earlier paused manuscript snapshot is preserved separately.

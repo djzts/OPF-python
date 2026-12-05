@@ -37,3 +37,7 @@ Extract relative to the code repository root. Private-repository access is requi
 4. Release report443199 only when continuation/report generation is authorized. Restart local collection only after reviewing manuscript hash guards.
 
 Do not label partial histories as terminal runs, tune the protocol, or overwrite old results. Completed-work timing excludes discarded partial generations from requeues, as declared by the original benchmark protocol.
+
+## Manuscript integration completed after the pause
+
+The current integrated16-page manuscript is in `Paper/revisions/integrated_20261204/`. The original paused manuscript snapshot above remains unchanged. The complete50-run paired SB/TNC baseline statistics, measured work and final-point KKT audits are now integrated. The14-bus section discusses only beams1/2, lists9 completed runs individually, and discloses the unfinished beam2 run at341 rounds. No complete five-start beam2 summary is claimed. Objective-gap axes are linear. Audited metrics and source scripts are in `results/paper_revision_20261129/integrated_20261204/`. Experiments and automatic restart remain paused.

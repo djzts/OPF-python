@@ -1,0 +1,47 @@
+\begin{table*}[!t]
+\caption{Continuous-only TNC penalty versus single-stage width-1 SB+TNC, five paired nominal initial points per system. Entries are median [minimum, maximum]. Best residual and signed IPOPT gap refer to the same best point; KKT refers to the actual final point. $K_{10^{-4}}$ counts TNC updates or SB outer rounds. NR remains $+\infty$ in threshold statistics. Panel (b) reports completed-work solve time and nonlinear TNC merit evaluations; internal SB energy operations are included in solve time, not nfev.}
+\label{tab:tnc-baseline}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+(a) Feasibility, cost, and first-order diagnostics\par\smallskip
+\begin{tabular}{cl|r|r|r|r}
+\hline
+Case & Method & Best $r_\infty$ & Best gap (\%) & Final $r_{\mathrm{KKT}}$ & $K_{10^{-4}}$\\\hline
+2 & TNC & $3.93\, [3.81,3.93]\!\times\!10^{-6}$ & $-5.17\, [-5.17,-5.04]\!\times\!10^{-3}$ & $3.93\, [3.93,3.93]\!\times\!10^{-6}$ & $77\, [69,86]$\\
+2 & SB+TNC & $4.58\, [3.67,4.96]\!\times\!10^{-6}$ & $-4.83\, [-5.93,-3.34]\!\times\!10^{-3}$ & $4.69\, [3.67,4.96]\!\times\!10^{-6}$ & $67\, [67,67]$\\
+\hline
+3 & TNC & $3.42\, [3.4,3.42]\!\times\!10^{-6}$ & $-0.0102\, [-0.0102,-0.0101]$ & $3.42\, [3.42,4.27]\!\times\!10^{-6}$ & $111\, [108,144]$\\
+3 & SB+TNC & $1.09\, [0.942,2.05]\!\times\!10^{-6}$ & $-6.35\, [-27.8,-2.98]\!\times\!10^{-4}$ & $7.33\, [0.968,17.2]\!\times\!10^{-6}$ & $66\, [66,79]$\\
+\hline
+5 & TNC & $3.85\, [3.81,3.86]\!\times\!10^{-6}$ & $-1.43\, [-1.43,-1.38]\!\times\!10^{-3}$ & $4.49\, [3.85,6.14]\!\times\!10^{-6}$ & $263\, [235,292]$\\
+5 & SB+TNC & $3.82\, [2.15,5.85]\!\times\!10^{-6}$ & $6.53\, [-58.8,53.7]\!\times\!10^{-5}$ & $2.68\, [1.77,3.78]\!\times\!10^{-5}$ & $88\, [70,92]$\\
+\hline
+9 & TNC & $2.67\, [2.66,2.7]\!\times\!10^{-6}$ & $-2.36\, [-2.36,-2.25]\!\times\!10^{-3}$ & $1.27\, [1.01,2.37]\!\times\!10^{-5}$ & $600\, [457,618]$\\
+9 & SB+TNC & $4.5\, [2.32,5.34]\!\times\!10^{-5}$ & $0.0605\, [0.0189,0.0705]$ & $1.11\, [0.522,1.23]\!\times\!10^{-4}$ & $66\, [65,66]$\\
+\hline
+14 & TNC & $3.7\, [3.7,3.71]\!\times\!10^{-6}$ & $-7.58\, [-7.6,-7.53]\!\times\!10^{-3}$ & $3.74\, [3.72,3.75]\!\times\!10^{-6}$ & $486\, [437,570]$\\
+14 & SB+TNC & $3.3\, [2.66,4.48]\!\times\!10^{-5}$ & $0.0907\, [0.0687,0.103]$ & $7.49\, [4.09,8.92]\!\times\!10^{-5}$ & $67\, [66,73]$\\
+\hline
+\end{tabular}
+\par\medskip
+(b) Measured computational work\par\smallskip
+\begin{tabular}{cl|r|r}
+\hline
+Case & Method & Solve time (s) & TNC nfev\\\hline
+2 & TNC & $0.0552\, [0.0488,0.0691]$ & $811\, [729,1024]$\\
+2 & SB+TNC & $588\, [554,650]$ & $2774\, [2656,3076]$\\
+\hline
+3 & TNC & $0.171\, [0.163,0.304]$ & $1319\, [1300,2467]$\\
+3 & SB+TNC & $6590\, [4940,8120]$ & $13691\, [9876,17725]$\\
+\hline
+5 & TNC & $1.21\, [1.14,1.4]$ & $4584\, [4379,5224]$\\
+5 & SB+TNC & $27900\, [24500,35300]$ & $68881\, [63357,97175]$\\
+\hline
+9 & TNC & $3.97\, [3.28,4.62]$ & $7825\, [6476,9066]$\\
+9 & SB+TNC & $26400\, [25900,62800]$ & $35021\, [32158,85917]$\\
+\hline
+14 & TNC & $16.6\, [15.6,17.3]$ & $10006\, [9362,10360]$\\
+14 & SB+TNC & $86500\, [84600,87400]$ & $36948\, [34920,37215]$\\
+\hline
+\end{tabular}
+\end{table*}
