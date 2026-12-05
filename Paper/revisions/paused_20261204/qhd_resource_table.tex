@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\caption{Offline logical resource comparison. Four Strang steps and register-wise state preparation; basis $\{R_z,\mathrm{SX},X,\mathrm{CX}\}$, all-to-all connectivity, optimization level 1, seed 19. Representative potentials use fixed seed 73021; cached-profile rows reuse the existing two- and three-bus grids. Counts exclude routing, error correction and measurement. Large rows compile only a degree-one template; dense $O(4^q)$ entries are scaling estimates, not measured counts.}
+\label{tab:qhd-resource-scaling}
+\centering\footnotesize
+\begin{tabular}{rrr|rr|rr|l}
+\hline
+$M$ & $d$ & Qubits $q$ & \multicolumn{2}{c|}{Dense synthesis} & \multicolumn{2}{c|}{Walsh degree 1} & Scope\\
+& & & Depth & CNOTs & Depth & CNOTs & \\\hline
+2 & 2 & 2 & 16 & 3 & 5 & 0 & Compiled representative grid\\
+2 & 4 & 4 & 385 & 95 & 5 & 0 & Compiled representative grid\\
+4 & 2 & 4 & 389 & 97 & 47 & 18 & Compiled representative grid\\
+4 & 3 & 6 & 6605 & 1786 & 47 & 27 & Compiled representative grid\\
+4 & 4 & 8 & 107789 & 29659 & 47 & 36 & Compiled representative grid\\
+8 & 2 & 6 & 6619 & 1791 & 322 & 160 & Compiled representative grid\\
+8 & 4 & 12 & $O(4^{12})$ & $O(4^{12})$ & 322 & 320 & Structure-only template\\
+4 & 26 & 52 & $O(4^{52})$ & $O(4^{52})$ & 47 & 234 & 14-bus reduced template\\
+4 & 172 & 344 & $O(4^{344})$ & $O(4^{344})$ & 47 & 1548 & Full 14-bus template\\
+4 & 2 & 4 & 389 & 97 & 47 & 18 & Cached 2-bus profile\\
+4 & 4 & 8 & 107789 & 29659 & 47 & 36 & Cached 3-bus profile\\
+\hline
+\end{tabular}
+\end{table*}

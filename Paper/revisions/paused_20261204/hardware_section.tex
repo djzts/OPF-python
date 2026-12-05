@@ -1,0 +1,107 @@
+\section{Experiments on IBM Quantum Hardware}
+\label{sec:ibm-hardware}
+\subsection{Reducing the Quantum Subproblem}
+Current quantum hardware cannot encode the full ACOPF subproblem. To fit QHD on an IBM processor, we reduce the two- and three-bus problems to their voltage coordinates. We encode the real and imaginary voltage components of the nonreference buses. We compute the other variables classically, and we evaluate the original nonlinear equations at the full reconstructed point.
+
+Let $v$ collect the selected voltage coordinates and let $z$ collect the other variables. In outer round $k$, we build the surrogate $q_k$ of \eqref{eq:conf-subproblem}. For each grid voltage, we then solve a bounded convex quadratic program:
+\begin{equation}
+\begin{aligned}
+ z_k^\star(v)&=\arg\min_{z:(v,z)\in\mathcal X}q_k(v,z),\\
+ F_k(v)&=q_k(v,z_k^\star(v)).
+\end{aligned}
+\label{eq:hardware-profile}
+\end{equation}
+This conditional minimization defines the profiled energy $F_k$. Both cases use $M=4$ points per coordinate. The two-bus model has two coordinates and 16 grid points, which four qubits encode in binary. The three-bus model has four coordinates and 256 grid points, which eight qubits encode. It fixes the reference voltage at $1+0i$ per unit. In the two-bus case, we check projected stationarity of the conditional solution to $10^{-6}$.
+
+Both cases start with zero multipliers and use $\rho=64$, $\alpha=64$, and $\mu=1$. Rounds are counted from one. In round $k+1$, the voltage window has total width $\max(0.2\,0.65^k,2\times10^{-6})$, and we fit it inside the engineering bounds. Each shot gives one measured grid index. We add the incumbent voltage to the sampled set and reconstruct its other variables by \eqref{eq:hardware-profile}. We then accept the candidate with the lowest profiled energy $F_k$, computed exactly. The multipliers are updated from the nonlinear residual of the accepted point.
+
+Both cases run on the IBM processor ibm\_marrakesh. The evolution over $t\in[0,1]$ uses $a(t)=5/(1+5t^2)$ and $b(t)=5(1+5t^2)$ in both cases. For two buses, we shift and scale the potential to $[0,10]$ and use 128 midpoint Strang splitting steps \cite{strang1968construction}. We combine these steps classically into one $16\times16$ unitary and synthesize it together with the state preparation. The first routed QHD circuit has depth 636 and 191 two-qubit gates. For three buses, we keep only the constant and single-bit terms of the Walsh expansion of the grid potential. We scale the span of this approximate potential to 10 and use four midpoint Strang steps. This avoids a dense three-bus unitary. All 256 profiled energies are still computed classically, and candidate selection always uses the exact energies.
+
+\subsection{Sampling on a Fixed Subproblem}
+To test whether the QHD potential concentrates the samples, we compare QHD with two control circuits on one fixed grid per case. The uniform circuit prepares all grid states with equal probability. The potential-off circuit keeps the kinetic evolution and sets the potential to zero. Each circuit runs for 1024 shots, and within each case the circuits use the same measured qubits.
+
+Table~\ref{tab:ibm-sampling} lists, for each case and sampler, the routed depth, the number of two-qubit gates, and the hits. On two buses, a hit is a sample at the unique grid minimum. On three buses, a hit is a sample among the 26 lowest of the 256 profiled energies, about the lowest tenth, on a fixed grid from round 2. Both events measure the quality of the surrogate candidates.
+
+QHD hits the two-bus minimum 4.15 times as often as the stronger control. On three buses, half of the QHD samples are hits, against about 12\% for either control. \newtext{Noise costs the deep two-bus circuit more. Its hit rate falls from 36.6\% in the ideal circuit to 24.3\% on hardware, and its measured distribution differs from the ideal one by a total variation distance of 0.33. The shallow three-bus circuit keeps most of its ideal hit rate of 56.2\%.}
+
+QHD therefore concentrates the candidates on both tested grids, and the shallow circuit keeps more of this concentration on hardware. Several caveats apply. We chose the three-bus grid with an ideal-simulation screen. The three-bus potential approximation has a 56.3\% relative root-mean-square error after centering on this grid. All three samplers still found the three-bus grid minimum, and the control circuits are shallower than QHD.
+
+\begin{table}[!t]
+\caption{Fixed-grid sampling on IBM hardware, 1024 shots per circuit. Depth and gate counts are for the routed circuits.}
+\label{tab:ibm-sampling}
+\centering\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{llrrr}
+\hline
+Buses & Sampler & Depth & Two-qubit gates & Hits (\%)\\\hline
+2 & QHD & 636 & 191 & 249 (24.32)\\
+  & Uniform & 4 & 0 & 58 (5.66)\\
+  & Potential off & 27 & 7 & 60 (5.86)\\\hline
+3 & QHD & 20 & 12 & 512 (50.00)\\
+  & Uniform & 4 & 0 & 116 (11.33)\\
+  & Potential off & 15 & 8 & 122 (11.91)\\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Outer-Loop Feasibility and Cost}
+To test whether these samples can drive the outer loop, we run closed loops on both cases, with and without TNC refinement. Fig.~\ref{fig:ibm-checkpoint} shows, by outer round, the equality residual $r_2=\|h(x)\|_2$ in its left panels and the absolute cost gap $100|f(x)-f_{\mathrm{ref}}|/|f_{\mathrm{ref}}|$ in its right panels. Panels (a) and (b) show two buses, and panels (c) and (d) show three buses. Blue circles are coarse IBM runs. Green squares are refined runs. The IBM and local refined runs accept the same point in every round, so their curves coincide. Dashed orange curves are noiseless local simulations without TNC. The reference costs are the native-model IPOPT values $0.609639734673$ for two buses and $0.531710655973$ for three buses. A run meets the joint criteria when $r_2<10^{-5}$, the cost gap is at most $0.001\%$, and the largest bound violation is below $10^{-8}$.
+
+Table~\ref{tab:ibm-outcomes} lists five rows per case. The rows give the local and IBM runs with and without TNC. For the coarse IBM runs, they give both the best observed point and the last accepted point. The columns give the round, the residual, the original cost, and the cost gap. The local simulations use seed 0 for two buses and seed 42 for three buses.
+
+Two results stand out. First, on three buses, the coarse IBM run follows the noiseless simulation for about 20 rounds. Without any nonlinear correction, it reaches a best residual of $1.8\times10^{-5}$ in round 44. Second, with TNC, both cases meet the joint criteria, in rounds 10 and 14.
+
+On two buses, the outer loop uses eight samples per round. The coarse IBM run reaches its best residual of $6.9\times10^{-4}$ in round 11. It then moves away from that point until its 25-round cap, while the noiseless simulation of the same loop keeps improving. The control runs draw successive eight-shot blocks from their fixed-grid jobs, because their distributions do not depend on the potential. \newtext{The two control samplers also ran coarse-only for 35 rounds under the same rules. Their best residuals are $2.2\times10^{-2}$ and $1.4\times10^{-2}$, more than 20 times higher than the QHD best. From round 8 on, the QHD run has the lowest residual of the three in every round, even after its later rise.} With TNC, the uniform and potential-off controls also pass in round 10. They use 764 and 810 TNC evaluations, against 747 for QHD.
+
+On three buses, the outer loop uses 128 samples per round. The coarse local run stops in round 33 under its feasibility rule, with a cost gap still above the joint tolerance. The coarse IBM run ends at its 50-round cap. In round 50, the best of all 257 candidates has a residual of $2.5\times10^{-5}$, so more shots on that grid could not reach $10^{-5}$.
+
+QHD samples thus drive the coarse loop. On two buses they beat samplers without the potential, and on three buses they track the noiseless simulation. Nonlinear refinement sets the final accuracy. With TNC, the IBM and local runs accept the same points, so the sampler no longer changes the result in these small cases. The three-bus refined endpoint has $r_{\mathrm{KKT}}=1.46\times10^{-5}$ despite its smaller primal residual; meeting the stated joint primal/cost criteria is not a stationarity or global-optimality certificate.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{ibm_reduced_trajectories_ipopt.pdf}
+\caption{Outer-loop trajectories on IBM hardware. Diamonds mark the best coarse IBM checkpoints. Dotted lines show the $10^{-5}$ residual and $0.001\%$ cost-gap tolerances, and the dashed line in (a) marks a residual of $10^{-3}$. The two-bus coarse IBM curve ends at its best checkpoint in round 11. Table~\ref{tab:ibm-outcomes} gives its round-25 endpoint, and the supplementary figure shows the full run.}
+\label{fig:ibm-checkpoint}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Existing hardware and local iterates, audited on the native model. Best denotes the smallest coarse-only IBM residual; final denotes the last accepted point. Gaps are absolute percentages relative to the new native-model IPOPT reference. $r_{\mathrm{KKT}}$ uses fixed-point fitted duals, not the joint primal/cost stopping rule.}
+\label{tab:ibm-outcomes}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cllrrrrr}
+\hline
+Buses & Procedure & Point & Round & $r_2$ & Original cost & Gap (\%) & $r_{\mathrm{KKT}}$\\\hline
+2 & Local simulation & Final & 24 & $5.799\!\times\!10^{-6}$ & 0.609637391 & 0.000384 & $3.79\!\times\!10^{-6}$\\
+2 & Local simulation with TNC & Final & 10 & $1.496\!\times\!10^{-6}$ & 0.609637843 & 0.000310 & $1.00\!\times\!10^{-6}$\\
+2 & IBM coarse only & Best & 11 & $6.922\!\times\!10^{-4}$ & 0.607654350 & 0.325665 & $3.73\!\times\!10^{-4}$\\
+2 & IBM coarse only & Final & 25 & $8.072\!\times\!10^{-3}$ & 0.586427123 & 3.807595 & $5.64\!\times\!10^{-3}$\\
+2 & IBM with TNC & Final & 10 & $1.496\!\times\!10^{-6}$ & 0.609637843 & 0.000310 & $1.00\!\times\!10^{-6}$\\
+3 & Local simulation & Final & 33 & $7.505\!\times\!10^{-6}$ & 0.532538535 & 0.155701 & $4.50\!\times\!10^{-4}$\\
+3 & Local simulation with TNC & Final & 14 & $2.131\!\times\!10^{-7}$ & 0.531709782 & 0.000164 & $1.46\!\times\!10^{-5}$\\
+3 & IBM coarse only & Best & 44 & $1.828\!\times\!10^{-5}$ & 0.532908308 & 0.225245 & $5.45\!\times\!10^{-4}$\\
+3 & IBM coarse only & Final & 50 & $3.018\!\times\!10^{-5}$ & 0.533000374 & 0.242560 & $5.45\!\times\!10^{-4}$\\
+3 & IBM with TNC & Final & 14 & $2.131\!\times\!10^{-7}$ & 0.531709782 & 0.000164 & $1.46\!\times\!10^{-5}$\\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Resource Use}
+The two-bus campaign used 49~s of quantum processing unit (QPU) time across 25 jobs, including its sampling pilot. The three-bus coarse loop used 100~s across 50 jobs, the refined loop 28~s across 14 jobs, and the fixed-grid comparison 3~s. These are device usage figures. They exclude queueing, classical profiling, compilation, and refinement.
+
+Following the separation of encoding and algorithmic resource costs in \cite{wu2026benchmarking}, we distinguish qubit count, logical compilation, potential construction, and hardware routing. With $M=2^m$ grid points in each of $d$ coordinates, binary encoding uses $q=dm$ qubits and represents $M^d$ points. Figure~\ref{fig:qhd-resource-blocks} shows state preparation and the kinetic/potential split steps. A dense implementation combines the full evolution into a $2^q\times2^q$ unitary. Generic dense synthesis has exponential $O(4^q)$ cost. A degree-one Walsh potential contains only one-qubit $Z$ rotations; it removes every cross-bit potential coupling. Higher-degree terms require parity networks and more two-qubit gates.
+
+Table~\ref{tab:qhd-resource-scaling} gives a reproducible offline compilation comparison for representative coupled quadratic grid potentials, with four Strang steps, Qiskit 2.5.2, the same logical basis, and compiler settings for both methods. These are logical circuit counts, not additional hardware experiments or evidence of ACOPF accuracy. The last two rows reuse the actual profiled grid energies of the existing two- and three-bus fixed-grid tests. Under a common exact-potential span of 10 before projection, degree-one Walsh truncation has centered relative RMS errors of 36.2\% and 56.3\%, respectively; fewer gates therefore do not imply a faithful potential. They are separate from the routed counts in Table~\ref{tab:ibm-sampling}. For the voltage-reduced 14-bus problem, $d=26$ and $M=4$ require 52 qubits but $4^{26}\simeq4.50\times10^{15}$ grid values. The degree-one template compiles to depth 47 and 234 CNOTs under all-to-all connectivity, but no exact 14-bus potential is evaluated. A dense unitary matrix alone would occupy about $3.25\times10^{32}$ bytes in complex128 storage. The small Walsh circuit is therefore not evidence that the full profiled potential can be implemented accurately or prepared cheaply. The 52-qubit count refers only to voltage reduction. Keeping all 172 continuous variables of the full 14-bus LALM subproblem at $M=4$ would need 344 qubits; its separable degree-one template has 1548 CNOTs at the same logical depth, without evaluating or validating the full potential.
+
+\input{qhd_resource_table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{qhd_resource_blocks.pdf}
+\caption{Logical QHD circuit blocks for $d$ registers of $m=\log_2M$ qubits. $A_M$ prepares each register, kinetic evolution acts register-wise, and the diagonal potential can couple registers. Degree-one Walsh truncation replaces the potential by separable $Z$ rotations. Adjacent half steps can be merged; the last diagonal phase is unnecessary for immediate computational-basis sampling. The diagram is not a routed gate-level circuit.}
+\label{fig:qhd-resource-blocks}
+\end{figure*}
+
+\paragraph{Classical enumeration and a larger-scale workflow}
+In the present experiments we classically profile every grid point before building the potential. The resulting table already reveals the exact grid minimizer; a classical enumeration baseline can select it directly without a quantum circuit. The hardware results therefore demonstrate candidate sampling and closed-loop integration on small grids, not an optimization speedup over enumeration. Merely profiling only the measured points would not solve the separate problem of constructing the quantum potential.
+
+A larger-scale implementation would first need a structured potential circuit or an explicitly fitted approximation, with its classical training/evaluation cost and error recorded. After measurement, it could cache conditional solves only for the sampled voltage points and incumbent, evaluate the original nonlinear residuals, and refine the selected candidate. New samples could update the fitted model. This sampled-point profiling workflow avoids exhaustive post-measurement reconstruction, but it is a proposed extension, not the implementation evaluated here. Its potential-construction cost, approximation error, and total classical-plus-quantum work must be benchmarked before any scaling or advantage claim.

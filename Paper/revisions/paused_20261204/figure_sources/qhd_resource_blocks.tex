@@ -1,0 +1,32 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usetikzlibrary{fit,positioning,decorations.pathreplacing}
+\begin{document}
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\foreach \y/\j in {0/1,-.75/2,-2/\mathit d}{
+  \node[anchor=east] at (-.15,\y) {$|0\rangle^{\otimes m}$};
+  \draw (-.05,\y)--(1.35,\y);
+  \draw[fill=blue!7] (.1,\y-.22) rectangle (1.25,\y+.22);
+  \node at (.67,\y) {$A_M^{(\j)}$};
+  \draw (1.25,\y)--(7.95,\y);
+  \draw[fill=green!8] (3.3,\y-.23) rectangle (4.95,\y+.23);
+  \node at (4.12,\y) {$e^{-i\Delta t\,a_j K_M}$};
+  \draw[fill=white] (7.35,\y-.22) rectangle (7.8,\y+.22);
+  \draw (7.42,\y-.1) arc[start angle=180,end angle=0,radius=.14];
+  \draw[->] (7.56,\y-.1)--(7.66,\y+.12);
+}
+\node at (.67,-1.35) {$\vdots$};\node at (4.12,-1.35) {$\vdots$};
+\draw[fill=orange!9] (1.65,.35) rectangle (2.95,-2.35);
+\node[rotate=90] at (2.30,-1) {$e^{-i\Delta t\,b_j\widetilde F_k/2}$};
+\draw[fill=orange!9] (5.3,.35) rectangle (6.6,-2.35);
+\node[rotate=90] at (5.95,-1) {$e^{-i\Delta t\,b_j\widetilde F_k/2}$};
+\draw[decorate,decoration={brace,amplitude=5pt}] (1.58,.55)--(6.68,.55)
+ node[midway,yshift=15pt] {Repeat for $j=1,\ldots,L$};
+\node[align=center] at (.67,-2.9) {Prepare\\registers};
+\node[align=center] at (2.3,-2.9) {Potential\\half step};
+\node[align=center] at (4.12,-2.9) {Register-wise\\kinetic step};
+\node[align=center] at (5.95,-2.9) {Potential\\half step};
+\node[align=center] at (7.6,-2.9) {Measure\\grid indices};
+\end{tikzpicture}
+\end{document}
